@@ -2,6 +2,7 @@
   "name": "palito",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Gerador modular de personagens 2D em vetor (estilo palito) para jogos de vista lateral em Godot 4.7",
   "type": "module",
   "engines": {

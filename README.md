@@ -35,4 +35,5 @@ No Godot: copie `godot/addons/palito` para o seu projeto, ative o plugin e veja 
 
 ## Licença
 
-Código: MIT (sugestão, confirme antes do primeiro release). Arte: cada peça declara sua licença em `def.json`. Os créditos são exportados em `assets/dist/CREDITS.csv`.
+- **Código:** MIT (`LICENSE`). Vale para os pacotes, a ferramenta web, as ferramentas e o addon do Godot.
+- **Arte:** cada peça declara autor e licença no seu `def.json`; as peças do projeto estão sob CC-BY-4.0 (`assets/LICENSE.md`). Os créditos são exportados em `assets/dist/CREDITS.csv`.

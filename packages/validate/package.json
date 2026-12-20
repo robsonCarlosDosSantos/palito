@@ -2,6 +2,7 @@
   "name": "@palito/validate",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Sanitizador de SVG compartilhado pelo build do catálogo e pela ferramenta web",
   "type": "module",
   "main": "./src/index.ts",

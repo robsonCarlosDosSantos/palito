@@ -2,6 +2,7 @@
   "name": "@palito/core",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Renderizador TS puro: personagem + pose → SVG",
   "type": "module",
   "main": "./src/index.ts",

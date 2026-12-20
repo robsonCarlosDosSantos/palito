@@ -2,6 +2,7 @@
   "name": "@palito/tools",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Scripts de build, validação, golden e sync (Node 22+)",
   "type": "module",
   "dependencies": {

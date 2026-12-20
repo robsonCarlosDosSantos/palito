@@ -48,6 +48,7 @@ npm run export:godot           # exporta a demo (Windows, macOS) para godot/buil
 
 ## Convenções
 
+- **Responda sempre em português do Brasil (pt-BR)**: mensagens, resumos, perguntas e explicações ao usuário, inclusive quando a pergunta ou o material vier em outro idioma.
 - Código, ids, chaves JSON e nomes de arquivo em **inglês** (`snake_case` para ids, `camelCase` em TS, `snake_case` em GDScript). Textos de interface e docs em **português** (`apps/web/src/i18n/pt-BR.json`).
 - TypeScript `strict`. GDScript com tipagem estática (`var x: float`), `class_name` com prefixo `Palito`.
 - Números em SVG sempre via `fmt()` (ver `RENDERING_SPEC.md` §Números). Nunca `toFixed` direto.
