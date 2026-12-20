@@ -1,0 +1,47 @@
+{
+ "id": "new_top",
+ "category": "top",
+ "name": {
+  "pt-BR": "Nova blusa",
+  "en": "New top"
+ },
+ "colorable": true,
+ "default_color": "#4cb86a",
+ "layers": [
+  {
+   "slot": "arm_far_garment",
+   "type": "sleeve",
+   "limb": "arm_far",
+   "length": 0.58,
+   "width": 17
+  },
+  {
+   "slot": "top",
+   "type": "svg",
+   "views": {
+    "side": "side.svg"
+   }
+  },
+  {
+   "slot": "arm_near_garment",
+   "type": "sleeve",
+   "limb": "arm_near",
+   "length": 0.58,
+   "width": 17
+  }
+ ],
+ "credits": [
+  {
+   "file": "side.svg",
+   "authors": [
+    "Seu nome"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [
+    "https://github.com/seu-usuario"
+   ]
+  }
+ ]
+}

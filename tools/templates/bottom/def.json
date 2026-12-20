@@ -1,0 +1,40 @@
+{
+ "id": "new_bottom",
+ "category": "bottom",
+ "name": {
+  "pt-BR": "Nova calça",
+  "en": "New bottom"
+ },
+ "colorable": true,
+ "default_color": "#3f6fa8",
+ "layers": [
+  {
+   "slot": "leg_far_garment",
+   "type": "sleeve",
+   "limb": "leg_far",
+   "length": 1.2,
+   "width": 15
+  },
+  {
+   "slot": "bottom",
+   "type": "legwear",
+   "limb": "leg_near",
+   "length": 1.2,
+   "width": 15
+  }
+ ],
+ "credits": [
+  {
+   "file": "def.json",
+   "authors": [
+    "Seu nome"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [
+    "https://github.com/seu-usuario"
+   ]
+  }
+ ]
+}

@@ -29,7 +29,8 @@
     "e2e": "npm run e2e -w @palito/web",
     "sync:godot": "tsx tools/sync-godot.ts",
     "test:godot": "tsx tools/run-godot.ts res://tests/run_all.gd",
-    "export:godot": "tsx tools/export-godot.ts"
+    "export:godot": "tsx tools/export-godot.ts",
+    "templates": "tsx tools/make-templates.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

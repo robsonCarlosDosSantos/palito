@@ -1,0 +1,33 @@
+{
+ "id": "new_accessory",
+ "category": "accessory",
+ "name": {
+  "pt-BR": "Novo acessório",
+  "en": "New accessory"
+ },
+ "colorable": true,
+ "default_color": "#e85d9e",
+ "layers": [
+  {
+   "slot": "body_accessory",
+   "type": "svg",
+   "views": {
+    "side": "side.svg"
+   }
+  }
+ ],
+ "credits": [
+  {
+   "file": "side.svg",
+   "authors": [
+    "Seu nome"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [
+    "https://github.com/seu-usuario"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -40 220 356" width="220" height="356">
+  <!-- Guia: o build descarta este grupo. Pode apagar, travar ou esconder no editor. -->
+  <g id="guide" opacity=".45">
+    <circle cx="100" cy="76" r="44" fill="#9fb4d0" stroke="{{ink}}" stroke-width="4"/><path d="M-10 32 H210 M-10 80 H210 M-10 70 H210" fill="none" stroke="#e8443a" stroke-width="1" stroke-dasharray="4 4"/><path d="M100 -40 V316" fill="none" stroke="#e8443a" stroke-width="1" stroke-dasharray="2 6"/>
+  </g>
+  <!-- Desenhe aqui. Só este grupo vai para o catálogo. Troque o exemplo pelo seu desenho. -->
+  <g id="art">
+    <ellipse cx="84" cy="80" rx="4.5" ry="6.5" fill="{{ink}}"/>
+    <ellipse cx="116" cy="80" rx="4.5" ry="6.5" fill="{{ink}}"/>
+    <path d="M88 100 Q100 106 112 100" fill="none" stroke="{{ink}}" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>

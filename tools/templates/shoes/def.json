@@ -1,0 +1,42 @@
+{
+ "id": "new_shoes",
+ "category": "shoes",
+ "name": {
+  "pt-BR": "Novo sapato",
+  "en": "New shoes"
+ },
+ "colorable": true,
+ "default_color": "#8a5a3b",
+ "layers": [
+  {
+   "slot": "shoe_far",
+   "type": "foot",
+   "limb": "leg_far",
+   "views": {
+    "side": "side.svg"
+   }
+  },
+  {
+   "slot": "shoe_near",
+   "type": "foot",
+   "limb": "leg_near",
+   "views": {
+    "side": "side.svg"
+   }
+  }
+ ],
+ "credits": [
+  {
+   "file": "side.svg",
+   "authors": [
+    "Seu nome"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [
+    "https://github.com/seu-usuario"
+   ]
+  }
+ ]
+}

@@ -11,3 +11,4 @@ tests/fixtures
 apps/web/dist
 apps/web/playwright-report
 apps/web/test-results
+tools/templates
