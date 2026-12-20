@@ -31,7 +31,100 @@ npm run build:catalog
 npm run dev
 ```
 
-No Godot: copie `godot/addons/palito` para o seu projeto, ative o plugin e veja `docs/GODOT_INTEGRATION.md`.
+## Ferramenta web: iniciar e parar
+
+`npm run dev` sobe a ferramenta em http://localhost:5173 e fica rodando no terminal enquanto você usa. Mudanças em `assets/src/` regeram o catálogo sozinhas.
+
+- **Parar:** no terminal onde o servidor está rodando, aperte **Ctrl+C**.
+- **Se fechou o terminal sem parar**, ou se `npm run dev` avisar que a porta 5173 já está em uso, encerre o processo que ocupa a porta:
+
+  ```bash
+  lsof -ti tcp:5173 | xargs kill
+  ```
+
+  No Windows (PowerShell): `Get-NetTCPConnection -LocalPort 5173 | ForEach-Object { Stop-Process -Id $_.OwningProcess }`.
+
+A porta é fixa: se estiver ocupada, o servidor não sobe em outra, para o endereço não mudar sem você perceber.
+
+## Usar um personagem num jogo novo
+
+### Como funciona
+
+A ferramenta web não gera imagem para o jogo: gera uma **receita**, o `character.json`, que só diz quais peças e cores o personagem usa. Quem desenha é o **addon Palito**, dentro do Godot, que traz o catálogo com o desenho de todas as peças e o mesmo renderizador da web:
+
+```
+character.json → addon monta o SVG → vira PNG uma vez → cache em disco → AnimatedSprite2D animado
+```
+
+Por isso, trocar de personagem é trocar o JSON, o mesmo JSON serve em qualquer tamanho, e o custo é pequeno: cerca de 35 ms na primeira vez e uns 4 ms depois, vindo do cache.
+
+### Passo a passo
+
+1. **Crie o projeto** no Godot 4.7.
+2. **Copie o addon:** a pasta `godot/addons/palito` deste repositório vai para `addons/palito` do seu projeto (ela já inclui o catálogo das peças). Use essa pasta, não `godot/demo/addons/palito`, que é só um link.
+3. **Ative o plugin** em **Project → Project Settings → Plugins → Palito**. Isso registra o autoload `Palito`.
+4. **Traga o personagem:** na ferramenta web, monte o personagem e clique em **Baixar character.json**. Coloque o arquivo no projeto, por exemplo em `res://characters/heroi.json`.
+5. **Monte a cena do jogador:**
+
+   ```
+   Jogador (CharacterBody2D)        ← script de movimento
+   ├─ CollisionShape2D              ← CapsuleShape2D: radius 14, height 90, posição (0, -45)
+   └─ PalitoCharacter               ← adicione pelo "+" e busque "PalitoCharacter"
+   ```
+
+   No `PalitoCharacter`, ajuste **Target Height** no Inspector (por exemplo, 128). A posição desse nó é o **pé** do personagem: deixe-o em (0, 0) dentro do `Jogador`.
+
+6. **Coloque o script** no `Jogador`:
+
+   ```gdscript
+   extends CharacterBody2D
+
+   const SPEED := 220.0
+   const JUMP_VELOCITY := -650.0
+   var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
+
+   @onready var visual: PalitoCharacter = $PalitoCharacter
+
+
+   func _ready() -> void:
+   	# A linha que liga o jogo ao personagem da ferramenta web:
+   	visual.character = Palito.load_character("res://characters/heroi.json")
+
+
+   func _physics_process(delta: float) -> void:
+   	if not is_on_floor():
+   		velocity.y += gravity * delta
+   	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
+   		velocity.y = JUMP_VELOCITY
+
+   	var dir := Input.get_axis("ui_left", "ui_right")
+   	velocity.x = dir * SPEED
+   	move_and_slide()
+
+   	if dir != 0.0:
+   		visual.facing = 1 if dir > 0.0 else -1  # vira sem tirar o pé do lugar
+   	if not visual.is_baked:
+   		return  # a folha ainda está sendo gerada
+   	var anim := &"idle"
+   	if not is_on_floor():
+   		anim = &"jump_up" if velocity.y < 0.0 else &"jump_fall"
+   	elif dir != 0.0:
+   		anim = &"walk"
+   	if visual.animation != anim:
+   		visual.play(anim)
+   ```
+
+   Para virar o personagem, use `facing`, não `flip_h`: é o jeito do addon de manter o pé no lugar.
+
+7. **Teste:** adicione um chão (`StaticBody2D` com um `CollisionShape2D` de forma `WorldBoundaryShape2D`) e aperte **F6**.
+
+Para trocar o herói depois, baixe outro JSON na ferramenta e aponte o `load_character` para ele.
+
+### Dicas
+
+- **Exportar o jogo:** em **Project → Export**, na aba **Resources**, coloque `*.json` em **Filters to export non-resource files**. Sem isso, o `character.json` fica fora do jogo exportado.
+- **Exemplo completo:** `godot/demo/scenes/player.gd` tem corrida, coyote time, aterrissagem e troca de personagem. A API completa do addon está em `docs/GODOT_INTEGRATION.md`.
+- **Créditos:** o addon traz `addons/palito/data/CREDITS.csv` com autor e licença de cada peça; inclua os créditos das peças que o seu jogo usa.
 
 ## Licença
 
