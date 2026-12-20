@@ -16,7 +16,7 @@ O SVG é rasterizado **uma vez por personagem e por tamanho**. Na hora de jogar,
 ```
 godot/addons/palito/
 ├─ plugin.cfg
-├─ plugin.gd                    # registra o autoload "Palito" (menu de pré-geração: tarefa 4.3)
+├─ plugin.gd                    # registra o autoload "Palito" e o menu de pré-geração
 ├─ core/                        # port 1:1 de packages/core (sem nós, sem cena)
 │  ├─ palito_math.gd            # fmt, cores, limb, cut
 │  ├─ palito_anim.gd            # amostragem e interpolação
@@ -26,6 +26,8 @@ godot/addons/palito/
 │  ├─ palito_baker.gd           # rasterização, cache, SpriteFrames
 │  ├─ palito_cache.gd
 │  └─ palito_character_data.gd  # Resource
+├─ editor/
+│  └─ palito_pregen.gd          # pré-geração para res://palito_baked/ (usada pelo menu)
 ├─ nodes/
 │  └─ palito_character.gd       # class_name PalitoCharacter extends AnimatedSprite2D (@tool)
 └─ data/
@@ -38,6 +40,7 @@ A demo (`godot/demo`) usa o addon por um link simbólico `godot/demo/addons/pali
 ```
 godot/demo/
 ├─ scenes/main.tscn, main.gd, player.gd   # demo de plataforma
+├─ scenes/customizer.tscn, customizer.gd  # personalização dentro do jogo (tecla C)
 ├─ tests/run_all.gd                       # paridade, runtime e raster (npm run test:godot)
 ├─ tests/demo_smoke.gd                    # roda a demo com input simulado (com janela)
 ├─ bench/bench.gd                         # números de §Orçamento
@@ -83,6 +86,7 @@ func _ready() -> void:
 - `static func from_json(text: String) -> PalitoCharacterData`, `from_dict(d)`, `to_json() -> String`, `to_dict() -> Dictionary`.
 - `canonical_json() -> String`: chaves ordenadas e cores em `#rrggbb` minúsculo. É a base da chave de cache.
 - `validate(catalog) -> PackedStringArray`: lista de erros (id inexistente, categoria errada, cor inválida).
+- Edição, com as mesmas regras da ferramenta web (`apps/web/src/character.ts`): `set_part(catalog, category, id)` (id vazio remove; `face` e `shoes` não saem; trocar de peça mantém a cor), `set_color(category, color)` (`"skin"` para a pele), `toggle_accessory(catalog, id)` (lista em ordem de id; acessório novo herda a cor de outro), `set_accessory_color`, `has_accessory`, `static assets_of(catalog, category)` e `static random(catalog, rng)`.
 
 ### `PalitoCharacter` (nó)
 
@@ -90,6 +94,7 @@ func _ready() -> void:
 - `@export var character: PalitoCharacterData`: ao mudar, refaz o baking (com cache).
 - `@export var target_height := 96`.
 - `@export var animations: PackedStringArray`.
+- `@export var use_cache := true`: com `false`, não grava no cache em disco (pré-visualizações que mudam a cada clique).
 - `@export var start_animation := &"idle"`: tocada quando o baking termina (a animação que já estava tocando continua, se existir).
 - `@export var facing := 1`: aplica `scale.x = facing`. **Não use `flip_h`**: com `offset`, a origem do pé sairia do lugar.
 - Configura `centered = false` e `offset = -origin_px`, para que a posição do nó seja o pé.
@@ -136,7 +141,10 @@ Com várias páginas (folha > 16384 px), use uma `ImageTexture` por página.
 - Pasta: `user://palito_cache/`. Arquivos: `<key>.png` (ou `<key>_<n>.png`) e `<key>.json` (metadados de `RENDERING_SPEC.md` §9).
 - A chave muda sozinha quando muda o renderizador, o catálogo, o personagem, as animações ou a altura. Por isso não é preciso invalidar manualmente.
 - Limpeza: ao iniciar, se a pasta passar de 200 MB, apague os arquivos mais antigos (por `get_modified_time`).
-- **Pré-geração (opcional):** o menu "Projeto → Palito → Pré-gerar personagens" faz o baking de todos os `.json` de uma pasta para `res://palito_baked/` no editor. NPCs fixos saem assim com tempo de carregamento zero. O baker procura primeiro em `res://palito_baked/` e depois em `user://`.
+- **Pré-geração (opcional):** o menu **Projeto → Ferramentas → Palito → Pré-gerar personagens…** pede uma pasta e faz o baking de todos os `.json` dela para `res://palito_baked/`. NPCs fixos carregam assim sem baking. O cache procura primeiro em `baked_dir` (padrão `res://palito_baked/`) e depois em `user://`.
+  - A chave inclui altura e animações: as folhas só servem se o jogo pedir as mesmas. As alturas vêm de **Configurações do projeto → palito/pregenerate/heights** (padrão `[96]`), e as animações são as padrão do baker. A pasta usada fica em `palito/pregenerate/source_dir`.
+  - "Apagar personagens pré-gerados" limpa a pasta. A lógica está em `PalitoPregen.run(src_dir, heights, out_dir, animations)` (use com `await`), testada em `test_runtime.gd`.
+  - No export, os PNGs vão como texturas importadas e os `.json` precisam do filtro `*.json` (já nos presets da demo).
 
 ## Carregar o catálogo
 
@@ -177,6 +185,16 @@ O export de macOS pede `textures/vram_compression/import_etc2_astc=true` no proj
 | acabou de tocar o chão, parado | `land` (uma vez; depois `idle`) |
 
 A demo (`scenes/player.gd`) usa `height` 192, coyote time de 0,1 s, buffer de pulo de 0,12 s e pulo mais baixo ao soltar o botão. Controles: ← → ou A D andar, Shift correr, Espaço pular, Tab ou 1–3 trocar de personagem (e um controle: analógico, A, X, Y). As ações de input são registradas em código.
+
+## Personalização dentro do jogo (demo)
+
+`scenes/customizer.tscn` mostra como o jogador monta o personagem com a UI do Godot, sem a ferramenta web, gerando o mesmo `character.json`:
+
+- Abas por categoria e pele, uma opção por peça (nome em pt-BR do catálogo), paleta de cores do catálogo, acessórios liga/desliga com "cor de" o último escolhido, **Sortear**, **Salvar**, **Jogar com ele** e **Voltar** (Esc).
+- A pré-visualização é um `PalitoCharacter` com `target_height` 420, só `idle`, `walk`, `run` e `wave`, e `use_cache = false`. Cada mudança refaz o baking (alguns ms).
+- Salva em `user://characters/<nome>.json` (nome sem acentos). A demo lista esses arquivos depois dos exemplos (teclas 1–9) e abre a personalização com **C** (ou Start no controle).
+- A UI é montada em código, com um tema no estilo da ferramenta web, e funciona com teclado e controle (foco visível).
+- `tests/customizer_smoke.gd` (com janela) troca peças e cores pela UI, salva, confere o JSON e entra na demo com o personagem novo.
 
 ## Orçamento de performance
 

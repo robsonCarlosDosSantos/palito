@@ -34,13 +34,15 @@ Ela **não** gera os PNGs finais do jogo, porque o Godot faz o próprio baking. 
 - Folha PNG: mesmo layout de `RENDERING_SPEC.md` §8, rasterizado no navegador via `<canvas>`. Avise que ela pode diferir alguns pixels da folha gerada pelo Godot.
 - Créditos: CSV ou TXT só das peças usadas.
 
-### Autoria de peças (Fase 4.2, ainda não implementada)
+### Autoria de peças (`src/authoring.ts`, link "Autoria de peças" no cabeçalho ou `#autoria`)
 
-- O usuário arrasta uma pasta (ou `def.json` + `.svg`), ou usa a File System Access API quando disponível.
-- Roda **o mesmo validador e sanitizador** do build (exportados de `tools/` como módulo compartilhado `packages/validate`). Os erros aparecem com linha e motivo.
-- Pré-visualização em grade: a peça nova × todas as animações × 8 quadros, sobre 3 personagens de teste.
-- Mostra o corpo-fantasma e as linhas de referência (topo da cabeça y 32, linha dos olhos y 80, pés y 296).
-- Botão "Baixar template" com os SVGs de `tools/templates/` para cada tipo de peça.
+- Entrada: arrastar a pasta da peça (ou `def.json` + `.svg`), "Escolher pasta", "Escolher arquivos" ou, onde existe a File System Access API (Chrome, Edge), **"Abrir pasta e acompanhar mudanças"**: a pasta é relida a cada segundo e a tela se atualiza ao salvar no Inkscape ou no Figma. Só `def.json` e `.svg` são lidos; nada é enviado para fora.
+- Uma peça por pasta com `def.json`. Se a pasta carregada tiver várias, aparece um botão para cada uma.
+- Roda **o mesmo código do build** (`buildAsset` de `packages/validate`: schema, licenças, créditos por arquivo, sanitizador). Os erros aparecem com arquivo, linha e motivo, com as mesmas mensagens do `npm run build:catalog`. Se o nome da pasta for conhecido, ele precisa ser igual ao id (e a pasta de cima, se for uma categoria, igual a `category`).
+- Uma peça com o id de uma existente substitui a antiga só nesta tela, com um aviso.
+- **Vista isolada:** a peça sobre o corpo-fantasma, na pose de referência, com as linhas de referência (topo da cabeça y 32, olhos y 80, pés y 296, centro x 100).
+- **Grade:** todas as animações × até 8 quadros, com o personagem de teste vestindo a peça (Léo, Nina ou Kai: pele clara, média e escura). Cor de teste ajustável para peças coloríveis.
+- **Baixar template (.zip):** os arquivos de `tools/templates/<categoria>/` dentro de `<categoria>/<id>/`, prontos para copiar para `assets/src/parts/`.
 
 ## Compartilhar
 

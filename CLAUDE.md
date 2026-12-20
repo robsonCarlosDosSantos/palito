@@ -28,6 +28,7 @@ npm run dev                    # ferramenta web (apps/web) em http://localhost:5
 npm test                       # testes do core (vitest) + validação de schemas
 npm run golden:check           # compara a saída do renderer TS com tests/golden
 npm run golden:update          # SÓ quando a mudança visual for intencional (explique no commit)
+npm run templates              # regera tools/templates/ (corpo-fantasma vem do core)
 npm run proto:compare          # compara pixels do protótipo × core novo (Fase 1)
 npm run e2e                    # Playwright na ferramenta web (precisa de: npx playwright install chromium)
 npm run lint && npm run typecheck && npm run format:check

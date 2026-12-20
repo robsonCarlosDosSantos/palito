@@ -47,10 +47,10 @@ Trabalhe **em ordem**. Pegue a primeira tarefa `[ ]` da fase atual, conclua até
 
 ## Fase 4: Fluxo de peças da comunidade
 
-- [ ] **4.1 Templates** em `tools/templates/<category>/`, com o corpo-fantasma.
-- [ ] **4.2 Modo de autoria** na ferramenta web (`WEB_TOOL.md`).
-- [ ] **4.3 Pré-geração no editor Godot** (menu "Projeto → Palito → Pré-gerar personagens").
-- [ ] **4.4 Customização dentro do jogo** (cena de exemplo): o jogador monta o personagem com a UI do Godot, usando o mesmo `character.json`.
+- [x] **4.1 Templates** em `tools/templates/<category>/`, com o corpo-fantasma.
+- [x] **4.2 Modo de autoria** na ferramenta web (`WEB_TOOL.md`).
+- [x] **4.3 Pré-geração no editor Godot** (menu "Projeto → Palito → Pré-gerar personagens").
+- [x] **4.4 Customização dentro do jogo** (cena de exemplo): o jogador monta o personagem com a UI do Godot, usando o mesmo `character.json`.
 
 ## Fase 5: Expansão
 

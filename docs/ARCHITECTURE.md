@@ -30,12 +30,13 @@ Os dois renderizadores seguem o **mesmo contrato** (`RENDERING_SPEC.md`) e são 
 | Caminho | Responsabilidade | Depende de |
 |---|---|---|
 | `packages/core` | Tipos, matemática do esqueleto, interpolação de animação, `renderCharacter()`, `renderSheet()`. Puro, sem DOM. | nada |
-| `apps/web` | Interface do criador, prévia animada, biblioteca de peças, exportação, modo de autoria de peças. | `core`, `catalog.json` |
+| `packages/validate` | Sanitizador de SVG, validação dos schemas e montagem de uma peça (`buildAsset`). Sem `fs`: o mesmo código roda no build e no navegador. | `core`, `schemas` |
+| `apps/web` | Interface do criador, prévia animada, biblioteca de peças, exportação, modo de autoria de peças. | `core`, `validate`, `catalog.json` |
 | `assets/src` | Fonte das peças e animações. Uma pasta por peça. | — |
-| `tools/` | `build-catalog.ts`, `sync-godot.ts`, `golden.ts`, `credits.ts`. Rodam em Node 22+. | `core`, `schemas` |
+| `tools/` | `build-catalog.ts`, `sync-godot.ts`, `golden.ts`, `make-templates.ts`, scripts do Godot. Rodam em Node 22+. `tools/templates/` tem os templates de peça. | `core`, `validate` |
 | `schemas/` | JSON Schema 2020-12: `asset.schema.json`, `animation.schema.json`, `character.schema.json`, `catalog.schema.json`. | — |
 | `godot/addons/palito` | Port GDScript do core, baker, cache, recursos e nós. | `data/catalog.json` |
-| `godot/demo` | Projeto Godot de demonstração (personagem andando, correndo e pulando). | addon |
+| `godot/demo` | Projeto Godot de demonstração (personagem andando, correndo e pulando, e tela de personalização). | addon |
 | `tests/golden` | Personagens de fixture e SVGs esperados. | — |
 
 ## Modelo de dados (resumo)
