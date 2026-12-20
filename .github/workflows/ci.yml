@@ -22,8 +22,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
-      - run: npm run typecheck
+      # O typecheck da web importa assets/dist/catalog.json, que é gerado (fora do git).
       - run: npm run build:catalog
+      - run: npm run typecheck
       - run: npm test
       - run: npm run golden:check
       - run: npx playwright install --with-deps chromium
