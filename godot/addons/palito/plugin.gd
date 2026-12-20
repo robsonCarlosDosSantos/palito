@@ -1,9 +1,15 @@
 @tool
 extends EditorPlugin
-## Registra o autoload "Palito". O menu de pré-geração entra na tarefa 4.3.
+## Registra o autoload "Palito" e o menu Projeto → Ferramentas → Palito → Pré-gerar personagens.
 
 const AUTOLOAD_NAME := "Palito"
 const AUTOLOAD_PATH := "res://addons/palito/runtime/palito.gd"
+const MENU := "Palito"
+const ID_PREGEN := 0
+const ID_CLEAR := 1
+
+var _menu: PopupMenu
+var _dialog: EditorFileDialog
 
 
 func _enable_plugin() -> void:
@@ -12,3 +18,59 @@ func _enable_plugin() -> void:
 
 func _disable_plugin() -> void:
 	remove_autoload_singleton(AUTOLOAD_NAME)
+
+
+func _enter_tree() -> void:
+	if not ProjectSettings.has_setting(PalitoPregen.SETTING_HEIGHTS):
+		ProjectSettings.set_setting(PalitoPregen.SETTING_HEIGHTS, PackedInt32Array(PalitoPregen.DEFAULT_HEIGHTS))
+	ProjectSettings.set_initial_value(PalitoPregen.SETTING_HEIGHTS, PackedInt32Array(PalitoPregen.DEFAULT_HEIGHTS))
+	ProjectSettings.add_property_info({"name": PalitoPregen.SETTING_HEIGHTS, "type": TYPE_PACKED_INT32_ARRAY})
+	if not ProjectSettings.has_setting(PalitoPregen.SETTING_SOURCE):
+		ProjectSettings.set_setting(PalitoPregen.SETTING_SOURCE, PalitoPregen.DEFAULT_SOURCE)
+	ProjectSettings.set_initial_value(PalitoPregen.SETTING_SOURCE, PalitoPregen.DEFAULT_SOURCE)
+	ProjectSettings.add_property_info({"name": PalitoPregen.SETTING_SOURCE, "type": TYPE_STRING, "hint": PROPERTY_HINT_DIR})
+
+	_menu = PopupMenu.new()
+	_menu.add_item("Pré-gerar personagens…", ID_PREGEN)
+	_menu.add_item("Apagar personagens pré-gerados", ID_CLEAR)
+	_menu.id_pressed.connect(_on_menu)
+	add_tool_submenu_item(MENU, _menu)
+
+	_dialog = EditorFileDialog.new()
+	_dialog.file_mode = EditorFileDialog.FILE_MODE_OPEN_DIR
+	_dialog.access = EditorFileDialog.ACCESS_RESOURCES
+	_dialog.title = "Pasta com os personagens (.json)"
+	_dialog.dir_selected.connect(_pregenerate)
+	EditorInterface.get_base_control().add_child(_dialog)
+
+
+func _exit_tree() -> void:
+	remove_tool_menu_item(MENU)
+	if _dialog:
+		_dialog.queue_free()
+
+
+func _on_menu(id: int) -> void:
+	match id:
+		ID_PREGEN:
+			_dialog.current_dir = str(ProjectSettings.get_setting(PalitoPregen.SETTING_SOURCE, PalitoPregen.DEFAULT_SOURCE))
+			_dialog.popup_file_dialog()
+		ID_CLEAR:
+			var cache := PalitoCache.new(PalitoCache.BAKED_DIR)
+			cache.clear()
+			EditorInterface.get_resource_filesystem().scan()
+			print("Palito: personagens pré-gerados apagados de ", PalitoCache.BAKED_DIR)
+
+
+func _pregenerate(dir: String) -> void:
+	ProjectSettings.set_setting(PalitoPregen.SETTING_SOURCE, dir)
+	var hs := PalitoPregen.heights()
+	print("Palito: pré-gerando %s em %s px…" % [dir, hs])
+	var t0 := Time.get_ticks_msec()
+	var r: Dictionary = await PalitoPregen.run(dir, hs)
+	for line: String in r.files:
+		print("  ", line)
+	for e: String in r.errors:
+		push_warning("Palito: " + e)
+	print("Palito: %d folha(s) em %s, %d erro(s), %d ms" % [r.baked, PalitoCache.BAKED_DIR, r.errors.size(), Time.get_ticks_msec() - t0])
+	EditorInterface.get_resource_filesystem().scan()

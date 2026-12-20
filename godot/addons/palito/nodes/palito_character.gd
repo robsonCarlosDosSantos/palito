@@ -24,6 +24,8 @@ signal baked
 	set(v):
 		facing = -1 if v < 0 else 1
 		scale.x = absf(scale.x) * facing
+## false: não grava no cache em disco (útil para pré-visualização que muda a cada clique).
+@export var use_cache: bool = true
 ## Animação tocada ao terminar o baking (se existir).
 @export var start_animation: StringName = &"idle"
 
@@ -54,7 +56,7 @@ func _bake() -> void:
 		_baker = PalitoBaker.new()
 	_generation += 1
 	var gen := _generation
-	var frames := await _baker.bake(character, {"height": target_height, "animations": animations})
+	var frames := await _baker.bake(character, {"height": target_height, "animations": animations, "use_cache": use_cache})
 	if gen != _generation or frames == null:
 		return  # outro bake começou enquanto este rodava, ou falhou (erro já no log)
 	var current := animation

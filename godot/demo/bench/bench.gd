@@ -13,32 +13,6 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
-static func random_character(cat: Dictionary, rng: RandomNumberGenerator) -> PalitoCharacterData:
-	var by_cat := {}
-	for id: String in cat.assets:
-		var c: String = cat.assets[id].category
-		if not by_cat.has(c):
-			by_cat[c] = []
-		by_cat[c].append(id)
-	var cols: Array = cat.palettes.general
-	var part := func(c: String) -> Variant:
-		var ids: Array = by_cat.get(c, [])
-		var id: String = ids[rng.randi() % ids.size()]
-		return {"id": id, "color": cols[rng.randi() % cols.size()]} if cat.assets[id].colorable else {"id": id}
-	var d := PalitoCharacterData.new()
-	d.name = "bench"
-	d.skin = Color(cat.palettes.skin[rng.randi() % 5])
-	d.parts = {
-		"hair": part.call("hair"), "hat": part.call("hat") if rng.randf() < 0.5 else null,
-		"face": part.call("face"), "top": part.call("top"), "bottom": part.call("bottom"),
-		"shoes": part.call("shoes"), "accessories": [],
-	}
-	for id: String in by_cat.get("accessory", []):
-		if rng.randf() < 0.22:
-			d.parts.accessories.append({"id": id, "color": cols[rng.randi() % cols.size()]} if cat.assets[id].colorable else {"id": id})
-	return d
-
-
 func _run() -> void:
 	await process_frame
 	var cat := PalitoLibrary.catalog()
@@ -51,7 +25,7 @@ func _run() -> void:
 	var bytes := 0
 	var all_frames: Array[SpriteFrames] = []
 	for i in COUNT:
-		var d := random_character(cat, rng)
+		var d := PalitoCharacterData.random(cat, rng)
 		d.name = "bench_%d" % i
 		var f := await baker.bake(d, {"height": HEIGHT, "threaded": false})
 		for k in ["render", "raster", "frames", "total"]:

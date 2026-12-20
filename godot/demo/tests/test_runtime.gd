@@ -22,8 +22,11 @@ func run() -> Dictionary:
 	var tree := Engine.get_main_loop() as SceneTree
 
 	# --- Scripts da demo carregam (erros de parse aparecem no log e o runner falha) ---
-	for path in ["res://scenes/main.gd", "res://scenes/player.gd", "res://bench/bench.gd", "res://tests/demo_smoke.gd"]:
+	for path in ["res://addons/palito/plugin.gd", "res://addons/palito/editor/palito_pregen.gd", "res://scenes/main.gd", "res://scenes/player.gd", "res://scenes/customizer.gd", "res://tests/customizer_smoke.gd", "res://bench/bench.gd", "res://tests/demo_smoke.gd"]:
 		_check(load(path) is GDScript, "carrega " + path)
+
+	var cust: GDScript = load("res://scenes/customizer.gd")
+	_check(cust.slugify("Zé da Silva!") == "ze_da_silva" and cust.slugify("  ") == "meu_personagem", "slugify do nome do arquivo")
 
 	# --- PalitoCharacterData ---
 	var leo := _load("leo")
@@ -41,6 +44,35 @@ func run() -> Dictionary:
 	_check(" ".join(errs).contains('peça desconhecida "nope"'), "id inexistente")
 	_check(" ".join(errs).contains("é da categoria face"), "categoria errada")
 	_check(" ".join(errs).contains('cor inválida "#FFF"'), "cor inválida")
+
+	# --- Edição (mesmas regras da web) ---
+	var ed := _load("leo")
+	ed.set_part(cat, "hat", "cap")
+	_check(ed.parts.hat == {"id": "cap", "color": cat.assets.cap.default_color}, "chapéu novo vem com a cor padrão")
+	ed.set_color("hat", "#3F6FA8")
+	ed.set_part(cat, "hat", "beanie")
+	_check(ed.parts.hat == {"id": "beanie", "color": "#3f6fa8"}, "trocar de peça mantém a cor")
+	ed.set_part(cat, "face", "")
+	_check(ed.parts.face != null, "rosto é obrigatório")
+	ed.set_part(cat, "hat", "")
+	_check(ed.parts.hat == null, "chapéu pode sair")
+	ed.toggle_accessory(cat, "scarf")
+	ed.toggle_accessory(cat, "backpack")
+	_check(ed.parts.accessories.map(func(a: Dictionary) -> String: return a.id) == ["backpack", "scarf"], "acessórios em ordem de id")
+	_check(ed.parts.accessories[0].color == ed.parts.accessories[1].color, "acessório novo herda a cor do outro")
+	ed.toggle_accessory(cat, "scarf")
+	_check(not ed.has_accessory("scarf") and ed.has_accessory("backpack"), "desliga acessório")
+	ed.set_color("skin", "#8a5a3b")
+	_check(PalitoCharacterData.color_hex(ed.skin) == "#8a5a3b", "cor da pele")
+	_check(ed.validate(cat).is_empty(), "personagem editado continua válido")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var ok_random := true
+	for i in 30:
+		var r := PalitoCharacterData.random(cat, rng)
+		if not r.validate(cat).is_empty():
+			ok_random = false
+	_check(ok_random, "30 personagens sorteados são válidos")
 
 	# --- Baker e cache ---
 	var baker := PalitoBaker.new(cat, CACHE_DIR)
@@ -71,6 +103,21 @@ func run() -> Dictionary:
 		_check(baker.cache_key(leo, anims, 96, "side") != key, "a chave muda com a altura")
 	print("PALITO_EXPECT_ERROR: Palito: personagem inválido")
 	_check(await baker.bake(bad, {}) == null, "personagem inválido não gera folha")
+
+	# --- Pré-geração (4.3): folhas em baked_dir são usadas sem baking e sem escrever no cache ---
+	const PREGEN := "user://palito_pregen_test/"
+	PalitoCache.new(PREGEN).clear()
+	var pre: Dictionary = await PalitoPregen.run("res://tests/data/fixtures", [96] as Array[int], PREGEN, PackedStringArray(["idle", "walk"]))
+	_check(pre.errors.is_empty() and pre.baked == 8, "pré-gera as 8 fixtures: %d, erros %s" % [pre.baked, pre.errors])
+	var before := DirAccess.get_files_at(CACHE_DIR).size()
+	baker.cache.baked_dir = PREGEN
+	var pre_frames := await baker.bake(leo, {"height": 96, "animations": PackedStringArray(["idle", "walk"])})
+	_check(pre_frames != null and baker.last_stats.cached, "usa a folha pré-gerada")
+	_check(DirAccess.get_files_at(CACHE_DIR).size() == before, "nada escrito no cache do usuário")
+	baker.cache.baked_dir = ""
+	var missing: Dictionary = await PalitoPregen.run("res://nao_existe", [96] as Array[int], PREGEN)
+	_check(missing.errors.size() == 1, "pasta inexistente vira erro")
+	PalitoCache.new(PREGEN).clear()
 
 	# Limpeza por tamanho: com limite 1 byte, apaga tudo.
 	_check(baker.cache.cleanup(1) >= 2, "cleanup apaga os mais antigos")

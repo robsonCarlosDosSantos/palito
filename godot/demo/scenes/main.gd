@@ -1,7 +1,14 @@
 extends Node2D
-## Demo de plataforma: chão, plataformas e 3 personagens de exemplo (troca com Tab ou 1–3).
+## Demo de plataforma: chão, plataformas e 3 personagens de exemplo (troca com Tab ou 1–3),
+## mais os montados na tela de personalização (C), salvos em user://characters/.
 
 const CHARACTERS: Array[String] = ["res://characters/leo.json", "res://characters/nina.json", "res://characters/kai.json"]
+const USER_CHARACTERS := "user://characters/"
+
+## Personagem para começar (a personalização põe aqui o que acabou de salvar).
+static var start_path := ""
+
+var _paths: Array[String] = []
 const GROUND_Y := 600.0
 const PLATFORMS: Array[Rect2] = [
 	Rect2(420, 470, 220, 24),
@@ -22,7 +29,13 @@ func _ready() -> void:
 	_build_level()
 	_build_hud()
 	player.character_ready.connect(_on_character_ready)
-	_select(0)
+	_paths = CHARACTERS.duplicate()
+	if DirAccess.dir_exists_absolute(USER_CHARACTERS):
+		for f in DirAccess.get_files_at(USER_CHARACTERS):
+			if f.ends_with(".json"):
+				_paths.append(USER_CHARACTERS + f)
+	var start := _paths.find(start_path)
+	_select(start if start >= 0 else 0)
 
 
 func _setup_input() -> void:
@@ -32,6 +45,7 @@ func _setup_input() -> void:
 		"jump": [KEY_SPACE, KEY_W, KEY_UP],
 		"run": [KEY_SHIFT],
 		"switch_character": [KEY_TAB],
+		"customize": [KEY_C],
 	}
 	for action: String in map:
 		if not InputMap.has_action(action):
@@ -40,7 +54,7 @@ func _setup_input() -> void:
 			var ev := InputEventKey.new()
 			ev.physical_keycode = key
 			InputMap.action_add_event(action, ev)
-	var pad := {"jump": JOY_BUTTON_A, "run": JOY_BUTTON_X, "switch_character": JOY_BUTTON_Y}
+	var pad := {"jump": JOY_BUTTON_A, "run": JOY_BUTTON_X, "switch_character": JOY_BUTTON_Y, "customize": JOY_BUTTON_START}
 	for action: String in pad:
 		var jb := InputEventJoypadButton.new()
 		jb.button_index = pad[action]
@@ -100,10 +114,11 @@ func _build_hud() -> void:
 
 
 func _select(i: int) -> void:
-	_index = posmod(i, CHARACTERS.size())
-	var data := Palito.load_character(CHARACTERS[_index])
+	_index = posmod(i, _paths.size())
+	start_path = _paths[_index]
+	var data := Palito.load_character(_paths[_index])
 	if data == null:
-		_hud.text = "Não foi possível carregar %s (rode npm run sync:godot)" % CHARACTERS[_index]
+		_hud.text = "Não foi possível carregar %s (rode npm run sync:godot)" % _paths[_index]
 		return
 	_hud.text = "Gerando %s…" % data.name
 	player.set_character(data)
@@ -117,13 +132,15 @@ func _on_character_ready(char_name: String, ms: float, cached: bool) -> void:
 		print("PALITO_SELFCHECK %s %s %.0f ms, %d animações, catálogo %s" % ["ok" if ok else "fail", char_name, ms, frames.get_animation_names().size() if frames else 0, str(Palito.catalog.get("hash", "?")).left(19)])
 		get_tree().quit(0 if ok else 1)
 		return
-	_hud.text = "%s  (%s em %.0f ms)\n← → / A D andar · Shift correr · Espaço pular · Tab ou 1–3 trocar personagem" % [char_name, "cache" if cached else "gerado", ms]
+	_hud.text = "%s  (%s em %.0f ms)\n← → / A D andar · Shift correr · Espaço pular · Tab ou 1–9 trocar personagem · C personalizar" % [char_name, "cache" if cached else "gerado", ms]
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("switch_character"):
 		_select(_index + 1)
+	elif event.is_action_pressed("customize"):
+		get_tree().change_scene_to_file("res://scenes/customizer.tscn")
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var k := (event as InputEventKey).physical_keycode
-		if k >= KEY_1 and k <= KEY_3:
+		if k >= KEY_1 and k <= KEY_9 and k - KEY_1 < _paths.size():
 			_select(k - KEY_1)

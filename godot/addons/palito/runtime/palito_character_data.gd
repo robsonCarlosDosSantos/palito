@@ -119,3 +119,111 @@ func _check_part(catalog: Dictionary, p: Variant, category: String, hex: RegEx, 
 		errors.append('%s: "%s" é da categoria %s' % [category, p.id, asset.category])
 	if p.has("color") and hex.search(str(p.color)) == null:
 		errors.append('%s: cor inválida "%s"' % [category, p.color])
+
+
+# --- Edição (mesmas regras de apps/web/src/character.ts) ---
+
+## Ids das peças de uma categoria, na ordem do catálogo.
+static func assets_of(catalog: Dictionary, category: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for id: String in catalog.get("assets", {}):
+		if catalog.assets[id].category == category:
+			out.append(id)
+	return out
+
+
+## Equipa a peça (ou remove, com id vazio), mantendo a cor atual se houver. Obrigatórias não somem.
+func set_part(catalog: Dictionary, category: String, id: String) -> void:
+	if id == "":
+		if not category in REQUIRED:
+			parts[category] = null
+		return
+	var asset := PalitoRenderer.find_asset(catalog, id)
+	if asset.is_empty():
+		push_error('Palito: peça desconhecida "%s"' % id)
+		return
+	var prev: Variant = parts.get(category)
+	var part := {"id": id}
+	if asset.colorable:
+		part["color"] = prev.color if prev is Dictionary and prev.has("color") else str(asset.get("default_color", "#1d1d22"))
+	parts[category] = part
+
+
+## Cor de uma categoria, ou da pele com category "skin".
+func set_color(category: String, color: String) -> void:
+	if category == "skin":
+		skin = Color.html(color)
+	elif parts.get(category) is Dictionary and parts[category].has("color"):
+		parts[category]["color"] = color.to_lower()
+
+
+func has_accessory(id: String) -> bool:
+	for a in parts.get("accessories", []):
+		if a.id == id:
+			return true
+	return false
+
+
+## Liga/desliga um acessório; a lista fica em ordem alfabética de id.
+func toggle_accessory(catalog: Dictionary, id: String) -> void:
+	var list: Array = parts.get("accessories", []).duplicate(true)
+	for i in list.size():
+		if list[i].id == id:
+			list.remove_at(i)
+			parts["accessories"] = list
+			return
+	var asset := PalitoRenderer.find_asset(catalog, id)
+	if asset.is_empty():
+		push_error('Palito: peça desconhecida "%s"' % id)
+		return
+	var color := str(asset.get("default_color", "#1d1d22"))
+	for a in list:
+		if a.has("color"):
+			color = a.color
+			break
+	list.append({"id": id, "color": color} if asset.colorable else {"id": id})
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.id) < str(b.id))
+	parts["accessories"] = list
+
+
+func set_accessory_color(id: String, color: String) -> void:
+	for a in parts.get("accessories", []):
+		if a.id == id and a.has("color"):
+			a.color = color.to_lower()
+
+
+## Personagem sorteado com as peças e paletas do catálogo.
+static func random(catalog: Dictionary, rng: RandomNumberGenerator) -> PalitoCharacterData:
+	var cols: Array = catalog.get("palettes", {}).get("general", ["#1d1d22"])
+	var skins: Array = (catalog.get("palettes", {}).get("skin", ["#ffffff"]) as Array).slice(0, 5)
+	var pick := func(a: Array) -> Variant: return a[rng.randi() % a.size()]
+	var part := func(category: String) -> Variant:
+		var ids := Array(assets_of(catalog, category))
+		if ids.is_empty():
+			return null
+		var id: String = pick.call(ids)
+		return {"id": id, "color": pick.call(cols)} if catalog.assets[id].colorable else {"id": id}
+	var d := PalitoCharacterData.new()
+	d.skin = Color.html(pick.call(skins))
+	var top: Variant = part.call("top")
+	d.parts = {
+		"hair": null if rng.randf() < 0.12 else part.call("hair"),
+		"hat": null if rng.randf() < 0.5 else part.call("hat"),
+		"face": part.call("face"),
+		"top": top,
+		"bottom": null if top is Dictionary and top.id == "dress" else part.call("bottom"),
+		"shoes": part.call("shoes"),
+		"accessories": [],
+	}
+	for id in assets_of(catalog, "accessory"):
+		if rng.randf() < 0.22:
+			d.toggle_accessory(catalog, id)
+	var acc_color: String = pick.call(cols)
+	d.set_all_accessory_colors(acc_color)
+	return d
+
+
+func set_all_accessory_colors(color: String) -> void:
+	for a in parts.get("accessories", []):
+		if a.has("color"):
+			a.color = color

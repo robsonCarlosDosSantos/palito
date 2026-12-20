@@ -8,6 +8,8 @@ const BAKED_DIR := "res://palito_baked/"
 const MAX_BYTES := 200 * 1024 * 1024
 
 var dir: String
+## Pasta das folhas pré-geradas (lida antes de dir). Vazio = não procurar.
+var baked_dir: String = BAKED_DIR
 
 
 func _init(cache_dir: String = USER_DIR) -> void:
@@ -20,7 +22,9 @@ static func page_file(key: String, page: int, pages: int) -> String:
 
 ## {images: Array[Image], meta: Dictionary} ou {} se não houver.
 func load_entry(key: String) -> Dictionary:
-	for d in [BAKED_DIR, dir]:
+	for d: String in [baked_dir, dir]:
+		if d == "":
+			continue
 		var meta_path: String = d + key + ".json"
 		if not FileAccess.file_exists(meta_path) and not ResourceLoader.exists(meta_path):
 			continue
