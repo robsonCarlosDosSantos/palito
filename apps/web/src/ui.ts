@@ -1,4 +1,5 @@
 // Interface do criador: palco animado, painel de peças, elenco e exportação. TS puro, sem framework.
+import { mountAuthoring } from "./authoring.ts";
 import {
   characterCredits,
   creditsCsv,
@@ -114,7 +115,7 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   root.innerHTML = `
   <header class="band"><div class="wrap">
     <div><h1 data-i18n="app.title"></h1><p data-i18n="app.subtitle"></p></div>
-    <button id="lang" class="ghost"></button>
+    <nav class="row"><a href="#autoria" class="ghost" data-i18n="author.nav"></a><button id="lang" class="ghost"></button></nav>
   </div></header>
   <main class="wrap studio">
     <section class="stagecol">
@@ -167,7 +168,8 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
     </div>
     <p id="ok" class="ok" aria-live="polite"></p>
     <textarea id="out" readonly></textarea>
-  </div></section>`;
+  </div></section>
+  <section class="authoring" id="autoria"></section>`;
 
   const $ = <T extends HTMLElement = HTMLElement>(id: string): T =>
     root.querySelector<T>(`#${id}`)!;
@@ -602,4 +604,11 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   drawTexts();
   drawAll();
   requestAnimationFrame(loop);
+
+  mountAuthoring(root.querySelector<HTMLElement>("#autoria")!, {
+    catalog: cat,
+    examples,
+    store,
+    animations: anims,
+  });
 }
