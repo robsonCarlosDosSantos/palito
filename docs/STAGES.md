@@ -1,8 +1,8 @@
 # Cenários (fundos em parallax)
 
-Gerador de fundos para jogos de vista lateral: o jogo recebe um `stage.json` com **tema, hora do dia e semente** e desenha as camadas em tempo de execução, como faz com os personagens. A mesma semente sempre gera a mesma cidade, no navegador e no Godot.
+Gerador de fundos para jogos de vista lateral: o jogo recebe um `stage.json` com **tema, hora do dia e semente** e desenha as camadas em tempo de execução, como faz com os personagens. A mesma semente sempre gera o mesmo cenário, no navegador e no Godot.
 
-Primeiro tema: **cidade** (`city`), com dia, entardecer e noite.
+Temas: **cidade** (`city`) e **floresta** (`forest`), cada um com dia, entardecer e noite.
 
 ## Arquivos
 
@@ -28,14 +28,24 @@ Os desenhos (prédios, árvores, postes, bancos) são gerados por código a part
 | `format` | sempre `palito.stage/1` |
 | `name` | opcional, até 60 caracteres (só para o usuário) |
 | `theme` | id de um tema de `stages.json` |
-| `time` | id de uma hora do tema (`day`, `dusk`, `night` na cidade) |
+| `time` | id de uma hora do tema (`day`, `dusk`, `night` nos dois temas) |
 | `seed` | inteiro de 0 a 4294967295 |
 
 `stageProblems` (TS) e `PalitoStageRenderer.stage_problems` (GDScript) devolvem as mesmas mensagens para tema, hora ou semente inválidos.
 
 ## Tema
 
-Cada hora (`times.<id>`) tem: `name` (pt-BR/en), `sky` (3 cores, de cima para baixo), `sun` (sol ou lua), `cloud`, `far` (silhuetas do fundo), `mid` (lista de cores de prédios), `window`, `lit` (janela acesa), `lit_chance` (0 a 1; acima de 0 os postes ganham brilho), `ground` (calçada), `tree` e `lamp`.
+O campo `style` escolhe o desenho: `city` ou `forest`. Céu e nuvens são iguais nos dois; `far`, `mid` e `near` mudam.
+
+Cada hora (`times.<id>`) tem os campos comuns `name` (pt-BR/en), `sky` (3 cores, de cima para baixo), `sun` (sol ou lua), `cloud`, `far` (silhuetas do fundo), `mid` (lista de cores sorteadas), `lit`, `lit_chance` (0 a 1), `ground` e `tree`, mais os do estilo (o schema exige conforme `style`):
+
+| Campo | Cidade | Floresta |
+|---|---|---|
+| `far` | prédios ao fundo | montanhas e pinheiros distantes |
+| `mid` | fachadas | copas |
+| `lit` / `lit_chance` | janela acesa / chance por janela; acima de 0 os postes brilham | vaga-lume / `round(lit_chance × 40)` vaga-lumes |
+| `ground` | calçada | grama |
+| só deste estilo | `window`, `lamp` | `trunk`, `path` (trilha), `flowers` (lista) |
 
 ## Camadas
 
@@ -45,9 +55,9 @@ Cada camada é um SVG `viewBox="0 0 1920 720"`, que se repete na horizontal sem 
 |---|---|---|---|
 | 0 | `sky` | 0 | faixas do céu, estrelas (noite), sol ou lua |
 | 1 | `clouds` | 0,1 | 7 nuvens (4 à noite) |
-| 2 | `far` | 0,3 | silhuetas de prédios com telhados variados |
-| 3 | `mid` | 0,6 | prédios com janelas, porta, toldo, caixa-d'água ou antena |
-| 4 | `near` | 0,85 | calçada e objetos: árvore, poste, arbusto, banco |
+| 2 | `far` | 0,3 | cidade: silhuetas de prédios com telhados variados. Floresta: montanhas (metade com neve) e uma fileira de pinheiros |
+| 3 | `mid` | 0,6 | cidade: prédios com janelas, porta, toldo, caixa-d'água ou antena. Floresta: pinheiros de 3 andares e árvores de copa redonda |
+| 4 | `near` | 0,85 | cidade: calçada com árvore, poste, arbusto e banco. Floresta: grama, trilha com pedrinhas, arbusto, pedra, flores, tronco caído, cogumelo e vaga-lumes |
 
 `scroll` é a fração do movimento da câmera que a camada acompanha: 0 fica parada na tela, 1 anda com o mundo.
 
@@ -70,7 +80,7 @@ Valores de referência (testados nos dois lados): semente 42 dá `s` = 955863294
 
 ## Texto do SVG
 
-Mesmo texto nos dois renderizadores, números sempre por `fmt`/`num` (`RENDERING_SPEC.md` §Números). Só `<rect>` e `<circle>`, com `opacity` nos brilhos. Contorno `#1d1d22`, `stroke-linejoin="round"`. A ordem de cada atributo e de cada sorteio está em `stage.ts`: ele é o contrato. Mudou um lado, mude o outro e rode `npm run golden:update` (goldens em `tests/golden/stages/<tema>_<hora>_<semente>/<camada>.svg`, sementes 1 e 42).
+Mesmo texto nos dois renderizadores, números sempre por `fmt`/`num` (`RENDERING_SPEC.md` §Números). Só `<rect>`, `<circle>` e `<path>` (comandos M, L, A, Z), com `opacity` nos brilhos. Contorno `#1d1d22`, `stroke-linejoin="round"`. A ordem de cada atributo e de cada sorteio está em `stage.ts`: ele é o contrato. Mudou um lado, mude o outro e rode `npm run golden:update` (goldens em `tests/golden/stages/<tema>_<hora>_<semente>/<camada>.svg`, sementes 1 e 42).
 
 Mude `STAGE_VERSION` (TS e GDScript) quando o desenho mudar de propósito: ela entra na chave do cache do Godot.
 
@@ -90,7 +100,7 @@ add_child(stage)
 - Sinal `baked` e `is_baked`. `PalitoStage.bake_layers(stage, altura, use_cache)` devolve as 5 `Image`, para quem quiser montar as camadas por conta própria.
 - Ponha o `PalitoStage` antes dos personagens na árvore (ou com `z_index` menor) para ficar atrás deles.
 
-Demo: `res://scenes/stage_demo.tscn` (1, 2, 3 trocam a hora; Espaço sorteia; Esc volta).
+Demo: `res://scenes/stage_demo.tscn` (1, 2, 3 trocam a hora; T troca o tema; Espaço sorteia; Esc volta).
 
 ## Ferramenta web
 
@@ -98,6 +108,6 @@ A seção **Cenários** (`apps/web/src/stages.ts`, link no cabeçalho ou `#cenar
 
 ## Novo tema
 
-1. Crie `assets/src/stages/<id>.json` seguindo o schema (copie `city.json`).
-2. Se o tema precisar de outros desenhos (ex.: floresta), acrescente as funções em `stage.ts` **e** em `palito_stage_renderer.gd`, escolhidas por um campo do tema. Os goldens novos entram com `golden:update`.
+1. Crie `assets/src/stages/<id>.json` seguindo o schema (copie `city.json` ou `forest.json`). Só cores novas com um `style` que já existe não pedem código.
+2. Para um desenho novo, acrescente o valor em `style` (schema e `types.ts`) e as funções `far`/`mid`/`near` em `stage.ts` **e** em `palito_stage_renderer.gd`. Sorteie sempre fora das funções passadas a `wrapped` (elas rodam duas vezes na emenda). Os goldens novos entram com `golden:update`.
 3. `npm run build:catalog && npm test && npm run golden:check && npm run sync:godot && npm run test:godot`.

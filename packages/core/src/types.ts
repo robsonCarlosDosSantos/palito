@@ -128,18 +128,25 @@ export interface StageTime {
   cloud: string;
   far: string;
   mid: string[];
-  window: string;
   lit: string;
   lit_chance: number;
   ground: string;
   tree: string;
-  lamp: string;
+  /** Só na cidade. */
+  window?: string;
+  lamp?: string;
+  /** Só na floresta. */
+  trunk?: string;
+  path?: string;
+  flowers?: string[];
 }
 
 export interface StageTheme {
   format: "palito.stage_theme/1";
   id: string;
   name: Record<string, string>;
+  /** Qual desenho o gerador usa. */
+  style: "city" | "forest";
   times: Record<string, StageTime>;
 }
 

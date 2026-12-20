@@ -128,7 +128,7 @@ Para trocar o herói depois, baixe outro JSON na ferramenta e aponte o `load_cha
 
 ## Cenários (fundo em parallax)
 
-Na ferramenta web, a seção **Cenários** monta o fundo do jogo: tema (por enquanto a cidade), hora do dia (dia, entardecer, noite) e uma **semente**, um número que sempre gera a mesma cidade. A prévia mostra as camadas em parallax com o seu personagem andando. Clique em **Baixar stage.json**.
+Na ferramenta web, a seção **Cenários** monta o fundo do jogo: tema (cidade ou floresta), hora do dia (dia, entardecer, noite) e uma **semente**, um número que sempre gera o mesmo cenário. A prévia mostra as camadas em parallax com o seu personagem andando. Clique em **Baixar stage.json**.
 
 No Godot, com o addon ativo:
 
@@ -147,7 +147,7 @@ stage.position = Vector2(0, 600)
 add_child(stage)
 ```
 
-Exemplo pronto: `godot/demo/scenes/stage_demo.tscn` (1, 2, 3 trocam a hora; Espaço sorteia outra cidade). Detalhes em `docs/STAGES.md`.
+Exemplo pronto: `godot/demo/scenes/stage_demo.tscn` (1, 2, 3 trocam a hora; T troca o tema; Espaço sorteia outro cenário). Detalhes em `docs/STAGES.md`.
 
 ## Licença
 

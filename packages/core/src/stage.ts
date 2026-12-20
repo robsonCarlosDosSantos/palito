@@ -1,7 +1,7 @@
 // Gerador de cenários em camadas (parallax). Contrato: docs/STAGES.md.
 // Puro: sem DOM. Qualquer mudança aqui exige a mesma mudança em palito_stage.gd e nos goldens.
-import { fmt, INK, LW, num, shade } from "./math.ts";
-import type { Stage, StageCatalog, StageTime } from "./types.ts";
+import { fmt, INK, LW, num, path, shade } from "./math.ts";
+import type { Stage, StageCatalog, StageTheme, StageTime } from "./types.ts";
 
 /** Versão do desenho dos cenários. Suba quando a saída mudar (entra na chave de cache do Godot). */
 export const STAGE_VERSION = 1;
@@ -78,6 +78,16 @@ function blob(circles: readonly (readonly [number, number, number])[], fill: str
     circles.map(([x, y, r]) => circle(x, y, r + LW, INK)).join("") +
     circles.map(([x, y, r]) => circle(x, y, r, fill)).join("")
   );
+}
+
+/** Forma chapada, sem contorno (silhuetas ao fundo). */
+function shape(d: string, fill: string): string {
+  return `<path d="${d}" fill="${fill}"/>`;
+}
+
+/** Triângulo com a base em y0 e a ponta em (cx, y1). */
+function tri(cx: number, hw: number, y0: number, y1: number): string {
+  return `M${fmt(cx - hw)} ${fmt(y0)}L${fmt(cx)} ${fmt(y1)}L${fmt(cx + hw)} ${fmt(y0)}Z`;
 }
 
 /** Desenha em x e, se passar da borda direita, de novo em x - STAGE_W (para emendar). */
@@ -180,7 +190,7 @@ function mid(t: StageTime, rng: StageRng): string {
             top + 24 + f * 56,
             22,
             28,
-            lit[f * cols + c] ? t.lit : t.window,
+            lit[f * cols + c] ? t.lit : t.window!,
             3,
           );
       s += box(bx + w / 2 - 16, STAGE_GROUND - 46, 32, 46, shade(color, -0.3));
@@ -233,10 +243,10 @@ function near(t: StageTime, rng: StageRng): string {
     } else if (kind === 1) {
       w = 60;
       out += wrapped(x, w, (px) => {
-        let s = glow ? circle(px + 41, G - 150, 46, t.lamp, ".25") : "";
+        let s = glow ? circle(px + 41, G - 150, 46, t.lamp!, ".25") : "";
         s += box(px + 8, G - 172, 8, 174, "#3d4150");
         s += box(px + 8, G - 172, 30, 8, "#3d4150");
-        s += box(px + 30, G - 166, 22, 12, t.lamp);
+        s += box(px + 30, G - 166, 22, 12, t.lamp!);
         return s;
       });
     } else if (kind === 2) {
@@ -268,6 +278,188 @@ function near(t: StageTime, rng: StageRng): string {
   return out;
 }
 
+// Floresta (style "forest"): céu e nuvens são os mesmos da cidade.
+
+function forestFar(t: StageTime, rng: StageRng): string {
+  let out = "";
+  let x = 0;
+  while (x < STAGE_W) {
+    const w = rng.int(320, 560);
+    const h = rng.int(200, 380);
+    const cap = rng.next() < 0.5;
+    const top = STAGE_GROUND - h;
+    // neve: 22% da altura, seguindo as encostas até a base (y = STAGE_H)
+    const dy = h * 0.22;
+    const hw = ((w / 2) * dy) / (STAGE_H - top);
+    out += wrapped(x, w, (mx) => {
+      let m = shape(tri(mx + w / 2, w / 2, STAGE_H, top), t.far);
+      if (cap) m += shape(tri(mx + w / 2, hw, top + dy, top), shade(t.far, 0.35));
+      return m;
+    });
+    x += Math.floor((w * 3) / 5) + rng.int(0, 80);
+  }
+  const pine = shade(t.far, -0.15);
+  x = 0;
+  while (x < STAGE_W) {
+    const h = rng.int(50, 110);
+    const w = h / 2;
+    out += wrapped(x, w, (px) =>
+      shape(tri(px + w / 2, w / 2, STAGE_GROUND + 12, STAGE_GROUND - h), pine),
+    );
+    x += rng.int(14, 34);
+  }
+  return out;
+}
+
+function forestMid(t: StageTime, rng: StageRng): string {
+  const G = STAGE_GROUND;
+  const trunk = t.trunk!;
+  let out = "";
+  let x = rng.int(0, 60);
+  while (x < STAGE_W) {
+    const kind = rng.int(0, 2);
+    const h = rng.int(200, 340);
+    const color = rng.pick(t.mid);
+    if (kind < 2) {
+      // pinheiro: tronco e 3 andares
+      const w = Math.floor((h * 11) / 20);
+      out += wrapped(x - 12, w + 24, (ox) => {
+        const cx = ox + 12 + w / 2;
+        let s = box(cx - 9, G - 40, 18, 42, trunk);
+        for (let i = 0; i < 3; i++) {
+          const by = G - 30 - i * h * 0.25;
+          s += path(tri(cx, (w / 2) * (1 - i * 0.22), by, by - h * 0.45), color);
+        }
+        return s;
+      });
+      x += w + rng.int(-10, 50);
+    } else {
+      // árvore de copa redonda
+      const w = Math.floor((h * 3) / 5);
+      out += wrapped(x - 12, w + 24, (ox) => {
+        const cx = ox + 12 + w / 2;
+        return (
+          box(cx - 10, G - h * 0.55, 20, h * 0.55 + 2, trunk) +
+          blob(
+            [
+              [cx, G - h + w * 0.35, w * 0.35],
+              [cx - w * 0.28, G - h * 0.62, w * 0.26],
+              [cx + w * 0.28, G - h * 0.6, w * 0.27],
+            ],
+            color,
+          )
+        );
+      });
+      x += w + rng.int(0, 60);
+    }
+  }
+  return out;
+}
+
+function forestNear(t: StageTime, rng: StageRng): string {
+  const G = STAGE_GROUND;
+  const trunk = t.trunk!;
+  const trail = t.path!;
+  let out = rect(0, G, STAGE_W, STAGE_H - G, t.ground);
+  out += rect(0, G, STAGE_W, 10, shade(t.ground, -0.2));
+  out += rect(0, G + 40, STAGE_W, 34, trail);
+  const pebble = shade(trail, -0.2);
+  for (let i = 0; i < 40; i++) {
+    const px = rng.next() * STAGE_W;
+    const py = G + 46 + rng.next() * 22;
+    const r = rng.int(2, 4);
+    out += wrapped(px - r, r * 2, (qx) => circle(qx + r, py, r, pebble));
+  }
+  let x = rng.int(20, 120);
+  while (x < STAGE_W) {
+    const kind = rng.int(0, 4);
+    let w: number;
+    if (kind === 0) {
+      w = 90;
+      const bush = shade(t.tree, -0.1);
+      out += wrapped(x, w, (px) =>
+        blob(
+          [
+            [px + 22, G - 14, 22],
+            [px + 46, G - 22, 26],
+            [px + 70, G - 12, 20],
+          ],
+          bush,
+        ),
+      );
+    } else if (kind === 1) {
+      w = 66;
+      const rock = shade(trail, -0.35);
+      out += wrapped(x, w, (px) =>
+        blob(
+          [
+            [px + 20, G - 12, 18],
+            [px + 42, G - 18, 24],
+          ],
+          rock,
+        ),
+      );
+    } else if (kind === 2) {
+      w = 70;
+      const n = rng.int(3, 5);
+      const flowers: [number, number, string][] = [];
+      for (let i = 0; i < n; i++)
+        flowers.push([rng.int(0, w - 6), rng.int(18, 44), rng.pick(t.flowers!)]);
+      const stem = shade(t.tree, -0.2);
+      out += wrapped(x, w, (px) =>
+        flowers
+          .map(
+            ([fx, fh, c]) =>
+              rect(px + fx, G - fh, 3, fh, stem) +
+              circle(px + fx + 1.5, G - fh, 6 + LW, INK) +
+              circle(px + fx + 1.5, G - fh, 6, c) +
+              circle(px + fx + 1.5, G - fh, 2.5, shade(c, -0.3)),
+          )
+          .join(""),
+      );
+    } else if (kind === 3) {
+      w = 126;
+      out += wrapped(
+        x,
+        w,
+        (px) =>
+          box(px, G - 26, 110, 26, trunk) +
+          circle(px + 110, G - 13, 15, INK) +
+          circle(px + 110, G - 13, 11, shade(trunk, 0.35)) +
+          circle(px + 110, G - 13, 4, trunk),
+      );
+    } else {
+      w = 40;
+      out += wrapped(
+        x,
+        w,
+        (px) =>
+          box(px + 14, G - 22, 12, 24, "#e7e3da") +
+          path(
+            `M${fmt(px)} ${fmt(G - 20)}A20 20 0 0 1 ${fmt(px + 40)} ${fmt(G - 20)}Z`,
+            "#e8443a",
+          ) +
+          circle(px + 12, G - 30, 3, "#ffffff") +
+          circle(px + 26, G - 33, 3.5, "#ffffff") +
+          circle(px + 20, G - 24, 2.5, "#ffffff"),
+      );
+    }
+    x += w + rng.int(50, 200);
+  }
+  // vaga-lumes: quantidade proporcional a lit_chance
+  const n = Math.round(t.lit_chance * 40);
+  for (let i = 0; i < n; i++) {
+    const fx = rng.next() * STAGE_W;
+    const fy = G - 30 - rng.next() * 300;
+    out += wrapped(
+      fx - 9,
+      18,
+      (qx) => circle(qx + 9, fy, 9, t.lit, ".3") + circle(qx + 9, fy, 3, t.lit),
+    );
+  }
+  return out;
+}
+
 /** Problemas do stage.json em relação aos temas (vazio quando válido). */
 export function stageProblems(stages: StageCatalog, stage: Stage): string[] {
   const theme = stages.themes[stage.theme];
@@ -282,7 +474,9 @@ export function stageProblems(stages: StageCatalog, stage: Stage): string[] {
 export function renderStageLayer(stages: StageCatalog, stage: Stage, layer: string): string {
   const problems = stageProblems(stages, stage);
   if (problems.length) throw new Error(`cenário inválido: ${problems.join("; ")}`);
-  const t = stages.themes[stage.theme]!.times[stage.time]!;
+  const theme: StageTheme = stages.themes[stage.theme]!;
+  const t = theme.times[stage.time]!;
+  const forest = theme.style === "forest";
   const index = STAGE_LAYERS.findIndex((l) => l.id === layer);
   if (index < 0) throw new Error(`camada desconhecida: "${layer}"`);
   const rng = layerRng(stage.seed, index);
@@ -292,11 +486,11 @@ export function renderStageLayer(stages: StageCatalog, stage: Stage, layer: stri
     case "clouds":
       return clouds(t, stage.time, rng);
     case "far":
-      return far(t, rng);
+      return forest ? forestFar(t, rng) : far(t, rng);
     case "mid":
-      return mid(t, rng);
+      return forest ? forestMid(t, rng) : mid(t, rng);
     default:
-      return near(t, rng);
+      return forest ? forestNear(t, rng) : near(t, rng);
   }
 }
 

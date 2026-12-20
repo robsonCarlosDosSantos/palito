@@ -95,7 +95,7 @@
   "author.testChars": "Test character",
   "scene.nav": "Stages",
   "scene.title": "Stages",
-  "scene.hint": "Build the game background: pick a theme, a time of day and a seed. The same seed always makes the same city. The game only needs stage.json: the addon draws the parallax layers.",
+  "scene.hint": "Build the game background: pick a theme, a time of day and a seed. The same seed always makes the same scene. The game only needs stage.json: the addon draws the parallax layers.",
   "scene.theme": "Theme",
   "scene.time": "Time of day",
   "scene.seed": "Seed",

@@ -13,13 +13,20 @@ import {
 import type { Stage, StageCatalog, StageTheme } from "../src/types.ts";
 
 // Tema real, lido da fonte, para não depender do build.
-const city = JSON.parse(
-  readFileSync(new URL("../../../assets/src/stages/city.json", import.meta.url), "utf8"),
-) as StageTheme;
-const stages: StageCatalog = { format: "palito.stages/1", hash: "sha256-x", themes: { city } };
-const stage = (time = "day", seed = 42): Stage => ({
+const theme = (id: string): StageTheme =>
+  JSON.parse(
+    readFileSync(new URL(`../../../assets/src/stages/${id}.json`, import.meta.url), "utf8"),
+  ) as StageTheme;
+const city = theme("city");
+const forest = theme("forest");
+const stages: StageCatalog = {
+  format: "palito.stages/1",
+  hash: "sha256-x",
+  themes: { city, forest },
+};
+const stage = (time = "day", seed = 42, themeId = "city"): Stage => ({
   format: "palito.stage/1",
-  theme: "city",
+  theme: themeId,
   time,
   seed,
 });
@@ -74,14 +81,17 @@ describe("cenário", () => {
   });
 
   it("camadas: SVG no subconjunto do ThorVG, com o tamanho fixo", () => {
-    for (const time of ["day", "dusk", "night"])
-      for (const l of STAGE_LAYERS) {
-        const svg = renderStageLayerSvg(stages, stage(time), l.id);
-        expect(svg).toMatch(/^<svg [^>]*viewBox="0 0 1920 720" width="1920" height="720">/);
-        expect(svg).not.toMatch(/style=|var\(|rgba\(|<text|gradient|filter|mask|undefined|NaN/);
-        const tags = new Set([...svg.matchAll(/<(\w+)/g)].map((m) => m[1]));
-        for (const t of tags) expect(["svg", "rect", "circle"]).toContain(t);
-      }
+    for (const themeId of ["city", "forest"])
+      for (const time of ["day", "dusk", "night"])
+        for (const l of STAGE_LAYERS) {
+          const svg = renderStageLayerSvg(stages, stage(time, 42, themeId), l.id);
+          expect(svg).toMatch(/^<svg [^>]*viewBox="0 0 1920 720" width="1920" height="720">/);
+          expect(svg).not.toMatch(/style=|var\(|rgba\(|<text|gradient|filter|mask|undefined|NaN/);
+          const tags = new Set([...svg.matchAll(/<(\w+)/g)].map((m) => m[1]));
+          for (const t of tags) expect(["svg", "rect", "circle", "path"]).toContain(t);
+          // caminhos só com M, L, A e Z
+          for (const m of svg.matchAll(/ d="([^"]*)"/g)) expect(m[1]).toMatch(/^[MLAZ\d. -]+$/);
+        }
   });
 
   it("noite tem estrelas e janelas acesas; dia não acende janelas", () => {
@@ -117,5 +127,23 @@ describe("cenário", () => {
     expect(stageProblems(stages, stage("day", -1))).toEqual(["semente inválida: -1"]);
     expect(() => renderStageLayer(stages, stage("madrugada"), "sky")).toThrow(/cenário inválido/);
     expect(() => renderStageLayer(stages, stage(), "chao")).toThrow(/camada desconhecida/);
+  });
+
+  it("floresta: estilo próprio, céu igual ao da cidade, vaga-lumes só com lit_chance", () => {
+    const f = (time: string, layer: string): string =>
+      renderStageLayer(stages, stage(time, 42, "forest"), layer);
+    // céu e nuvens não dependem do estilo; as outras camadas sim
+    expect(f("dusk", "sky")).toBe(renderStageLayer(stages, stage("dusk"), "sky"));
+    expect(f("day", "mid")).not.toBe(renderStageLayer(stages, stage("day"), "mid"));
+    expect(f("day", "mid")).toContain("<path");
+    expect(f("day", "near")).toContain(`fill="${forest.times.day!.path}"`);
+    expect(f("day", "near")).not.toContain(`fill="${forest.times.day!.lit}"`);
+    const fireflies = (time: string): number =>
+      f(time, "near").split(`r="3.0" fill="${forest.times[time]!.lit}"`).length - 1;
+    // quem cruza a borda direita aparece duas vezes (emenda)
+    const n = Math.round(forest.times.night!.lit_chance * 40);
+    expect(fireflies("night")).toBeGreaterThanOrEqual(n);
+    expect(fireflies("night")).toBeLessThanOrEqual(n + 2);
+    expect(fireflies("night")).toBeGreaterThan(fireflies("dusk"));
   });
 });

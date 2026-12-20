@@ -95,7 +95,7 @@
   "author.testChars": "Personagem de teste",
   "scene.nav": "Cenários",
   "scene.title": "Cenários",
-  "scene.hint": "Monte o fundo do jogo: escolha o tema, a hora do dia e uma semente. A mesma semente sempre gera a mesma cidade. O jogo só precisa do stage.json: o addon desenha as camadas com parallax.",
+  "scene.hint": "Monte o fundo do jogo: escolha o tema, a hora do dia e uma semente. A mesma semente sempre gera o mesmo cenário. O jogo só precisa do stage.json: o addon desenha as camadas com parallax.",
   "scene.theme": "Tema",
   "scene.time": "Hora do dia",
   "scene.seed": "Semente",

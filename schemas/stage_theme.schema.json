@@ -2,9 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:palito:schema:stage_theme",
   "title": "Tema de cenário do Palito (assets/src/stages/<id>.json)",
-  "description": "Cores de cada hora do dia. O desenho (prédios, árvores, postes) é do gerador. Ver docs/STAGES.md.",
+  "description": "Cores de cada hora do dia. O desenho (prédios, árvores, postes) é do gerador, escolhido por style. Ver docs/STAGES.md.",
   "type": "object",
-  "required": ["format", "id", "name", "times"],
+  "required": ["format", "id", "name", "style", "times"],
   "additionalProperties": false,
   "properties": {
     "$schema": {
@@ -18,6 +18,10 @@
     },
     "name": {
       "$ref": "urn:palito:schema:asset#/$defs/localized_name"
+    },
+    "style": {
+      "enum": ["city", "forest"],
+      "description": "Qual desenho o gerador usa (cidade, floresta)."
     },
     "times": {
       "type": "object",
@@ -43,12 +47,10 @@
         "cloud",
         "far",
         "mid",
-        "window",
         "lit",
         "lit_chance",
         "ground",
-        "tree",
-        "lamp"
+        "tree"
       ],
       "additionalProperties": false,
       "properties": {
@@ -73,7 +75,7 @@
         },
         "far": {
           "$ref": "#/$defs/color",
-          "description": "Silhuetas dos prédios ao fundo."
+          "description": "Silhuetas do fundo (prédios na cidade, montanhas na floresta)."
         },
         "mid": {
           "type": "array",
@@ -81,33 +83,88 @@
           "items": {
             "$ref": "#/$defs/color"
           },
-          "description": "Cores sorteadas para as fachadas."
+          "description": "Cores sorteadas para as fachadas (cidade) ou copas (floresta)."
         },
         "window": {
           "$ref": "#/$defs/color",
-          "description": "Janela apagada."
+          "description": "Janela apagada (cidade)."
         },
         "lit": {
           "$ref": "#/$defs/color",
-          "description": "Janela acesa."
+          "description": "Janela acesa (cidade) ou vaga-lume (floresta)."
         },
         "lit_chance": {
           "type": "number",
           "minimum": 0,
-          "maximum": 1
+          "maximum": 1,
+          "description": "Chance de janela acesa (cidade) ou quantidade de vaga-lumes (floresta)."
         },
         "ground": {
           "$ref": "#/$defs/color",
-          "description": "Calçada."
+          "description": "Calçada (cidade) ou grama (floresta)."
         },
         "tree": {
           "$ref": "#/$defs/color"
         },
         "lamp": {
           "$ref": "#/$defs/color",
-          "description": "Luz do poste."
+          "description": "Luz do poste (cidade)."
+        },
+        "trunk": {
+          "$ref": "#/$defs/color",
+          "description": "Troncos (floresta)."
+        },
+        "path": {
+          "$ref": "#/$defs/color",
+          "description": "Trilha de terra (floresta)."
+        },
+        "flowers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/color"
+          },
+          "description": "Cores das flores (floresta)."
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "style": {
+            "const": "city"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "times": {
+            "additionalProperties": {
+              "required": ["window", "lamp"]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "style": {
+            "const": "forest"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "times": {
+            "additionalProperties": {
+              "required": ["trunk", "path", "flowers"]
+            }
+          }
+        }
+      }
+    }
+  ]
 }

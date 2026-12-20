@@ -72,6 +72,16 @@ static func _blob(circles: Array, fill: String) -> String:
 	return out
 
 
+## Forma chapada, sem contorno (silhuetas ao fundo).
+static func _shape(d: String, fill: String) -> String:
+	return '<path d="%s" fill="%s"/>' % [d, fill]
+
+
+## Triângulo com a base em y0 e a ponta em (cx, y1).
+static func _tri(cx: float, hw: float, y0: float, y1: float) -> String:
+	return "M%s %sL%s %sL%s %sZ" % [PalitoMath.fmt(cx - hw), PalitoMath.fmt(y0), PalitoMath.fmt(cx), PalitoMath.fmt(y1), PalitoMath.fmt(cx + hw), PalitoMath.fmt(y0)]
+
+
 ## Desenha em x e, se passar da borda direita, de novo em x - STAGE_W.
 static func _wrapped(x: float, w: float, draw: Callable) -> String:
 	var out: String = draw.call(x)
@@ -219,6 +229,135 @@ static func _near(t: Dictionary, rng: Rng) -> String:
 	return out
 
 
+# Floresta (style "forest"): céu e nuvens são os mesmos da cidade.
+
+static func _forest_far(t: Dictionary, rng: Rng) -> String:
+	var out := ""
+	var far: String = t.far
+	var x := 0
+	while x < STAGE_W:
+		var w := rng.int_in(320, 560)
+		var h := rng.int_in(200, 380)
+		var cap := rng.next() < 0.5
+		var top := STAGE_GROUND - h
+		# neve: 22% da altura, seguindo as encostas até a base (y = STAGE_H)
+		var dy := h * 0.22
+		var hw := ((w / 2.0) * dy) / float(STAGE_H - top)
+		out += _wrapped(x, w, func(mx: float) -> String:
+			var m := _shape(_tri(mx + w / 2.0, w / 2.0, STAGE_H, top), far)
+			if cap:
+				m += _shape(_tri(mx + w / 2.0, hw, top + dy, top), PalitoMath.shade(far, 0.35))
+			return m)
+		x += (w * 3) / 5 + rng.int_in(0, 80)
+	var pine := PalitoMath.shade(far, -0.15)
+	x = 0
+	while x < STAGE_W:
+		var h := rng.int_in(50, 110)
+		var w := h / 2.0
+		out += _wrapped(x, w, func(px: float) -> String:
+			return _shape(_tri(px + w / 2.0, w / 2.0, STAGE_GROUND + 12, STAGE_GROUND - h), pine))
+		x += rng.int_in(14, 34)
+	return out
+
+
+static func _forest_mid(t: Dictionary, rng: Rng) -> String:
+	var g := STAGE_GROUND
+	var trunk: String = t.trunk
+	var palette: Array = t.mid
+	var out := ""
+	var x := rng.int_in(0, 60)
+	while x < STAGE_W:
+		var kind := rng.int_in(0, 2)
+		var h := rng.int_in(200, 340)
+		var color: String = rng.pick(palette)
+		if kind < 2:
+			# pinheiro: tronco e 3 andares
+			var w := (h * 11) / 20
+			out += _wrapped(x - 12, w + 24, func(ox: float) -> String:
+				var cx := ox + 12 + w / 2.0
+				var s := _box(cx - 9, g - 40, 18, 42, trunk)
+				for i in 3:
+					var by := g - 30 - i * h * 0.25
+					s += PalitoMath.path(_tri(cx, (w / 2.0) * (1 - i * 0.22), by, by - h * 0.45), color)
+				return s)
+			x += w + rng.int_in(-10, 50)
+		else:
+			# árvore de copa redonda
+			var w := (h * 3) / 5
+			out += _wrapped(x - 12, w + 24, func(ox: float) -> String:
+				var cx := ox + 12 + w / 2.0
+				return _box(cx - 10, g - h * 0.55, 20, h * 0.55 + 2, trunk) + _blob([[cx, g - h + w * 0.35, w * 0.35], [cx - w * 0.28, g - h * 0.62, w * 0.26], [cx + w * 0.28, g - h * 0.6, w * 0.27]], color))
+			x += w + rng.int_in(0, 60)
+	return out
+
+
+static func _forest_near(t: Dictionary, rng: Rng) -> String:
+	var g := STAGE_GROUND
+	var trunk: String = t.trunk
+	var trail: String = t.path
+	var tree: String = t.tree
+	var lit: String = t.lit
+	var flower_colors: Array = t.flowers
+	var out := _rect(0, g, STAGE_W, STAGE_H - g, t.ground)
+	out += _rect(0, g, STAGE_W, 10, PalitoMath.shade(t.ground, -0.2))
+	out += _rect(0, g + 40, STAGE_W, 34, trail)
+	var pebble := PalitoMath.shade(trail, -0.2)
+	for i in 40:
+		var px := rng.next() * STAGE_W
+		var py := g + 46 + rng.next() * 22
+		var r := rng.int_in(2, 4)
+		out += _wrapped(px - r, r * 2, func(qx: float) -> String:
+			return _circle(qx + r, py, r, pebble))
+	var x := rng.int_in(20, 120)
+	while x < STAGE_W:
+		var kind := rng.int_in(0, 4)
+		var w: int
+		if kind == 0:
+			w = 90
+			var bush := PalitoMath.shade(tree, -0.1)
+			out += _wrapped(x, w, func(px: float) -> String:
+				return _blob([[px + 22, g - 14, 22], [px + 46, g - 22, 26], [px + 70, g - 12, 20]], bush))
+		elif kind == 1:
+			w = 66
+			var rock := PalitoMath.shade(trail, -0.35)
+			out += _wrapped(x, w, func(px: float) -> String:
+				return _blob([[px + 20, g - 12, 18], [px + 42, g - 18, 24]], rock))
+		elif kind == 2:
+			w = 70
+			var n := rng.int_in(3, 5)
+			var flowers: Array = []
+			for i in n:
+				var fx := rng.int_in(0, w - 6)
+				var fh := rng.int_in(18, 44)
+				flowers.append([fx, fh, rng.pick(flower_colors)])
+			var stem := PalitoMath.shade(tree, -0.2)
+			out += _wrapped(x, w, func(px: float) -> String:
+				var s := ""
+				for f: Array in flowers:
+					var fx: float = px + f[0]
+					var fy: float = g - f[1]
+					s += _rect(fx, fy, 3, f[1], stem) + _circle(fx + 1.5, fy, 6 + PalitoMath.LW, PalitoMath.INK) + _circle(fx + 1.5, fy, 6, f[2]) + _circle(fx + 1.5, fy, 2.5, PalitoMath.shade(f[2], -0.3))
+				return s)
+		elif kind == 3:
+			w = 126
+			out += _wrapped(x, w, func(px: float) -> String:
+				return _box(px, g - 26, 110, 26, trunk) + _circle(px + 110, g - 13, 15, PalitoMath.INK) + _circle(px + 110, g - 13, 11, PalitoMath.shade(trunk, 0.35)) + _circle(px + 110, g - 13, 4, trunk))
+		else:
+			w = 40
+			out += _wrapped(x, w, func(px: float) -> String:
+				var cap := "M%s %sA20 20 0 0 1 %s %sZ" % [PalitoMath.fmt(px), PalitoMath.fmt(g - 20), PalitoMath.fmt(px + 40), PalitoMath.fmt(g - 20)]
+				return _box(px + 14, g - 22, 12, 24, "#e7e3da") + PalitoMath.path(cap, "#e8443a") + _circle(px + 12, g - 30, 3, "#ffffff") + _circle(px + 26, g - 33, 3.5, "#ffffff") + _circle(px + 20, g - 24, 2.5, "#ffffff"))
+		x += w + rng.int_in(50, 200)
+	# vaga-lumes: quantidade proporcional a lit_chance
+	var count := roundi(float(t.lit_chance) * 40)
+	for i in count:
+		var fx := rng.next() * STAGE_W
+		var fy := g - 30 - rng.next() * 300
+		out += _wrapped(fx - 9, 18, func(qx: float) -> String:
+			return _circle(qx + 9, fy, 9, lit, ".3") + _circle(qx + 9, fy, 3, lit))
+	return out
+
+
 ## Problemas do stage em relação aos temas (vazio quando válido). Mesmas mensagens do TS.
 static func stage_problems(stages: Dictionary, stage: Dictionary) -> PackedStringArray:
 	var themes: Dictionary = stages.get("themes", {})
@@ -240,7 +379,9 @@ static func render_layer(stages: Dictionary, stage: Dictionary, layer: String) -
 	if not problems.is_empty():
 		push_error("Palito: cenário inválido: %s" % "; ".join(problems))
 		return ""
-	var t: Dictionary = stages.themes[stage.theme].times[stage.time]
+	var theme: Dictionary = stages.themes[stage.theme]
+	var t: Dictionary = theme.times[stage.time]
+	var forest: bool = theme.get("style", "city") == "forest"
 	var index := -1
 	for i in LAYERS.size():
 		if LAYERS[i].id == layer:
@@ -255,11 +396,11 @@ static func render_layer(stages: Dictionary, stage: Dictionary, layer: String) -
 		"clouds":
 			return _clouds(t, stage.time, rng)
 		"far":
-			return _far(t, rng)
+			return _forest_far(t, rng) if forest else _far(t, rng)
 		"mid":
-			return _mid(t, rng)
+			return _forest_mid(t, rng) if forest else _mid(t, rng)
 		_:
-			return _near(t, rng)
+			return _forest_near(t, rng) if forest else _near(t, rng)
 
 
 ## Uma camada como SVG completo (STAGE_W × STAGE_H).

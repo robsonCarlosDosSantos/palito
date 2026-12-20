@@ -1,6 +1,6 @@
 {
  "format": "palito.stages/1",
- "hash": "sha256-c3b462d0953d7d72c3ab89fb0990855773c5610e6a9a4387845a293924aab429",
+ "hash": "sha256-b9a943517b0fac7ae086d6116706d57cfa2710b91456f6cafde9d01d71144914",
  "themes": {
   "city": {
    "format": "palito.stage_theme/1",
@@ -9,6 +9,7 @@
     "pt-BR": "Cidade",
     "en": "City"
    },
+   "style": "city",
    "times": {
     "day": {
      "name": {
@@ -96,6 +97,113 @@
      "ground": "#3d4150",
      "tree": "#2d5a45",
      "lamp": "#ffd23f"
+    }
+   }
+  },
+  "forest": {
+   "format": "palito.stage_theme/1",
+   "id": "forest",
+   "name": {
+    "pt-BR": "Floresta",
+    "en": "Forest"
+   },
+   "style": "forest",
+   "times": {
+    "day": {
+     "name": {
+      "pt-BR": "Dia",
+      "en": "Day"
+     },
+     "sky": [
+      "#7cc4ea",
+      "#a8daf2",
+      "#d4eef6"
+     ],
+     "sun": "#ffd23f",
+     "cloud": "#ffffff",
+     "far": "#8fb7a8",
+     "mid": [
+      "#4cb86a",
+      "#2f8f5d",
+      "#6bbf4a",
+      "#3f9f7a"
+     ],
+     "lit": "#fff3b0",
+     "lit_chance": 0,
+     "ground": "#6bbf4a",
+     "tree": "#4cb86a",
+     "trunk": "#8a5a3b",
+     "path": "#c9a46b",
+     "flowers": [
+      "#ffd23f",
+      "#e85d9e",
+      "#ffffff",
+      "#e8443a"
+     ]
+    },
+    "dusk": {
+     "name": {
+      "pt-BR": "Entardecer",
+      "en": "Dusk"
+     },
+     "sky": [
+      "#6b5bd2",
+      "#e85d9e",
+      "#ff8a3d"
+     ],
+     "sun": "#ffd23f",
+     "cloud": "#f7b6c8",
+     "far": "#8a6fa8",
+     "mid": [
+      "#3f8a5a",
+      "#2d6b4f",
+      "#5a8f3a",
+      "#3f7a6b"
+     ],
+     "lit": "#ffe680",
+     "lit_chance": 0.2,
+     "ground": "#4f8a3f",
+     "tree": "#3f8a5a",
+     "trunk": "#6b4430",
+     "path": "#a8805a",
+     "flowers": [
+      "#ffd23f",
+      "#e85d9e",
+      "#f7b6c8",
+      "#ff8a3d"
+     ]
+    },
+    "night": {
+     "name": {
+      "pt-BR": "Noite",
+      "en": "Night"
+     },
+     "sky": [
+      "#0f1630",
+      "#1b2550",
+      "#2a3870"
+     ],
+     "sun": "#f3f1e6",
+     "cloud": "#3a4675",
+     "far": "#26305a",
+     "mid": [
+      "#1f4a3f",
+      "#183d35",
+      "#2d4f2a",
+      "#1f3f4a"
+     ],
+     "lit": "#d9ff6b",
+     "lit_chance": 0.7,
+     "ground": "#264a35",
+     "tree": "#1f4a3f",
+     "trunk": "#3d2a22",
+     "path": "#4f4a5a",
+     "flowers": [
+      "#8a7fd2",
+      "#c9d6e8",
+      "#6b5bd2",
+      "#f3f1e6"
+     ]
     }
    }
   }

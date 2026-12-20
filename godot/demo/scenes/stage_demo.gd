@@ -1,6 +1,6 @@
 extends Node2D
 ## Demo de cenário: a cidade em parallax com um personagem andando e a câmera atrás dele.
-## 1, 2, 3: dia, entardecer, noite. Espaço: sorteia outra semente. Esc: volta para a demo principal.
+## 1, 2, 3: dia, entardecer, noite. T: troca o tema. Espaço: sorteia outra semente. Esc: volta para a demo principal.
 
 const CHARACTER := "res://characters/leo.json"
 const SPEED := 180.0
@@ -54,6 +54,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	match key.keycode:
 		KEY_1, KEY_2, KEY_3:
 			stage.time = TIMES[key.keycode - KEY_1]
+		KEY_T:
+			var themes: Array = PalitoLibrary.stages().get("themes", {}).keys()
+			themes.sort()
+			stage.theme = themes[(themes.find(stage.theme) + 1) % themes.size()]
 		KEY_SPACE:
 			stage.stage_seed = randi_range(1, 999999)
 		KEY_ESCAPE:
@@ -65,4 +69,4 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _draw_hud() -> void:
-	hud.text = "Cenário: %s · %s · semente %d\n1/2/3: hora do dia   Espaço: sortear   Esc: voltar" % [stage.theme, stage.time, stage.stage_seed]
+	hud.text = "Cenário: %s · %s · semente %d\n1/2/3: hora do dia   T: tema   Espaço: sortear   Esc: voltar" % [stage.theme, stage.time, stage.stage_seed]
