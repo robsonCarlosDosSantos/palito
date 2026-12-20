@@ -5,12 +5,42 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { frameCount, renderSvg, sampleFrame, type Catalog, type Character } from "@palito/core";
+import {
+  frameCount,
+  renderStageLayerSvg,
+  renderSvg,
+  sampleFrame,
+  STAGE_LAYERS,
+  type Catalog,
+  type Character,
+  type StageCatalog,
+} from "@palito/core";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const FIXTURES = join(ROOT, "tests/fixtures/characters");
 const GOLDEN = join(ROOT, "tests/golden");
 export const GOLDEN_FRAMES = [0, 2, 4, 6];
+/** Cenários dos goldens: cada hora de cada tema, com estas sementes. */
+export const GOLDEN_STAGE_SEEDS = [1, 42];
+
+/** tests/golden/stages/<tema>_<hora>_<semente>/<camada>.svg */
+export function stageGoldenEntries(stages: StageCatalog): { file: string; svg: string }[] {
+  const out: { file: string; svg: string }[] = [];
+  for (const [theme, t] of Object.entries(stages.themes).sort())
+    for (const time of Object.keys(t.times).sort())
+      for (const seed of GOLDEN_STAGE_SEEDS)
+        for (const layer of STAGE_LAYERS)
+          out.push({
+            file: `stages/${theme}_${time}_${seed}/${layer.id}.svg`,
+            svg:
+              renderStageLayerSvg(
+                stages,
+                { format: "palito.stage/1", theme, time, seed },
+                layer.id,
+              ) + "\n",
+          });
+  return out;
+}
 
 export function goldenEntries(cat: Catalog): { file: string; svg: string }[] {
   const out: { file: string; svg: string }[] = [];
@@ -44,7 +74,10 @@ function main(): void {
   }
   const cat = JSON.parse(readFileSync(catPath, "utf8")) as Catalog;
   const changed: { file: string; before: string | null; after: string }[] = [];
-  const entries = goldenEntries(cat);
+  const stages = JSON.parse(
+    readFileSync(join(ROOT, "assets/dist/stages.json"), "utf8"),
+  ) as StageCatalog;
+  const entries = [...goldenEntries(cat), ...stageGoldenEntries(stages)];
   for (const { file, svg } of entries) {
     const path = join(GOLDEN, file);
     const before = existsSync(path) ? readFileSync(path, "utf8") : null;

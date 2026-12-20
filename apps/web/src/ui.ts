@@ -1,5 +1,7 @@
 // Interface do criador: palco animado, painel de peças, elenco e exportação. TS puro, sem framework.
 import { mountAuthoring } from "./authoring.ts";
+import { stages } from "./catalog.ts";
+import { mountStages } from "./stages.ts";
 import {
   characterCredits,
   creditsCsv,
@@ -115,7 +117,7 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   root.innerHTML = `
   <header class="band"><div class="wrap">
     <div><h1 data-i18n="app.title"></h1><p data-i18n="app.subtitle"></p></div>
-    <nav class="row"><a href="#autoria" class="ghost" data-i18n="author.nav"></a><button id="lang" class="ghost"></button></nav>
+    <nav class="row"><a href="#cenarios" class="ghost" data-i18n="scene.nav"></a><a href="#autoria" class="ghost" data-i18n="author.nav"></a><button id="lang" class="ghost"></button></nav>
   </div></header>
   <main class="wrap studio">
     <section class="stagecol">
@@ -169,6 +171,7 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
     <p id="ok" class="ok" aria-live="polite"></p>
     <textarea id="out" readonly></textarea>
   </div></section>
+  <section class="scenes" id="cenarios"></section>
   <section class="authoring" id="autoria"></section>`;
 
   const $ = <T extends HTMLElement = HTMLElement>(id: string): T =>
@@ -604,6 +607,14 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   drawTexts();
   drawAll();
   requestAnimationFrame(loop);
+
+  mountStages(root.querySelector<HTMLElement>("#cenarios")!, {
+    catalog: cat,
+    stages,
+    store,
+    animations: anims,
+    download: (name, data, type) => download(name, data, type),
+  });
 
   mountAuthoring(root.querySelector<HTMLElement>("#autoria")!, {
     catalog: cat,

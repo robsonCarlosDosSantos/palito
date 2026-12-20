@@ -34,6 +34,12 @@ Ela **não** gera os PNGs finais do jogo, porque o Godot faz o próprio baking. 
 - Folha PNG: mesmo layout de `RENDERING_SPEC.md` §8, rasterizado no navegador via `<canvas>`. Avise que ela pode diferir alguns pixels da folha gerada pelo Godot.
 - Créditos: CSV ou TXT só das peças usadas.
 
+### Cenários (`src/stages.ts`, link "Cenários" no cabeçalho ou `#cenarios`)
+
+- Tema, hora do dia (botões), semente com **Sortear semente** (1 a 999999) e nome. A escolha fica no `localStorage` (`palito.stage`).
+- Prévia 1920×720 em escala: cada camada é uma imagem SVG repetida na horizontal e deslocada conforme o `scroll` dela (`STAGES.md` §Camadas). O personagem atual anda na calçada (`walk`). **Parar câmera** mostra o `idle`; com `prefers-reduced-motion` a prévia começa parada.
+- **Copiar stage.json** e **Baixar stage.json** (`<nome>.stage.json`, ou `<tema>_<hora>_<semente>.stage.json` sem nome).
+
 ### Autoria de peças (`src/authoring.ts`, link "Autoria de peças" no cabeçalho ou `#autoria`)
 
 - Entrada: arrastar a pasta da peça (ou `def.json` + `.svg`), "Escolher pasta", "Escolher arquivos" ou, onde existe a File System Access API (Chrome, Edge), **"Abrir pasta e acompanhar mudanças"**: a pasta é relida a cada segundo e a tela se atualiza ao salvar no Inkscape ou no Figma. Só `def.json` e `.svg` são lidos; nada é enviado para fora.

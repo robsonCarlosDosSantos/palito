@@ -25,16 +25,18 @@ Criar personagens 2D vetoriais modulares para um jogo de plataforma em Godot 4.7
 
 Os dois renderizadores seguem o **mesmo contrato** (`RENDERING_SPEC.md`) e são checados por testes de paridade (`TESTING.md`).
 
+Cenários seguem o mesmo caminho em paralelo (`STAGES.md`): `assets/src/stages/*.json` → `assets/dist/stages.json` → `renderStageLayer` (TS) ≡ `PalitoStageRenderer` (GDScript). A web exporta `stage.json` (tema, hora, semente) e o nó `PalitoStage` rasteriza as camadas em `Parallax2D`.
+
 ## Pacotes e pastas
 
 | Caminho | Responsabilidade | Depende de |
 |---|---|---|
-| `packages/core` | Tipos, matemática do esqueleto, interpolação de animação, `renderCharacter()`, `renderSheet()`. Puro, sem DOM. | nada |
+| `packages/core` | Tipos, matemática do esqueleto, interpolação de animação, `renderCharacter()`, `renderSheet()` e o gerador de cenários (`stage.ts`). Puro, sem DOM. | nada |
 | `packages/validate` | Sanitizador de SVG, validação dos schemas e montagem de uma peça (`buildAsset`). Sem `fs`: o mesmo código roda no build e no navegador. | `core`, `schemas` |
-| `apps/web` | Interface do criador, prévia animada, biblioteca de peças, exportação, modo de autoria de peças. | `core`, `validate`, `catalog.json` |
-| `assets/src` | Fonte das peças e animações. Uma pasta por peça. | — |
+| `apps/web` | Interface do criador, prévia animada, biblioteca de peças, exportação, cenários, modo de autoria de peças. | `core`, `validate`, `catalog.json` |
+| `assets/src` | Fonte das peças, animações e temas de cenário (`stages/`). Uma pasta por peça. | — |
 | `tools/` | `build-catalog.ts`, `sync-godot.ts`, `golden.ts`, `make-templates.ts`, scripts do Godot. Rodam em Node 22+. `tools/templates/` tem os templates de peça. | `core`, `validate` |
-| `schemas/` | JSON Schema 2020-12: `asset.schema.json`, `animation.schema.json`, `character.schema.json`, `catalog.schema.json`. | — |
+| `schemas/` | JSON Schema 2020-12: `asset.schema.json`, `animation.schema.json`, `character.schema.json`, `catalog.schema.json`, `stage_theme.schema.json`, `stage.schema.json`. | — |
 | `godot/addons/palito` | Port GDScript do core, baker, cache, recursos e nós. | `data/catalog.json` |
 | `godot/demo` | Projeto Godot de demonstração (personagem andando, correndo e pulando, e tela de personalização). | addon |
 | `tests/golden` | Personagens de fixture e SVGs esperados. | — |

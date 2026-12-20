@@ -126,6 +126,29 @@ Para trocar o herói depois, baixe outro JSON na ferramenta e aponte o `load_cha
 - **Exemplo completo:** `godot/demo/scenes/player.gd` tem corrida, coyote time, aterrissagem e troca de personagem. A API completa do addon está em `docs/GODOT_INTEGRATION.md`.
 - **Créditos:** o addon traz `addons/palito/data/CREDITS.csv` com autor e licença de cada peça; inclua os créditos das peças que o seu jogo usa.
 
+## Cenários (fundo em parallax)
+
+Na ferramenta web, a seção **Cenários** monta o fundo do jogo: tema (por enquanto a cidade), hora do dia (dia, entardecer, noite) e uma **semente**, um número que sempre gera a mesma cidade. A prévia mostra as camadas em parallax com o seu personagem andando. Clique em **Baixar stage.json**.
+
+No Godot, com o addon ativo:
+
+1. Coloque o `stage.json` no projeto, por exemplo em `res://stages/`.
+2. Adicione um nó **PalitoStage** antes do jogador na árvore da cena e, no Inspector, escolha o arquivo em **Stage Path** (ou preencha **Theme**, **Time** e **Stage Seed**).
+3. Ajuste **Target Height** para a altura da tela (ex.: 720) e ponha o nó onde fica o chão: a posição do nó é o topo da calçada.
+4. Use uma `Camera2D` que siga o jogador: as camadas se movem em velocidades diferentes e se repetem sem fim na horizontal.
+
+Pelo código:
+
+```gdscript
+var stage := PalitoStage.new()
+stage.load_stage("res://stages/centro.stage.json")
+stage.target_height = 720
+stage.position = Vector2(0, 600)
+add_child(stage)
+```
+
+Exemplo pronto: `godot/demo/scenes/stage_demo.tscn` (1, 2, 3 trocam a hora; Espaço sorteia outra cidade). Detalhes em `docs/STAGES.md`.
+
 ## Licença
 
 - **Código:** MIT (`LICENSE`). Vale para os pacotes, a ferramenta web, as ferramentas e o addon do Godot.

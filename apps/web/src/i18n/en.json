@@ -92,5 +92,19 @@
   "author.solo": "Part on the ghost body (reference pose)",
   "author.color": "Test color",
   "author.lines": "Reference lines (top of head, eyes, feet)",
-  "author.testChars": "Test character"
+  "author.testChars": "Test character",
+  "scene.nav": "Stages",
+  "scene.title": "Stages",
+  "scene.hint": "Build the game background: pick a theme, a time of day and a seed. The same seed always makes the same city. The game only needs stage.json: the addon draws the parallax layers.",
+  "scene.theme": "Theme",
+  "scene.time": "Time of day",
+  "scene.seed": "Seed",
+  "scene.shuffle": "Shuffle seed",
+  "scene.name": "Name",
+  "scene.view": "Stage preview with the character walking",
+  "scene.play": "Move camera",
+  "scene.pause": "Stop camera",
+  "scene.copy": "Copy stage.json",
+  "scene.download": "Download stage.json",
+  "scene.copied": "stage.json copied."
 }

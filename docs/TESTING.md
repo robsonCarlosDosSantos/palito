@@ -8,6 +8,7 @@
 | Schemas e build do catálogo | vitest + ajv | `tools/test/` | `npm test` |
 | Golden SVG (TS) | vitest | `tests/golden/` | `npm run golden:check` |
 | Paridade GDScript × golden | Godot headless | `godot/demo/tests/` | `npm run test:godot` |
+| Cenários (sorteio, camadas, nó) | vitest + Godot headless | `packages/core/test/stage.test.ts`, `godot/demo/tests/test_stage_parity.gd` | `npm test`, `npm run test:godot` |
 | Migração do protótipo | Node + resvg | `tools/proto-compare.ts` | `npm run proto:compare` (Fase 1) |
 | Raster no Godot | Godot headless | `godot/demo/tests/raster/` | `npm run test:godot` |
 | Exportação e link da web | vitest | `apps/web/test/` | `npm test` |
@@ -37,6 +38,8 @@ equal(a, b): textos idênticos e |na - nb| <= 0.11 para cada número
 ```
 
 Por que 0,11? Diferenças de arredondamento perto de `x.x5` podem mudar uma casa decimal. Mais do que isso indica bug.
+
+`res://tests/test_stage_parity.gd` faz o mesmo com os goldens de cenário (`tests/golden/stages/`, `STAGES.md`). Ele também confere os primeiros estados do sorteio, rasteriza as 5 camadas a 90 px e monta um `PalitoStage`.
 
 Saída: `PASS n/n` ou a primeira diferença com contexto de 80 caracteres. O código de saída é diferente de 0 em caso de falha (`get_tree().quit(1)`).
 

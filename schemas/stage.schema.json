@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:palito:schema:stage",
+  "title": "Cenário do Palito (stage.json)",
+  "description": "Só escolhas: o jogo gera as camadas a partir do tema e da semente. Ver docs/STAGES.md.",
+  "type": "object",
+  "required": ["format", "theme", "time", "seed"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "palito.stage/1" },
+    "name": { "type": "string", "maxLength": 60 },
+    "theme": { "$ref": "urn:palito:schema:asset#/$defs/id" },
+    "time": { "$ref": "urn:palito:schema:asset#/$defs/id" },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 }
+  }
+}

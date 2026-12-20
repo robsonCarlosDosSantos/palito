@@ -20,7 +20,8 @@ godot/addons/palito/
 ├─ core/                        # port 1:1 de packages/core (sem nós, sem cena)
 │  ├─ palito_math.gd            # fmt, cores, limb, cut
 │  ├─ palito_anim.gd            # amostragem e interpolação
-│  └─ palito_renderer.gd        # render_character(), render_sheet()
+│  ├─ palito_renderer.gd        # render_character(), render_sheet()
+│  └─ palito_stage_renderer.gd  # camadas de cenário (STAGES.md)
 ├─ runtime/
 │  ├─ palito.gd                 # autoload: catálogo + API de alto nível
 │  ├─ palito_baker.gd           # rasterização, cache, SpriteFrames
@@ -29,9 +30,11 @@ godot/addons/palito/
 ├─ editor/
 │  └─ palito_pregen.gd          # pré-geração para res://palito_baked/ (usada pelo menu)
 ├─ nodes/
-│  └─ palito_character.gd       # class_name PalitoCharacter extends AnimatedSprite2D (@tool)
+│  ├─ palito_character.gd       # class_name PalitoCharacter extends AnimatedSprite2D (@tool)
+│  └─ palito_stage.gd           # class_name PalitoStage extends Node2D (@tool): fundo em Parallax2D
 └─ data/
    ├─ catalog.json              # gerado por npm run sync:godot. NÃO EDITAR
+   ├─ stages.json               # temas de cenário, idem
    └─ CREDITS.csv
 ```
 
@@ -41,6 +44,7 @@ A demo (`godot/demo`) usa o addon por um link simbólico `godot/demo/addons/pali
 godot/demo/
 ├─ scenes/main.tscn, main.gd, player.gd   # demo de plataforma
 ├─ scenes/customizer.tscn, customizer.gd  # personalização dentro do jogo (tecla C)
+├─ scenes/stage_demo.tscn, stage_demo.gd  # cenário em parallax com um personagem andando
 ├─ tests/run_all.gd                       # paridade, runtime e raster (npm run test:godot)
 ├─ tests/demo_smoke.gd                    # roda a demo com input simulado (com janela)
 ├─ bench/bench.gd                         # números de §Orçamento
