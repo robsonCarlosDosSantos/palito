@@ -1,0 +1,40 @@
+{
+  "id": "pants",
+  "category": "bottom",
+  "name": {
+    "pt-BR": "Calça",
+    "en": "Pants"
+  },
+  "colorable": true,
+  "default_color": "#3f6fa8",
+  "layers": [
+    {
+      "slot": "leg_far_garment",
+      "type": "sleeve",
+      "limb": "leg_far",
+      "length": 1.9,
+      "width": 15
+    },
+    {
+      "slot": "bottom",
+      "type": "legwear",
+      "limb": "leg_near",
+      "length": 1.9,
+      "width": 15,
+      "waist": "M83 202 H117 V219 H83 Z"
+    }
+  ],
+  "credits": [
+    {
+      "file": "def.json",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    }
+  ]
+}

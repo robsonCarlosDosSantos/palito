@@ -1,0 +1,34 @@
+{
+  "id": "barefoot",
+  "category": "shoes",
+  "name": {
+    "pt-BR": "Descalço",
+    "en": "Barefoot"
+  },
+  "colorable": false,
+  "layers": [
+    {
+      "slot": "shoe_far",
+      "type": "bare_foot",
+      "limb": "leg_far"
+    },
+    {
+      "slot": "shoe_near",
+      "type": "bare_foot",
+      "limb": "leg_near"
+    }
+  ],
+  "credits": [
+    {
+      "file": "def.json",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    }
+  ]
+}

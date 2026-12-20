@@ -1,0 +1,50 @@
+{
+  "id": "shorts",
+  "category": "bottom",
+  "name": {
+    "pt-BR": "Bermuda",
+    "en": "Shorts"
+  },
+  "colorable": true,
+  "default_color": "#4f7fb5",
+  "layers": [
+    {
+      "slot": "leg_far_garment",
+      "type": "sleeve",
+      "limb": "leg_far",
+      "length": 1.3,
+      "width": 17,
+      "cuff": {
+        "from": 1.16,
+        "to": 1.32,
+        "extra_width": 3
+      }
+    },
+    {
+      "slot": "bottom",
+      "type": "legwear",
+      "limb": "leg_near",
+      "length": 1.3,
+      "width": 17,
+      "cuff": {
+        "from": 1.16,
+        "to": 1.32,
+        "extra_width": 3
+      },
+      "waist": "M83 202 H117 V219 H83 Z"
+    }
+  ],
+  "credits": [
+    {
+      "file": "def.json",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    }
+  ]
+}

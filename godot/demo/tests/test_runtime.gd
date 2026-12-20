@@ -1,0 +1,107 @@
+extends RefCounted
+## Baker, cache, PalitoCharacterData e PalitoCharacter.
+
+const CACHE_DIR := "user://palito_test_cache/"
+
+var _fails := PackedStringArray()
+var _total := 0
+
+
+func _check(cond: bool, what: String) -> void:
+	_total += 1
+	if not cond:
+		_fails.append(what)
+
+
+func _load(name: String) -> PalitoCharacterData:
+	return PalitoCharacterData.from_json(FileAccess.get_file_as_string("res://tests/data/fixtures/%s.json" % name))
+
+
+func run() -> Dictionary:
+	var cat := PalitoLibrary.catalog()
+	var tree := Engine.get_main_loop() as SceneTree
+
+	# --- Scripts da demo carregam (erros de parse aparecem no log e o runner falha) ---
+	for path in ["res://scenes/main.gd", "res://scenes/player.gd", "res://bench/bench.gd", "res://tests/demo_smoke.gd"]:
+		_check(load(path) is GDScript, "carrega " + path)
+
+	# --- PalitoCharacterData ---
+	var leo := _load("leo")
+	var src: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/data/fixtures/leo.json"))
+	_check(leo.to_dict() == src, "to_dict reproduz o character.json")
+	_check(PalitoCharacterData.from_json(leo.to_json()).to_dict() == src, "to_json ida e volta")
+	_check(leo.canonical_json().begins_with('{"body":"default","format":"palito.character/1","name":"Léo","parts":{"accessories":[]'), "canonical_json ordena chaves: " + leo.canonical_json().left(90))
+	_check(leo.validate(cat).is_empty(), "fixture válida: %s" % [leo.validate(cat)])
+	var bad := _load("leo")
+	bad.parts.face = {"id": "nope"}
+	bad.parts.hat = {"id": "happy", "color": "#FFF"}
+	bad.parts.erase("shoes")
+	var errs := bad.validate(cat)
+	_check(errs.size() == 4, "validate acha 4 problemas: %s" % [errs])
+	_check(" ".join(errs).contains('peça desconhecida "nope"'), "id inexistente")
+	_check(" ".join(errs).contains("é da categoria face"), "categoria errada")
+	_check(" ".join(errs).contains('cor inválida "#FFF"'), "cor inválida")
+
+	# --- Baker e cache ---
+	var baker := PalitoBaker.new(cat, CACHE_DIR)
+	baker.cache.clear()
+	var frames := await baker.bake(leo, {"height": 128})
+	_check(frames != null, "bake devolve SpriteFrames")
+	if frames != null:
+		var meta: Dictionary = frames.get_meta("palito")
+		var anims := baker.resolve_animations(PackedStringArray(), "side")
+		_check(Array(frames.get_animation_names()).size() == anims.size(), "uma animação por linha (%d)" % anims.size())
+		_check(not frames.has_animation("default"), "sem a animação default")
+		_check(frames.get_frame_count("walk") == 8, "walk com 8 quadros")
+		_check(is_equal_approx(frames.get_animation_speed("walk"), 8.0 / 0.9), "fps = frames / duration")
+		_check(meta.cell == [80, 128], "célula 80 × 128: %s" % [meta.cell])
+		var atlas := frames.get_frame_texture("walk", 3) as AtlasTexture
+		var row := anims.find("walk")
+		_check(atlas.region == Rect2(3 * 80, row * 128, 80, 128), "região do quadro: %s" % atlas.region)
+		_check(atlas.atlas.get_width() >= 8 * 80 - 1 and atlas.atlas.get_height() >= anims.size() * 128 - 1, "tamanho da folha")
+		_check(not baker.last_stats.cached, "primeiro bake sem cache")
+		var key: String = baker.last_stats.key
+		_check(FileAccess.file_exists(CACHE_DIR + key + ".png") and FileAccess.file_exists(CACHE_DIR + key + ".json"), "cache salvo em disco")
+		var again := await baker.bake(leo, {"height": 128})
+		_check(baker.last_stats.cached and again != null, "segundo bake vem do cache")
+		_check(baker.last_stats.key == key, "mesma chave para o mesmo personagem")
+		var other := _load("leo")
+		other.skin = Color("#a8694a")
+		_check(baker.cache_key(other, anims, 128, "side") != key, "a chave muda com o personagem")
+		_check(baker.cache_key(leo, anims, 96, "side") != key, "a chave muda com a altura")
+	print("PALITO_EXPECT_ERROR: Palito: personagem inválido")
+	_check(await baker.bake(bad, {}) == null, "personagem inválido não gera folha")
+
+	# Limpeza por tamanho: com limite 1 byte, apaga tudo.
+	_check(baker.cache.cleanup(1) >= 2, "cleanup apaga os mais antigos")
+	_check(DirAccess.get_files_at(CACHE_DIR).is_empty(), "pasta vazia após cleanup")
+
+	# Páginas acima de 16384 px (só metadados; rasterizar seria pesado demais para o teste).
+	var sheet := PalitoRenderer.render_sheet(cat, leo.to_dict(), PackedStringArray(["idle", "walk"]), "side", 8400.0)
+	_check(sheet.pages.size() == 2 and sheet.meta.animations.walk.page == 1 and sheet.meta.animations.walk.row == 0, "paginação por animação")
+	var img_a := Image.create(16, 32, false, Image.FORMAT_RGBA8)
+	var img_b := Image.create(16, 32, false, Image.FORMAT_RGBA8)
+	var paged := PalitoBaker.build_sprite_frames([img_a, img_b], {"cell": [2, 32], "origin": [1, 30], "animations": {"a": {"page": 0, "row": 0, "frames": 8, "fps": 8.0, "loop": true}, "b": {"page": 1, "row": 0, "frames": 2, "fps": 4.0, "loop": false}}})
+	var tb := paged.get_frame_texture("b", 1) as AtlasTexture
+	_check(tb.atlas != (paged.get_frame_texture("a", 0) as AtlasTexture).atlas and tb.region == Rect2(2, 0, 2, 32), "uma textura por página")
+	_check(not paged.get_animation_loop("b"), "loop vem dos metadados")
+
+	# --- PalitoCharacter ---
+	var node := PalitoCharacter.new()
+	node.target_height = 96
+	node.character = _load("kai")
+	tree.root.add_child(node)
+	var timeout := tree.create_timer(10.0)
+	while not node.is_baked and timeout.time_left > 0.0:
+		await tree.process_frame
+	_check(node.is_baked, "PalitoCharacter emite baked em até 10 s")
+	if node.is_baked:
+		var s := 96.0 / 356.0
+		_check(not node.centered and node.offset.is_equal_approx(-Vector2(110.0 * s, 336.0 * s)), "offset põe o pé na posição do nó: %s" % node.offset)
+		_check(node.is_playing() and node.animation == &"idle", "toca a animação inicial")
+		node.facing = -1
+		_check(node.scale.x == -1.0, "facing = -1 espelha com scale.x")
+	node.queue_free()
+	baker.cache.clear()
+	PalitoCache.new().cleanup()  # não deixa o cache padrão crescer por causa do teste
+	return {"name": "runtime", "total": _total, "failures": _fails}

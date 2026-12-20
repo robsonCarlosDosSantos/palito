@@ -1,0 +1,50 @@
+{
+  "id": "afro",
+  "category": "hair",
+  "name": {
+    "pt-BR": "Black power",
+    "en": "Afro"
+  },
+  "colorable": true,
+  "default_color": "#1d1d22",
+  "layers": [
+    {
+      "slot": "hair_back",
+      "type": "svg",
+      "views": {
+        "side": "side_back.svg"
+      }
+    },
+    {
+      "slot": "hair_front",
+      "type": "svg",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side_back.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    },
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    }
+  ]
+}

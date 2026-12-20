@@ -1,0 +1,29 @@
+{
+  "format": "palito.character/1",
+  "name": "Léo",
+  "body": "default",
+  "skin": "#ffffff",
+  "parts": {
+    "hair": {
+      "id": "spiky",
+      "color": "#1d1d22"
+    },
+    "hat": null,
+    "face": {
+      "id": "smirk"
+    },
+    "top": {
+      "id": "tshirt",
+      "color": "#1d1d22"
+    },
+    "bottom": {
+      "id": "shorts",
+      "color": "#4f7fb5"
+    },
+    "shoes": {
+      "id": "sneakers",
+      "color": "#ffffff"
+    },
+    "accessories": []
+  }
+}

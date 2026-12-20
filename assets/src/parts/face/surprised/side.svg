@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -40 220 356" width="220" height="356">
+  <g id="art">
+    <circle cx="84" cy="80" r="8" fill="#fff" stroke="{{ink}}" stroke-width="3"/>
+    <circle cx="116" cy="80" r="8" fill="#fff" stroke="{{ink}}" stroke-width="3"/>
+    <circle cx="84" cy="81" r="3.5" fill="{{ink}}"/>
+    <circle cx="116" cy="81" r="3.5" fill="{{ink}}"/>
+    <ellipse cx="100" cy="105" rx="5.5" ry="7.5" fill="{{ink}}"/>
+  </g>
+</svg>

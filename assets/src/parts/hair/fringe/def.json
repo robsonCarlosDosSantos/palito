@@ -1,0 +1,32 @@
+{
+  "id": "fringe",
+  "category": "hair",
+  "name": {
+    "pt-BR": "Franja",
+    "en": "Fringe"
+  },
+  "colorable": true,
+  "default_color": "#1d1d22",
+  "layers": [
+    {
+      "slot": "hair_front",
+      "type": "svg",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "format": "palito.character/1",
+  "name": "Zé da obra",
+  "body": "default",
+  "skin": "#f3d2b3",
+  "parts": {
+    "hair": {
+      "id": "messy",
+      "color": "#8a5a3b"
+    },
+    "hat": {
+      "id": "hard_hat",
+      "color": "#ff8a3d"
+    },
+    "face": {
+      "id": "angry"
+    },
+    "top": {
+      "id": "longsleeve",
+      "color": "#3f6fa8"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#8a5a3b"
+    },
+    "shoes": {
+      "id": "boots",
+      "color": "#6b4430"
+    },
+    "accessories": []
+  }
+}

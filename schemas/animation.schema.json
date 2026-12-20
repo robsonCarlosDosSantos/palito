@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:palito:schema:animation",
+  "title": "Animação do Palito",
+  "description": "Arquivo assets/src/animations/<view>/<id>.json. Ver docs/RIG_AND_ANIMATION.md.",
+  "type": "object",
+  "required": ["format", "id", "view", "loop", "duration", "interpolation", "keys"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "palito.animation/1" },
+    "id": { "$ref": "urn:palito:schema:asset#/$defs/id" },
+    "view": { "$ref": "urn:palito:schema:asset#/$defs/view" },
+    "name_pt": { "type": "string", "minLength": 1 },
+    "loop": { "type": "boolean" },
+    "duration": { "type": "number", "exclusiveMinimum": 0, "description": "Segundos por ciclo." },
+    "frames": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 8,
+      "description": "Quadros amostrados na sprite sheet."
+    },
+    "interpolation": { "enum": ["linear", "smooth", "step"] },
+    "keys": {
+      "type": "array",
+      "minItems": 1,
+      "prefixItems": [{ "$ref": "#/$defs/first_key" }],
+      "items": { "$ref": "#/$defs/key" }
+    }
+  },
+  "if": { "properties": { "loop": { "const": true } }, "required": ["loop"] },
+  "then": {
+    "description": "Com loop, t = 1 equivale a t = 0 e não é repetido.",
+    "properties": { "keys": { "items": { "properties": { "t": { "exclusiveMaximum": 1 } } } } }
+  },
+  "$defs": {
+    "angles": {
+      "type": "array",
+      "description": "[a1, a2] em graus: a1 absoluto (0 = para baixo, + = para a frente), a2 relativo a a1.",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "key": {
+      "type": "object",
+      "required": ["t"],
+      "additionalProperties": false,
+      "properties": {
+        "t": { "type": "number", "minimum": 0, "maximum": 1 },
+        "bob": { "type": "number" },
+        "tilt": { "type": "number" },
+        "lean": { "type": "number" },
+        "shadow": { "type": "number", "minimum": 0 },
+        "arm_near": { "$ref": "#/$defs/angles" },
+        "arm_far": { "$ref": "#/$defs/angles" },
+        "leg_near": { "$ref": "#/$defs/angles" },
+        "leg_far": { "$ref": "#/$defs/angles" }
+      }
+    },
+    "first_key": {
+      "description": "A primeira chave não tem de quem herdar os membros (bob, tilt, lean e shadow têm padrão).",
+      "$ref": "#/$defs/key",
+      "required": ["arm_near", "arm_far", "leg_near", "leg_far"],
+      "properties": { "t": { "const": 0 } }
+    }
+  }
+}

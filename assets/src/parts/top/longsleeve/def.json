@@ -1,0 +1,59 @@
+{
+  "id": "longsleeve",
+  "category": "top",
+  "name": {
+    "pt-BR": "Manga longa",
+    "en": "Long sleeve"
+  },
+  "colorable": true,
+  "default_color": "#3f6fa8",
+  "tags": [
+    "long_sleeves"
+  ],
+  "layers": [
+    {
+      "slot": "arm_far_garment",
+      "type": "sleeve",
+      "limb": "arm_far",
+      "length": 1.82,
+      "width": 15,
+      "cuff": {
+        "from": 1.7,
+        "to": 1.84,
+        "extra_width": 1
+      }
+    },
+    {
+      "slot": "top",
+      "type": "svg",
+      "views": {
+        "side": "side.svg"
+      }
+    },
+    {
+      "slot": "arm_near_garment",
+      "type": "sleeve",
+      "limb": "arm_near",
+      "length": 1.82,
+      "width": 15,
+      "cuff": {
+        "from": 1.7,
+        "to": 1.84,
+        "extra_width": 1
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    }
+  ]
+}

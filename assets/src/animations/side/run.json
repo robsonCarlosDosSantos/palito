@@ -1,0 +1,100 @@
+{
+ "format": "palito.animation/1",
+ "id": "run",
+ "view": "side",
+ "name_pt": "Correndo",
+ "loop": true,
+ "duration": 0.57,
+ "frames": 8,
+ "interpolation": "smooth",
+ "keys": [
+  {
+   "t": 0,
+   "bob": -3,
+   "tilt": 2,
+   "lean": 8,
+   "shadow": 1,
+   "arm_near": [0, 80],
+   "arm_far": [0, 80],
+   "leg_near": [0, -80],
+   "leg_far": [0, 0]
+  },
+  {
+   "t": 0.125,
+   "bob": 2.66,
+   "tilt": 2,
+   "lean": 8,
+   "shadow": 1,
+   "arm_near": [-29.7, 80],
+   "arm_far": [29.7, 80],
+   "leg_near": [25.46, -56.57],
+   "leg_far": [-25.46, 0]
+  },
+  {
+   "t": 0.25,
+   "bob": 5,
+   "tilt": 2,
+   "lean": 8,
+   "shadow": 1,
+   "arm_near": [-42, 80],
+   "arm_far": [42, 80],
+   "leg_near": [36, 0],
+   "leg_far": [-36, 0]
+  },
+  {
+   "t": 0.375,
+   "bob": 2.66,
+   "tilt": 2,
+   "lean": 8,
+   "shadow": 1,
+   "arm_near": [-29.7, 80],
+   "arm_far": [29.7, 80],
+   "leg_near": [25.46, 0],
+   "leg_far": [-25.46, -56.57]
+  },
+  {
+   "t": 0.5,
+   "bob": -3,
+   "tilt": 2,
+   "lean": 8,
+   "shadow": 1,
+   "arm_near": [0, 80],
+   "arm_far": [0, 80],
+   "leg_near": [0, 0],
+   "leg_far": [0, -80]
+  },
+  {
+   "t": 0.625,
+   "bob": 2.66,
+   "tilt": 2,
+   "lean": 8,
+   "shadow": 1,
+   "arm_near": [29.7, 80],
+   "arm_far": [-29.7, 80],
+   "leg_near": [-25.46, 0],
+   "leg_far": [25.46, -56.57]
+  },
+  {
+   "t": 0.75,
+   "bob": 5,
+   "tilt": 2,
+   "lean": 8,
+   "shadow": 1,
+   "arm_near": [42, 80],
+   "arm_far": [-42, 80],
+   "leg_near": [-36, 0],
+   "leg_far": [36, 0]
+  },
+  {
+   "t": 0.875,
+   "bob": 2.66,
+   "tilt": 2,
+   "lean": 8,
+   "shadow": 1,
+   "arm_near": [29.7, 80],
+   "arm_far": [-29.7, 80],
+   "leg_near": [-25.46, -56.57],
+   "leg_far": [25.46, 0]
+  }
+ ]
+}

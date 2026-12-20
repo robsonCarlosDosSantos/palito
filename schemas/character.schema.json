@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:palito:schema:character",
+  "title": "Personagem do Palito (character.json)",
+  "description": "Só escolhas (ids e cores). É o que o jogo salva. Ver docs/ARCHITECTURE.md §Modelo de dados.",
+  "type": "object",
+  "required": ["format", "body", "skin", "parts"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "palito.character/1" },
+    "name": { "type": "string" },
+    "body": { "$ref": "urn:palito:schema:asset#/$defs/id" },
+    "skin": { "$ref": "urn:palito:schema:asset#/$defs/color" },
+    "parts": {
+      "type": "object",
+      "required": ["face", "shoes"],
+      "additionalProperties": false,
+      "properties": {
+        "hair": { "$ref": "#/$defs/optional_part" },
+        "hat": { "$ref": "#/$defs/optional_part" },
+        "face": { "$ref": "#/$defs/part" },
+        "top": { "$ref": "#/$defs/optional_part" },
+        "bottom": { "$ref": "#/$defs/optional_part" },
+        "shoes": { "$ref": "#/$defs/part" },
+        "accessories": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/part" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "part": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "urn:palito:schema:asset#/$defs/id" },
+        "color": { "$ref": "urn:palito:schema:asset#/$defs/color" }
+      }
+    },
+    "optional_part": {
+      "description": "null = nenhuma peça nesta categoria (ex.: careca, sem chapéu).",
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/part" }]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "skirt",
+  "category": "bottom",
+  "name": {
+    "pt-BR": "Saia",
+    "en": "Skirt"
+  },
+  "colorable": true,
+  "default_color": "#3f6fa8",
+  "layers": [
+    {
+      "slot": "bottom",
+      "type": "svg",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    }
+  ]
+}

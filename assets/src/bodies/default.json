@@ -1,0 +1,17 @@
+{
+  "id": "default",
+  "name": {
+    "pt-BR": "Padrão",
+    "en": "Default"
+  },
+  "bones": {
+    "arm": [
+      34,
+      32
+    ],
+    "leg": [
+      40,
+      42
+    ]
+  }
+}

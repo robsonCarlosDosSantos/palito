@@ -1,0 +1,36 @@
+{
+  "format": "palito.character/1",
+  "name": "Nina",
+  "body": "default",
+  "skin": "#ffffff",
+  "parts": {
+    "hair": {
+      "id": "bun",
+      "color": "#ff8a3d"
+    },
+    "hat": {
+      "id": "bow",
+      "color": "#e8443a"
+    },
+    "face": {
+      "id": "happy"
+    },
+    "top": {
+      "id": "dress",
+      "color": "#4cb86a"
+    },
+    "bottom": null,
+    "shoes": {
+      "id": "sneakers",
+      "color": "#ffffff"
+    },
+    "accessories": [
+      {
+        "id": "glasses"
+      },
+      {
+        "id": "blush"
+      }
+    ]
+  }
+}

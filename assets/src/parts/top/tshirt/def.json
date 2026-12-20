@@ -1,0 +1,46 @@
+{
+  "id": "tshirt",
+  "category": "top",
+  "name": {
+    "pt-BR": "Camiseta",
+    "en": "T-shirt"
+  },
+  "colorable": true,
+  "default_color": "#1d1d22",
+  "layers": [
+    {
+      "slot": "arm_far_garment",
+      "type": "sleeve",
+      "limb": "arm_far",
+      "length": 0.58,
+      "width": 17
+    },
+    {
+      "slot": "top",
+      "type": "svg",
+      "views": {
+        "side": "side.svg"
+      }
+    },
+    {
+      "slot": "arm_near_garment",
+      "type": "sleeve",
+      "limb": "arm_near",
+      "length": 0.58,
+      "width": 17
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+# Arquitetura
+
+## Objetivo
+
+Criar personagens 2D vetoriais modulares para um jogo de plataforma em Godot 4.7, sem desenhar sprite sheets à mão para cada combinação de roupa e cor.
+
+**Decisão central (caminho 2):** o jogo não desenha vetor a cada quadro. Ele recebe o JSON do personagem e o catálogo, monta **um SVG com todos os quadros**, rasteriza esse SVG **uma vez** com `Image.load_svg_from_string()`, guarda o PNG em cache e usa um `AnimatedSprite2D` comum. Na hora de jogar, o custo é o de uma sprite sheet normal.
+
+## Visão geral
+
+```
+                 assets/src  (def.json + fragmentos .svg + animations/*.json)
+                      │  npm run build:catalog  (valida, normaliza, junta)
+                      ▼
+                assets/dist/catalog.json  ──────────────┐
+                      │                                 │ npm run sync:godot
+                      ▼                                 ▼
+  packages/core (TS)  renderCharacter(cat, char, pose) ≡ PalitoRenderer.gd (GDScript)
+        │                                                        │
+        ▼                                                        ▼
+  apps/web  (criar, pré-visualizar,                    PalitoBaker: monta SVG da folha
+  exportar character.json)  ── character.json ──▶     → Image (thread) → cache PNG
+                                                       → SpriteFrames → AnimatedSprite2D
+```
+
+Os dois renderizadores seguem o **mesmo contrato** (`RENDERING_SPEC.md`) e são checados por testes de paridade (`TESTING.md`).
+
+## Pacotes e pastas
+
+| Caminho | Responsabilidade | Depende de |
+|---|---|---|
+| `packages/core` | Tipos, matemática do esqueleto, interpolação de animação, `renderCharacter()`, `renderSheet()`. Puro, sem DOM. | nada |
+| `apps/web` | Interface do criador, prévia animada, biblioteca de peças, exportação, modo de autoria de peças. | `core`, `catalog.json` |
+| `assets/src` | Fonte das peças e animações. Uma pasta por peça. | — |
+| `tools/` | `build-catalog.ts`, `sync-godot.ts`, `golden.ts`, `credits.ts`. Rodam em Node 22+. | `core`, `schemas` |
+| `schemas/` | JSON Schema 2020-12: `asset.schema.json`, `animation.schema.json`, `character.schema.json`, `catalog.schema.json`. | — |
+| `godot/addons/palito` | Port GDScript do core, baker, cache, recursos e nós. | `data/catalog.json` |
+| `godot/demo` | Projeto Godot de demonstração (personagem andando, correndo e pulando). | addon |
+| `tests/golden` | Personagens de fixture e SVGs esperados. | — |
+
+## Modelo de dados (resumo)
+
+- **Catálogo** (`catalog.json`): `{ version, hash, palettes, bodies, slots, assets: {...}, animations: {...} }`. Gerado e imutável em runtime.
+- **Peça** (`def.json`): categoria, tipo (`fragment` | `garment_top` | `garment_bottom` | `shoes` | `face` | `accessory`), slots, SVG por vista, tags e créditos. Ver `ASSET_FORMAT.md`.
+- **Animação**: quadros-chave com os ângulos dos ossos e com `bob`, `tilt`, `lean` e `shadow`. Ver `RIG_AND_ANIMATION.md`.
+- **Personagem** (`character.json`): só escolhas (ids e cores). É o que o jogo salva.
+
+```json
+{
+  "format": "palito.character/1",
+  "name": "Léo",
+  "body": "default",
+  "skin": "#ffffff",
+  "parts": {
+    "hair":   { "id": "spiky",   "color": "#1d1d22" },
+    "hat":    null,
+    "face":   { "id": "smirk" },
+    "top":    { "id": "tshirt",  "color": "#1d1d22" },
+    "bottom": { "id": "shorts",  "color": "#4f7fb5" },
+    "shoes":  { "id": "sneakers","color": "#ffffff" },
+    "accessories": [ { "id": "backpack", "color": "#e8443a" } ]
+  }
+}
+```
+
+## Fluxo no jogo
+
+1. O jogo carrega `catalog.json` uma vez (`PalitoLibrary`, autoload).
+2. Para cada personagem: `PalitoBaker.bake_async(character, options)`.
+   - Calcula a chave de cache: sha256 de (versão do renderizador, hash do catálogo, JSON canônico do personagem, animações, altura alvo).
+   - Se houver cache em `user://palito_cache/`, carrega o PNG e o metadado.
+   - Se não houver, amostra os quadros de cada animação, gera um SVG de folha, rasteriza numa thread (`WorkerThreadPool`), salva o PNG e cria `SpriteFrames` com `AtlasTexture`.
+3. O `PalitoCharacter` (nó) recebe as `SpriteFrames` e expõe `play("walk")`.
+
+## Decisões e por quê
+
+| Decisão | Motivo |
+|---|---|
+| SVG como formato intermediário nos dois lados | Mesmo resultado na web e no Godot; o Godot já traz o ThorVG. |
+| Rasterizar a folha inteira em um SVG | Uma chamada de rasterização por personagem em vez de dezenas. |
+| Roupas procedurais ao longo dos ossos | Animação nova não exige redesenhar peças (o oposto do LPC). |
+| Duas implementações (TS e GDScript) em vez de compilar uma para a outra | O algoritmo é pequeno (~400 linhas). Os testes de paridade custam menos que uma camada de transpilação. |
+| Cores por tokens de texto | O ThorVG não suporta `var()`, e trocar texto é trivial e determinístico. |
+| Vista lateral primeiro | Foco do jogo. A vista frontal do protótipo vira tarefa da Fase 5. |
+
+## Fora do escopo (por enquanto)
+
+- Rasterização vetorial a cada quadro no Godot.
+- Malha deformável (capas, saias longas que balançam). Planejado como ossos extras na Fase 5.
+- Visual de pixel art. Possível depois, rasterizando em escala inteira com filtro `nearest`.

@@ -1,0 +1,77 @@
+{
+  "id": "hoodie",
+  "category": "top",
+  "name": {
+    "pt-BR": "Moletom",
+    "en": "Hoodie"
+  },
+  "colorable": true,
+  "default_color": "#6b5bd2",
+  "tags": [
+    "long_sleeves"
+  ],
+  "layers": [
+    {
+      "slot": "hood_back",
+      "type": "svg",
+      "views": {
+        "side": "side_hood.svg"
+      }
+    },
+    {
+      "slot": "arm_far_garment",
+      "type": "sleeve",
+      "limb": "arm_far",
+      "length": 1.82,
+      "width": 15,
+      "cuff": {
+        "from": 1.7,
+        "to": 1.84,
+        "extra_width": 1
+      }
+    },
+    {
+      "slot": "top",
+      "type": "svg",
+      "views": {
+        "side": "side.svg"
+      }
+    },
+    {
+      "slot": "arm_near_garment",
+      "type": "sleeve",
+      "limb": "arm_near",
+      "length": 1.82,
+      "width": 15,
+      "cuff": {
+        "from": 1.7,
+        "to": 1.84,
+        "extra_width": 1
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side_hood.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    },
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    }
+  ]
+}

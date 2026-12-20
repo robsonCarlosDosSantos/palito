@@ -1,0 +1,12 @@
+{
+  "format": "palito.animation/1",
+  "id": "Walk Fast",
+  "view": "side",
+  "loop": true,
+  "duration": "0.9",
+  "interpolation": "cubic",
+  "keys": [
+    { "t": 0, "bob": -2, "arm_near": [0, 18], "arm_far": [0, 18], "leg_near": [0] },
+    { "t": 1, "lean": 3, "knee": 10 }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "beanie",
+  "category": "hat",
+  "name": {
+    "pt-BR": "Gorro",
+    "en": "Beanie"
+  },
+  "colorable": true,
+  "default_color": "#2f8f9d",
+  "tags": [
+    "covers_top"
+  ],
+  "layers": [
+    {
+      "slot": "hat",
+      "type": "svg",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "format": "palito.character/1",
+  "name": "Duda",
+  "body": "default",
+  "skin": "#a8694a",
+  "parts": {
+    "hair": {
+      "id": "afro",
+      "color": "#1d1d22"
+    },
+    "hat": null,
+    "face": {
+      "id": "laugh"
+    },
+    "top": {
+      "id": "tshirt",
+      "color": "#ffd23f"
+    },
+    "bottom": {
+      "id": "shorts",
+      "color": "#2f8f9d"
+    },
+    "shoes": {
+      "id": "sneakers",
+      "color": "#e8443a"
+    },
+    "accessories": []
+  }
+}

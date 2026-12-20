@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://d6p7juwf34fr"
+
+[deps]
+
+files=["res://addons/palito/data/CREDITS.file.translation", "res://addons/palito/data/CREDITS.authors.translation", "res://addons/palito/data/CREDITS.licenses.translation", "res://addons/palito/data/CREDITS.notes.translation"]
+
+source_file="res://addons/palito/data/CREDITS.csv"
+dest_files=["res://addons/palito/data/CREDITS.file.translation", "res://addons/palito/data/CREDITS.authors.translation", "res://addons/palito/data/CREDITS.licenses.translation", "res://addons/palito/data/CREDITS.notes.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

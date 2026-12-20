@@ -1,0 +1,202 @@
+# Integração com Godot 4.7 (caminho 2: baking em tempo de execução)
+
+## Ideia
+
+```
+character.json ─▶ PalitoRenderer.render_sheet() ─▶ SVG (texto)
+               ─▶ Image.load_svg_from_string(svg, scale)   [WorkerThreadPool]
+               ─▶ user://palito_cache/<key>.png + .json
+               ─▶ ImageTexture + AtlasTexture ─▶ SpriteFrames ─▶ AnimatedSprite2D
+```
+
+O SVG é rasterizado **uma vez por personagem e por tamanho**. Na hora de jogar, o custo é o de uma sprite sheet comum: um `AnimatedSprite2D` e uma textura.
+
+## Estrutura do addon
+
+```
+godot/addons/palito/
+├─ plugin.cfg
+├─ plugin.gd                    # registra o autoload "Palito" (menu de pré-geração: tarefa 4.3)
+├─ core/                        # port 1:1 de packages/core (sem nós, sem cena)
+│  ├─ palito_math.gd            # fmt, cores, limb, cut
+│  ├─ palito_anim.gd            # amostragem e interpolação
+│  └─ palito_renderer.gd        # render_character(), render_sheet()
+├─ runtime/
+│  ├─ palito.gd                 # autoload: catálogo + API de alto nível
+│  ├─ palito_baker.gd           # rasterização, cache, SpriteFrames
+│  ├─ palito_cache.gd
+│  └─ palito_character_data.gd  # Resource
+├─ nodes/
+│  └─ palito_character.gd       # class_name PalitoCharacter extends AnimatedSprite2D (@tool)
+└─ data/
+   ├─ catalog.json              # gerado por npm run sync:godot. NÃO EDITAR
+   └─ CREDITS.csv
+```
+
+A demo (`godot/demo`) usa o addon por um link simbólico `godot/demo/addons/palito → ../../addons/palito`, criado por `npm run sync:godot` (cópia, se o sistema não aceitar links). O mesmo comando copia os personagens de exemplo para `res://characters/` e as fixtures e goldens para `res://tests/data/`.
+
+```
+godot/demo/
+├─ scenes/main.tscn, main.gd, player.gd   # demo de plataforma
+├─ tests/run_all.gd                       # paridade, runtime e raster (npm run test:godot)
+├─ tests/demo_smoke.gd                    # roda a demo com input simulado (com janela)
+├─ bench/bench.gd                         # números de §Orçamento
+└─ export_presets.cfg                     # Windows e macOS (npm run export:godot)
+```
+
+Use tipagem estática e `class_name` com prefixo `Palito`. Funções do core são `static`, para que funcionem em threads sem depender de nós.
+
+## API
+
+```gdscript
+# Autoload "Palito"
+Palito.catalog: Dictionary
+Palito.load_character(path_or_json: String) -> PalitoCharacterData
+Palito.bake(data: PalitoCharacterData, opts := {}) -> SpriteFrames        # await
+Palito.clear_cache() -> void
+
+# opts
+{
+  "height": 96,                      # altura alvo da prancheta em px (personagem ≈ 85% disso)
+  "animations": ["idle", "walk", "run", "jump_up", "jump_fall", "land", "punch"],
+  "view": "side",
+  "use_cache": true,
+  "threaded": true                   # false: tudo na thread atual (útil em ferramentas e no benchmark)
+}
+```
+
+Sem `animations`, o baker usa as animações de jogo que existirem no catálogo: `idle`, `walk`, `run`, `jump_up`, `jump_fall`, `land`, `punch`, `wave` (as linhas da folha seguem essa ordem). O filtro de textura é do nó (`texture_filter`), não do baking. Um personagem inválido (`validate` com erros) não gera folha: `bake` devolve `null` e registra o erro.
+
+```gdscript
+# Uso típico
+@onready var sprite: PalitoCharacter = $Sprite
+
+func _ready() -> void:
+    sprite.character = Palito.load_character("res://characters/leo.json")
+    await sprite.baked
+    sprite.play("idle")
+```
+
+### `PalitoCharacterData` (Resource)
+
+- Campos: `name: String`, `body: String`, `skin: Color`, `parts: Dictionary`. O formato é o mesmo de `character.json` (ver `ARCHITECTURE.md`).
+- `static func from_json(text: String) -> PalitoCharacterData`, `from_dict(d)`, `to_json() -> String`, `to_dict() -> Dictionary`.
+- `canonical_json() -> String`: chaves ordenadas e cores em `#rrggbb` minúsculo. É a base da chave de cache.
+- `validate(catalog) -> PackedStringArray`: lista de erros (id inexistente, categoria errada, cor inválida).
+
+### `PalitoCharacter` (nó)
+
+- `extends AnimatedSprite2D`, `@tool`.
+- `@export var character: PalitoCharacterData`: ao mudar, refaz o baking (com cache).
+- `@export var target_height := 96`.
+- `@export var animations: PackedStringArray`.
+- `@export var start_animation := &"idle"`: tocada quando o baking termina (a animação que já estava tocando continua, se existir).
+- `@export var facing := 1`: aplica `scale.x = facing`. **Não use `flip_h`**: com `offset`, a origem do pé sairia do lugar.
+- Configura `centered = false` e `offset = -origin_px`, para que a posição do nó seja o pé.
+- `signal baked` e `is_baked`. Se `character` mudar durante um baking, só o mais recente é aplicado.
+- No editor (`@tool`), faz o mesmo baking para pré-visualizar.
+
+## Baker: passo a passo
+
+Resumo do que `PalitoBaker.bake` faz (o código real também mede os tempos em `last_stats` e trata várias páginas):
+
+```gdscript
+func bake(data: PalitoCharacterData, opts: Dictionary) -> SpriteFrames:
+    var scale := float(opts.height) / 356.0
+    var key := _cache_key(data, opts)            # sha256(RENDERER_VERSION, catalog.hash, data.canonical_json(), anims, height, view)
+    var cached := _cache.load(key)               # {image: Image, meta: Dictionary} ou null
+    if cached == null:
+        var sheet := PalitoRenderer.render_sheet(Palito.catalog, data.to_dict(), anims, opts.view, scale)
+        var box := {}                            # lambdas capturam variáveis locais POR VALOR: use um container
+        var task := WorkerThreadPool.add_task(func():
+            var img := Image.new()
+            box.err = img.load_svg_from_string(sheet.svg, scale)
+            box.img = img)
+        while not WorkerThreadPool.is_task_completed(task):
+            await Engine.get_main_loop().process_frame
+        WorkerThreadPool.wait_for_task_completion(task)
+        assert(box.err == OK)
+        cached = {image = box.img, meta = sheet.meta}
+        _cache.save(key, cached)                 # Image.save_png + JSON
+    return _build_sprite_frames(cached)          # thread principal
+```
+
+`_build_sprite_frames`:
+
+1. `var tex := ImageTexture.create_from_image(image)`.
+2. Para cada animação: `add_animation(id)`, `set_animation_speed(id, meta.fps)` e `set_animation_loop(id, meta.loop)`.
+3. Para cada quadro: um `AtlasTexture` com `atlas = tex` e `region = Rect2(i*cw, row*ch, cw, ch)`, depois `add_frame(id, atlas)`.
+4. Remova a animação `"default"`.
+5. Guarde os metadados em `frames.set_meta("palito", meta)` (o nó lê `origin` dali).
+
+Com várias páginas (folha > 16384 px), use uma `ImageTexture` por página.
+
+## Cache
+
+- Pasta: `user://palito_cache/`. Arquivos: `<key>.png` (ou `<key>_<n>.png`) e `<key>.json` (metadados de `RENDERING_SPEC.md` §9).
+- A chave muda sozinha quando muda o renderizador, o catálogo, o personagem, as animações ou a altura. Por isso não é preciso invalidar manualmente.
+- Limpeza: ao iniciar, se a pasta passar de 200 MB, apague os arquivos mais antigos (por `get_modified_time`).
+- **Pré-geração (opcional):** o menu "Projeto → Palito → Pré-gerar personagens" faz o baking de todos os `.json` de uma pasta para `res://palito_baked/` no editor. NPCs fixos saem assim com tempo de carregamento zero. O baker procura primeiro em `res://palito_baked/` e depois em `user://`.
+
+## Carregar o catálogo
+
+```gdscript
+var res := load("res://addons/palito/data/catalog.json")   # Godot importa .json como recurso JSON
+catalog = (res as JSON).data
+```
+
+`PalitoLibrary.load_catalog` também lê o arquivo direto (`FileAccess`) se o recurso não vier, e recusa catálogos de outro `format` ou `renderer_version`.
+
+**Export (verificado na Fase 3, Godot 4.7.2):** o `.json` importado como recurso JSON vai no pacote sem configuração. Mesmo assim, os presets da demo incluem `*.json` em "arquivos que não são recursos", para que os personagens em `res://characters/` e o cache pré-gerado sejam lidos com `FileAccess`. `npm run export:godot` exporta para `godot/build/` (fora do projeto) e verifica:
+
+- **Windows:** o `.pck` contém catálogo, personagens, cena e core, e não contém `tests/` nem `bench/`.
+- **macOS:** abre o app exportado com `-- --palito-selfcheck`. A demo carrega o catálogo, faz o baking do primeiro personagem e responde `PALITO_SELFCHECK ok`.
+
+O export de macOS pede `textures/vram_compression/import_etc2_astc=true` no projeto.
+
+## Qualidade visual
+
+- **Altura alvo** é a decisão mais importante. O traço tem 4 unidades: com `height = 96`, isso dá cerca de 1,1 px. Para personagens pequenos na tela, considere um catálogo com `LW` maior ou uma escala mínima (o jogo de referência deve usar no mínimo 128).
+- Use `texture_filter = LINEAR` para o visual vetorial suave e `NEAREST` com escala inteira para visual pixelado.
+- Evite escalar o nó em valores fracionados: é melhor gerar a imagem no tamanho certo.
+- Não gire o sprite durante o jogo. Use `lean` nas animações.
+
+## Física e jogabilidade
+
+- Colisão: uma `CapsuleShape2D` fixa (raio ≈ 0,12·altura, altura ≈ 0,68·altura, que é o corpo de y 32 a 296 da prancheta), com a base no pé. Não acompanhe os membros.
+- Pulo: use as animações `jump_up` (subindo), `jump_fall` (caindo) e `land` (1–2 quadros, `loop: false`). Elas devem ter `bob ≈ 0`, porque o deslocamento é da física.
+- Máquina de estados simples na demo:
+
+| Situação | Animação |
+|---|---|
+| no chão, `abs(vx) < 10` | `idle` |
+| no chão, `abs(vx) < 180` | `walk` |
+| no chão, mais rápido | `run` |
+| no ar, `vy < 0` | `jump_up` |
+| no ar, `vy >= 0` | `jump_fall` |
+| acabou de tocar o chão, parado | `land` (uma vez; depois `idle`) |
+
+A demo (`scenes/player.gd`) usa `height` 192, coyote time de 0,1 s, buffer de pulo de 0,12 s e pulo mais baixo ao soltar o botão. Controles: ← → ou A D andar, Shift correr, Espaço pular, Tab ou 1–3 trocar de personagem (e um controle: analógico, A, X, Y). As ações de input são registradas em código.
+
+## Orçamento de performance
+
+Medido em 2026-12-20 com `bench/bench.gd` (20 personagens aleatórios, semente 42, 8 animações, `height` 128, célula 80 × 128), Godot 4.7.2, Apple M4 Pro, renderizador Compatibility, macOS:
+
+| Medida | Meta | Medido |
+|---|---|---|
+| Render do SVG da folha (GDScript) | — | 10,7 ms |
+| Rasterização (`load_svg_from_string`) | — | 8,4 ms |
+| `SpriteFrames` (texturas + 50 `AtlasTexture`) | — | < 0,1 ms |
+| Baking sem cache, de ponta a ponta (inclui salvar o PNG) | < 250 ms, fora da thread principal | 35,5 ms |
+| Baking com cache | < 10 ms | 4,1 ms |
+| Memória por personagem (folha 8 × 8 células de 80 × 128) | ≈ 2,3 MB de RGBA | 2,5 MB |
+| 200 personagens animados na tela | 60 FPS | 8,3 ms por quadro (limite de 120 Hz da tela), p95 13,1 ms |
+
+Para repetir: `godot --headless --path godot/demo -s res://bench/bench.gd` (sem `--headless`, mede também os 200 na tela). Num PC médio, espere algo como 3 a 5 vezes esses tempos, ainda dentro da meta. Ainda não medido: celular e web.
+
+## Armadilhas conhecidas
+
+- Lambdas em GDScript capturam variáveis locais **por valor**. Para tirar resultados de uma thread, use um `Dictionary` ou `Array`.
+- `Image.load_svg_from_string` usa o ThorVG: qualquer coisa fora do subconjunto de `ASSET_FORMAT.md` pode sair errada **sem erro**. O sanitizador do build é a proteção.
+- Para criar `ImageTexture` e mexer em nós, use a thread principal.
+- Para formatar números, siga `fmt()` da spec. Não use `str(float)`, que gera notação diferente da do TS.

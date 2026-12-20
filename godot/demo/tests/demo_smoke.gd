@@ -1,0 +1,79 @@
+extends SceneTree
+## Fumaça da demo: carrega a cena, anda, corre e pula com input simulado e verifica as animações.
+## Com janela (não headless), salva capturas em user://demo_smoke_<n>.png.
+## Uso: godot --path godot/demo -s res://tests/demo_smoke.gd
+
+var _seen := {}
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _wait(frames: int) -> void:
+	for i in frames:
+		await physics_frame
+		var p := current_scene.get_node("Player")
+		_seen[String(p.sprite.animation)] = true
+
+
+func _shot(n: int) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	await process_frame
+	var path := OS.get_user_data_dir() + "/demo_smoke_%d.png" % n
+	root.get_texture().get_image().save_png(path)
+	print("captura: " + path)
+
+
+func _run() -> void:
+	change_scene_to_file("res://scenes/main.tscn")
+	await process_frame
+	await process_frame
+	var p: CharacterBody2D = current_scene.get_node("Player")
+	var t := create_timer(15.0)
+	while not p.sprite.is_baked and t.time_left > 0.0:
+		await process_frame
+	if not p.sprite.is_baked:
+		print("PALITO_RESULT fail (sem baking)")
+		quit(1)
+		return
+	await _wait(40)
+	await _shot(0)
+	var x0 := p.position.x
+	Input.action_press("move_right")
+	await _wait(30)
+	await _shot(1)
+	Input.action_press("run")
+	await _wait(40)
+	Input.action_press("jump")
+	await _wait(10)
+	await _shot(2)
+	Input.action_release("jump")
+	await _wait(50)
+	Input.action_release("run")
+	Input.action_release("move_right")
+	Input.action_press("move_left")
+	await _wait(20)
+	var facing_left: bool = p.sprite.facing == -1
+	Input.action_release("move_left")
+	await _wait(60)
+	await _shot(3)
+	# troca de personagem
+	var ev := InputEventAction.new()
+	ev.action = "switch_character"
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await _wait(5)
+	var t2 := create_timer(15.0)
+	while (not p.sprite.is_baked or p.sprite.character.name != "Nina") and t2.time_left > 0.0:
+		await process_frame
+	await _wait(20)
+	await _shot(4)
+	var need := ["idle", "walk", "run", "jump_up", "jump_fall", "land"]
+	var missing := need.filter(func(a: String) -> bool: return not _seen.has(a))
+	print("animações vistas: ", _seen.keys())
+	print("andou %.0f px, virou para a esquerda: %s, personagem: %s" % [p.position.x - x0, facing_left, p.sprite.character.name])
+	var ok: bool = missing.is_empty() and p.position.x - x0 > 100.0 and facing_left and p.sprite.character.name == "Nina"
+	print("PALITO_RESULT " + ("ok" if ok else "fail (faltam %s)" % [missing]))
+	quit(0 if ok else 1)

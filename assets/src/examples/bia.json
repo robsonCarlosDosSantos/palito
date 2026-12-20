@@ -1,0 +1,33 @@
+{
+  "format": "palito.character/1",
+  "name": "Bia",
+  "body": "default",
+  "skin": "#f3d2b3",
+  "parts": {
+    "hair": {
+      "id": "ponytail",
+      "color": "#8a5a3b"
+    },
+    "hat": null,
+    "face": {
+      "id": "happy"
+    },
+    "top": {
+      "id": "tank",
+      "color": "#e85d9e"
+    },
+    "bottom": {
+      "id": "skirt",
+      "color": "#3f6fa8"
+    },
+    "shoes": {
+      "id": "sneakers",
+      "color": "#ffffff"
+    },
+    "accessories": [
+      {
+        "id": "blush"
+      }
+    ]
+  }
+}

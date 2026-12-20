@@ -1,0 +1,605 @@
+// Interface do criador: palco animado, painel de peças, elenco e exportação. TS puro, sem framework.
+import {
+  characterCredits,
+  creditsCsv,
+  frameCount,
+  renderCharacter,
+  renderSheet,
+  renderSvg,
+  sample,
+  sampleFrame,
+  type Animation,
+  type Catalog,
+  type Character,
+  type Pose,
+} from "@palito/core";
+import {
+  assetsOf,
+  encodeShare,
+  randomCharacter,
+  REQUIRED,
+  setAccessoryColor,
+  setColor,
+  setPart,
+  toCharacterJson,
+  toggleAccessory,
+  type SingleCategory,
+} from "./character.ts";
+import { getLang, localName, setLang, t } from "./i18n.ts";
+import type { Store, Tab } from "./store.ts";
+
+const TABS: Tab[] = ["hair", "hat", "face", "top", "bottom", "shoes", "accessory", "skin"];
+/** Recorte da miniatura de cada aba (viewBox). */
+const THUMB_VB: Record<Tab, string> = {
+  hair: "28 -44 150 180",
+  hat: "28 -44 150 180",
+  face: "40 20 120 110",
+  top: "40 110 120 170",
+  bottom: "40 180 120 136",
+  shoes: "50 250 100 66",
+  accessory: "20 30 160 220",
+  skin: "-10 -40 220 356",
+};
+const ANIM_ORDER = ["idle", "walk", "run", "jump", "jump_up", "jump_fall", "land", "punch", "wave"];
+const STAGE_FPS = 30;
+const SPEEDS = [0.25, 0.5, 1, 1.5, 2];
+
+const esc = (s: string): string =>
+  s.replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
+  );
+
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  attrs: Record<string, string> = {},
+  html = "",
+): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (html) e.innerHTML = html;
+  return e;
+}
+
+function download(name: string, data: Blob | string, type = "application/octet-stream"): void {
+  const blob = typeof data === "string" ? new Blob([data], { type }) : data;
+  const url = URL.createObjectURL(blob);
+  const a = el("a", { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function slugify(name: string | undefined): string {
+  const s = (name ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_|_$/g, "");
+  return s || "personagem";
+}
+
+export function orderedAnimations(cat: Catalog): Animation[] {
+  const all = cat.animations.side ?? {};
+  const ids = Object.keys(all).sort((a, b) => {
+    const ia = ANIM_ORDER.indexOf(a);
+    const ib = ANIM_ORDER.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+  });
+  return ids.map((id) => all[id]!);
+}
+
+function animName(a: Animation): string {
+  const key = `anim.${a.id}`;
+  const s = t(key);
+  return s === key ? (a.name_pt ?? a.id) : s;
+}
+
+export interface AppOptions {
+  catalog: Catalog;
+  examples: { slug: string; character: Character }[];
+  store: Store;
+  reducedMotion: boolean;
+}
+
+export function mountApp(root: HTMLElement, opts: AppOptions): void {
+  const { catalog: cat, examples, store } = opts;
+  const anims = orderedAnimations(cat);
+  const restPose: Pose = anims[0]
+    ? sampleFrame(anims[0], 0)
+    : sampleFrame(cat.animations.side!.idle!, 0);
+
+  root.innerHTML = `
+  <header class="band"><div class="wrap">
+    <div><h1 data-i18n="app.title"></h1><p data-i18n="app.subtitle"></p></div>
+    <button id="lang" class="ghost"></button>
+  </div></header>
+  <main class="wrap studio">
+    <section class="stagecol">
+      <div class="stagebox"><svg id="stage" viewBox="-10 -40 220 356" role="img"></svg></div>
+      <div class="row" id="anims" role="group"></div>
+      <div class="row player">
+        <button id="prev" class="icon">◀︎</button>
+        <button id="play" class="icon"></button>
+        <button id="next" class="icon">▶︎</button>
+        <span id="frame" class="muted" aria-live="polite"></span>
+        <label class="inline"><span data-i18n="play.speed"></span>
+          <select id="speed">${SPEEDS.map((s) => `<option value="${s}">${s}×</option>`).join("")}</select></label>
+        <label class="inline"><input type="checkbox" id="onion"><span data-i18n="play.onion"></span></label>
+      </div>
+      <div class="row acts">
+        <input type="text" id="name" maxlength="24">
+        <button id="save"></button>
+        <button id="random"></button>
+        <button id="undo"></button>
+        <button id="redo"></button>
+        <button id="share"></button>
+      </div>
+      <p id="msg" class="msg" role="status"></p>
+    </section>
+    <section class="panel">
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <p class="lab" id="optlab"></p>
+      <div class="opts" id="opts"></div>
+      <div id="acctarget" class="row"></div>
+      <p class="lab" id="collab"></p>
+      <div class="sw" id="sw"></div>
+      <p class="muted" id="tip"></p>
+    </section>
+  </main>
+  <section class="cast"><div class="wrap">
+    <div class="head"><h2 data-i18n="cast.title"></h2><p data-i18n="cast.hint"></p></div>
+    <div class="castrow" id="cast"></div>
+  </div></section>
+  <section class="export"><div class="wrap">
+    <h2 data-i18n="export.title"></h2>
+    <p data-i18n="export.hint"></p>
+    <div class="row">
+      <button data-x="json" data-i18n="export.json"></button>
+      <button data-x="jsondl" data-i18n="export.jsonDownload"></button>
+      <button data-x="svg" data-i18n="export.svg"></button>
+      <button data-x="png" data-i18n="export.png"></button>
+      <label class="inline"><span data-i18n="export.height"></span>
+        <select id="sheeth"><option>96</option><option>128</option><option selected>178</option><option>356</option></select></label>
+      <button data-x="credits" data-i18n="export.credits"></button>
+    </div>
+    <p id="ok" class="ok" aria-live="polite"></p>
+    <textarea id="out" readonly></textarea>
+  </div></section>`;
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string): T =>
+    root.querySelector<T>(`#${id}`)!;
+  const stage = root.querySelector<SVGSVGElement>("#stage")!;
+
+  const flash = (node: HTMLElement, text: string, ms = 1500): void => {
+    node.textContent = text;
+    if (ms) setTimeout(() => (node.textContent === text ? (node.textContent = "") : null), ms);
+  };
+  const showError = (msg: string): void => flash($("msg"), msg, 6000);
+
+  // ---------- textos ----------
+  function drawTexts(): void {
+    document.title = t("app.title");
+    root
+      .querySelectorAll<HTMLElement>("[data-i18n]")
+      .forEach((n) => (n.textContent = t(n.dataset.i18n!)));
+    $("lang").textContent = t("lang.switch");
+    stage.setAttribute("aria-label", t("stage.label"));
+    $("anims").setAttribute("aria-label", t("anim.label"));
+    $("prev").setAttribute("aria-label", t("play.prev"));
+    $("next").setAttribute("aria-label", t("play.next"));
+    const name = $<HTMLInputElement>("name");
+    name.placeholder = t("actions.name");
+    name.setAttribute("aria-label", t("actions.name"));
+    $("save").textContent = t("actions.save");
+    $("random").textContent = t("actions.random");
+    $("undo").textContent = t("actions.undo");
+    $("redo").textContent = t("actions.redo");
+    $("share").textContent = t("actions.share");
+    $("out").setAttribute("aria-label", t("export.title"));
+  }
+
+  // ---------- palco ----------
+  let tNorm = 0;
+  let last = performance.now();
+  let lastDraw = 0;
+
+  const currentAnim = (): Animation => anims.find((a) => a.id === store.state.anim) ?? anims[0]!;
+  const currentIndex = (): number => {
+    const a = currentAnim();
+    return store.state.playing
+      ? Math.floor(tNorm * frameCount(a)) % frameCount(a)
+      : store.state.frame;
+  };
+
+  function drawStage(): void {
+    const { character, playing, onion } = store.state;
+    const a = currentAnim();
+    const n = frameCount(a);
+    const i = currentIndex();
+    try {
+      let svg = "";
+      if (onion) {
+        const nb = a.loop
+          ? [(i - 1 + n) % n, (i + 1) % n]
+          : [Math.max(0, i - 1), Math.min(n - 1, i + 1)];
+        for (const k of nb)
+          if (k !== i)
+            svg += `<g opacity=".25">${renderCharacter(cat, character, sampleFrame(a, k))}</g>`;
+      }
+      svg += renderCharacter(cat, character, playing ? sample(a, tNorm) : sampleFrame(a, i));
+      stage.innerHTML = svg;
+    } catch (e) {
+      stage.innerHTML = "";
+      showError(t("error.render", { msg: (e as Error).message }));
+    }
+    $("frame").textContent = t("play.frame", { i: i + 1, n });
+  }
+
+  function loop(now: number): void {
+    const dt = (now - last) / 1000;
+    last = now;
+    if (store.state.playing) {
+      tNorm = (tNorm + (dt * store.state.speed) / currentAnim().duration) % 1;
+    }
+    if (now - lastDraw >= 1000 / STAGE_FPS - 1) {
+      lastDraw = now;
+      if (store.state.playing) drawStage();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function drawPlayer(): void {
+    const { playing, speed, onion } = store.state;
+    $("anims").innerHTML = anims
+      .map(
+        (a) =>
+          `<button data-anim="${a.id}" aria-pressed="${a.id === currentAnim().id}">${esc(animName(a))}</button>`,
+      )
+      .join("");
+    const play = $("play");
+    play.textContent = playing ? "❚❚" : "▶";
+    play.setAttribute("aria-label", playing ? t("play.pause") : t("play.play"));
+    play.setAttribute("aria-pressed", String(playing));
+    $<HTMLSelectElement>("speed").value = String(speed);
+    $<HTMLInputElement>("onion").checked = onion;
+    $<HTMLButtonElement>("undo").disabled = !store.canUndo();
+    $<HTMLButtonElement>("redo").disabled = !store.canRedo();
+    drawStage();
+  }
+
+  // ---------- painel ----------
+  const thumb = (ch: Character, vb: string): string => {
+    try {
+      return `<svg viewBox="${vb}" aria-hidden="true">${renderCharacter(cat, ch, restPose)}</svg>`;
+    } catch {
+      return `<svg viewBox="${vb}" aria-hidden="true"></svg>`;
+    }
+  };
+
+  function drawPanel(): void {
+    const { character: ch, tab, accTarget } = store.state;
+    $("tabs").innerHTML = TABS.map(
+      (k) =>
+        `<button role="tab" data-tab="${k}" aria-selected="${k === tab}" aria-pressed="${k === tab}">${t(`tab.${k}`)}</button>`,
+    ).join("");
+    $("optlab").textContent =
+      tab === "skin"
+        ? t("panel.skin")
+        : tab === "accessory"
+          ? t("panel.accessories")
+          : t("panel.model");
+
+    let opts = "";
+    if (tab === "accessory") {
+      const equipped = new Set((ch.parts.accessories ?? []).map((a) => a.id));
+      opts = assetsOf(cat, "accessory")
+        .map((id) => {
+          const preview = equipped.has(id) ? ch : toggleAccessory(cat, ch, id);
+          const a = cat.assets[id]!;
+          return `<button class="opt" data-acc="${id}" aria-pressed="${equipped.has(id)}">${thumb(preview, a.layers.some((l) => l.slot === "body_accessory") ? "30 90 140 140" : "40 20 120 110")}<span>${esc(localName(a.name, id))}</span></button>`;
+        })
+        .join("");
+    } else if (tab !== "skin") {
+      const cur = ch.parts[tab]?.id ?? null;
+      const ids: (string | null)[] = [...(REQUIRED.has(tab) ? [] : [null]), ...assetsOf(cat, tab)];
+      opts = ids
+        .map((id) => {
+          const preview = setPart(cat, ch, tab, id);
+          const label = id === null ? t("panel.none") : localName(cat.assets[id]!.name, id);
+          return `<button class="opt" data-part="${id ?? ""}" aria-pressed="${cur === id}">${thumb(preview, THUMB_VB[tab])}<span>${esc(label)}</span></button>`;
+        })
+        .join("");
+    }
+    $("opts").innerHTML = opts;
+    $("opts").hidden = !opts;
+
+    // alvo da cor na aba de acessórios
+    const colorableAcc = (ch.parts.accessories ?? []).filter((a) => a.color);
+    let target = accTarget;
+    if (tab === "accessory" && !colorableAcc.some((a) => a.id === target))
+      target = colorableAcc[0]?.id ?? null;
+    $("acctarget").innerHTML =
+      tab === "accessory" && colorableAcc.length > 1
+        ? `<span class="muted">${t("panel.colorOf")}</span>` +
+          colorableAcc
+            .map(
+              (a) =>
+                `<button data-target="${a.id}" aria-pressed="${a.id === target}">${esc(localName(cat.assets[a.id]?.name, a.id))}</button>`,
+            )
+            .join("")
+        : "";
+
+    // cores
+    let current: string | undefined;
+    if (tab === "skin") current = ch.skin;
+    else if (tab === "accessory") current = colorableAcc.find((a) => a.id === target)?.color;
+    else {
+      const p = ch.parts[tab];
+      current = p && cat.assets[p.id]?.colorable ? p.color : undefined;
+    }
+    const palette = tab === "skin" ? (cat.palettes.skin ?? []) : (cat.palettes.general ?? []);
+    $("collab").textContent = tab === "skin" ? t("panel.skin") : t("panel.color");
+    $("collab").hidden = current === undefined;
+    $("sw").innerHTML =
+      current === undefined
+        ? ""
+        : palette
+            .map(
+              (c) =>
+                `<button data-color="${c}" style="background:${c}" aria-label="${t("panel.colorName", { c })}" aria-pressed="${c === current}"></button>`,
+            )
+            .join("") +
+          `<label class="inline">${t("panel.other")} <input type="color" id="picker" value="${current}"></label>`;
+    $("tip").textContent = t(`tip.${tab}`) === `tip.${tab}` ? "" : t(`tip.${tab}`);
+    const name = $<HTMLInputElement>("name");
+    if (document.activeElement !== name) name.value = ch.name ?? "";
+  }
+
+  function applyColor(color: string): void {
+    const { character: ch, tab, accTarget } = store.state;
+    if (tab === "accessory") {
+      const colorable = (ch.parts.accessories ?? []).filter((a) => a.color);
+      const target = colorable.some((a) => a.id === accTarget) ? accTarget : colorable[0]?.id;
+      if (target) store.edit(setAccessoryColor(ch, target, color));
+    } else {
+      store.edit(setColor(ch, tab === "skin" ? "skin" : (tab as SingleCategory), color));
+    }
+  }
+
+  // ---------- elenco ----------
+  function drawCast(): void {
+    const items = [
+      ...store.state.cast.map((s) => ({ ch: s.character, saved: s.id })),
+      ...examples.map((e) => ({ ch: e.character, saved: null as string | null })),
+    ];
+    $("cast").innerHTML = items
+      .map(({ ch, saved }, i) => {
+        const name = ch.name || t("cast.unnamed");
+        return `<div class="who"><button class="pick" data-cast="${i}">${thumb(ch, "-10 -44 220 360")}<b>${esc(name)}</b><small>${saved ? t("cast.saved") : t("cast.example")}</small></button>${
+          saved
+            ? `<button class="x" data-del="${saved}" aria-label="${esc(t("cast.delete", { name }))}">✕</button>`
+            : ""
+        }</div>`;
+      })
+      .join("");
+    $("cast").onclick = (e) => {
+      const target = e.target as HTMLElement;
+      const del = target.closest<HTMLElement>("[data-del]");
+      if (del) {
+        store.set({ cast: store.state.cast.filter((c) => c.id !== del.dataset.del) });
+        return;
+      }
+      const b = target.closest<HTMLElement>("[data-cast]");
+      if (!b) return;
+      const item = items[Number(b.dataset.cast)];
+      if (item) {
+        store.edit(toCharacterJson(item.ch));
+        stage.scrollIntoView({ behavior: opts.reducedMotion ? "auto" : "smooth", block: "center" });
+      }
+    };
+  }
+
+  // ---------- exportação ----------
+  async function copy(text: string): Promise<void> {
+    $<HTMLTextAreaElement>("out").value = text;
+    try {
+      await navigator.clipboard.writeText(text);
+      flash($("ok"), t("export.copied"), 2500);
+    } catch {
+      flash($("ok"), t("export.copyFailed"), 4000);
+    }
+  }
+
+  async function exportPng(): Promise<void> {
+    const ch = store.state.character;
+    const height = Number($<HTMLSelectElement>("sheeth").value);
+    const sheet = renderSheet(cat, ch, { height, animations: anims.map((a) => a.id) });
+    const base = slugify(ch.name);
+    for (const [i, page] of sheet.pages.entries()) {
+      const url = URL.createObjectURL(new Blob([page.svg], { type: "image/svg+xml" }));
+      const img = new Image();
+      await new Promise<void>((res, rej) => {
+        img.onload = () => res();
+        img.onerror = () => rej(new Error("svg"));
+        img.src = url;
+      });
+      const canvas = el("canvas");
+      [canvas.width, canvas.height] = page.size;
+      canvas.getContext("2d")!.drawImage(img, 0, 0, page.size[0], page.size[1]);
+      URL.revokeObjectURL(url);
+      const blob = await new Promise<Blob>((res) => canvas.toBlob((b) => res(b!), "image/png"));
+      const file = sheet.pages.length > 1 ? `${base}_sheet_${i}.png` : `${base}_sheet.png`;
+      download(file, blob);
+      flash($("ok"), t("export.downloaded", { file }), 3000);
+    }
+    $<HTMLTextAreaElement>("out").value = JSON.stringify(sheet.meta, null, 2);
+  }
+
+  root.querySelector(".export .row")!.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-x]");
+    if (!b) return;
+    const ch = store.state.character;
+    const json = JSON.stringify(toCharacterJson(ch), null, 2) + "\n";
+    const base = slugify(ch.name);
+    switch (b.dataset.x) {
+      case "json":
+        void copy(json);
+        break;
+      case "jsondl":
+        $<HTMLTextAreaElement>("out").value = json;
+        download(`${base}.json`, json, "application/json");
+        flash($("ok"), t("export.downloaded", { file: `${base}.json` }), 3000);
+        break;
+      case "svg": {
+        const a = currentAnim();
+        const svg = renderSvg(cat, ch, sampleFrame(a, currentIndex()), "side", { ids: true });
+        $<HTMLTextAreaElement>("out").value = svg;
+        download(`${base}_${a.id}_${currentIndex()}.svg`, svg, "image/svg+xml");
+        flash(
+          $("ok"),
+          t("export.downloaded", { file: `${base}_${a.id}_${currentIndex()}.svg` }),
+          3000,
+        );
+        break;
+      }
+      case "png":
+        void exportPng().catch((err: Error) => showError(err.message));
+        break;
+      case "credits": {
+        const csv = creditsCsv(characterCredits(cat, ch));
+        $<HTMLTextAreaElement>("out").value = csv;
+        download(`${base}_creditos.csv`, csv, "text/csv");
+        flash($("ok"), t("export.downloaded", { file: `${base}_creditos.csv` }), 3000);
+        break;
+      }
+    }
+  });
+
+  // ---------- eventos ----------
+  $("lang").addEventListener("click", () => {
+    const next = getLang() === "pt-BR" ? "en" : "pt-BR";
+    setLang(next);
+    store.set({ lang: next });
+    drawTexts();
+    drawAll();
+  });
+  $("anims").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-anim]");
+    if (b) {
+      tNorm = 0;
+      store.set({ anim: b.dataset.anim!, frame: 0 });
+    }
+  });
+  $("play").addEventListener("click", () => {
+    if (store.state.playing) store.set({ playing: false, frame: currentIndex() });
+    else {
+      tNorm = store.state.frame / frameCount(currentAnim());
+      last = performance.now();
+      store.set({ playing: true });
+    }
+  });
+  const step = (d: number): void => {
+    const n = frameCount(currentAnim());
+    store.set({ playing: false, frame: (currentIndex() + d + n) % n });
+  };
+  $("prev").addEventListener("click", () => step(-1));
+  $("next").addEventListener("click", () => step(1));
+  $("speed").addEventListener("change", (e) =>
+    store.set({ speed: Number((e.target as HTMLSelectElement).value) }),
+  );
+  $("onion").addEventListener("change", (e) =>
+    store.set({ onion: (e.target as HTMLInputElement).checked }),
+  );
+
+  $("tabs").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-tab]");
+    if (b) store.set({ tab: b.dataset.tab as Tab });
+  });
+  $("opts").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("button");
+    if (!b) return;
+    const { character: ch, tab } = store.state;
+    if (b.dataset.acc) {
+      const next = toggleAccessory(cat, ch, b.dataset.acc);
+      const added = next.parts.accessories?.find((a) => a.id === b.dataset.acc);
+      store.edit(next);
+      if (added?.color) store.set({ accTarget: added.id });
+    } else if (b.dataset.part !== undefined && tab !== "skin" && tab !== "accessory") {
+      store.edit(setPart(cat, ch, tab, b.dataset.part || null));
+    }
+  });
+  $("acctarget").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-target]");
+    if (b) store.set({ accTarget: b.dataset.target! });
+  });
+  $("sw").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-color]");
+    if (b) applyColor(b.dataset.color!);
+  });
+  $("sw").addEventListener("change", (e) => {
+    const input = e.target as HTMLInputElement;
+    if (input.id === "picker") applyColor(input.value.toLowerCase());
+  });
+  $("name").addEventListener("change", (e) => {
+    const name = (e.target as HTMLInputElement).value.trim().slice(0, 24);
+    store.edit({ ...store.state.character, name });
+  });
+  $("save").addEventListener("click", () => {
+    const name = $<HTMLInputElement>("name").value.trim().slice(0, 24);
+    const character = toCharacterJson({
+      ...store.state.character,
+      name: name || `${t("cast.unnamed")} ${store.state.cast.length + 1}`,
+    });
+    store.set({
+      character,
+      cast: [{ id: Date.now().toString(36), character }, ...store.state.cast],
+    });
+    flash($("save"), t("actions.saved"), 1200);
+    setTimeout(() => ($("save").textContent = t("actions.save")), 1250);
+  });
+  $("random").addEventListener("click", () => store.edit(randomCharacter(cat)));
+  $("undo").addEventListener("click", () => store.undo());
+  $("redo").addEventListener("click", () => store.redo());
+  $("share").addEventListener("click", async () => {
+    const hash = encodeShare(store.state.character);
+    history.replaceState(null, "", hash);
+    try {
+      await navigator.clipboard.writeText(location.href);
+    } catch {
+      /* o link já está na barra de endereço */
+    }
+    flash($("msg"), t("actions.shared"), 2500);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey) || (e.key.toLowerCase() !== "z" && e.key.toLowerCase() !== "y"))
+      return;
+    const tag = (e.target as HTMLElement).tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    e.preventDefault();
+    if (e.key.toLowerCase() === "y" || e.shiftKey) store.redo();
+    else store.undo();
+  });
+
+  // ---------- desenho ----------
+  let prevState = store.state;
+  function drawAll(): void {
+    drawPanel();
+    drawPlayer();
+    drawCast();
+  }
+  store.subscribe((s) => {
+    const p = prevState;
+    prevState = s;
+    if (p.character !== s.character || p.tab !== s.tab || p.accTarget !== s.accTarget) drawPanel();
+    if (p.cast !== s.cast || p.lang !== s.lang) drawCast();
+    drawPlayer();
+  });
+
+  setLang(store.state.lang);
+  drawTexts();
+  drawAll();
+  requestAnimationFrame(loop);
+}

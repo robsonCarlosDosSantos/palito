@@ -1,0 +1,32 @@
+{
+  "id": "backpack",
+  "category": "accessory",
+  "name": {
+    "pt-BR": "Mochila",
+    "en": "Backpack"
+  },
+  "colorable": true,
+  "default_color": "#e8443a",
+  "layers": [
+    {
+      "slot": "body_accessory",
+      "type": "svg",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    }
+  ]
+}

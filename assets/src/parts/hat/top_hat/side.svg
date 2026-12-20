@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -40 220 356" width="220" height="356">
+  <g id="art">
+    <rect x="68" y="-14" width="64" height="58" rx="5" fill="{{color}}" stroke="{{ink}}" stroke-width="4"/>
+    <rect x="68" y="26" width="64" height="10" fill="{{detail}}" stroke="{{ink}}" stroke-width="3"/>
+    <ellipse cx="100" cy="44" rx="54" ry="9" fill="{{color}}" stroke="{{ink}}" stroke-width="4"/>
+  </g>
+</svg>

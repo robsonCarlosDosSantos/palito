@@ -1,0 +1,31 @@
+{
+  "id": "surprised",
+  "category": "face",
+  "name": {
+    "pt-BR": "Surpreso",
+    "en": "Surprised"
+  },
+  "colorable": false,
+  "layers": [
+    {
+      "slot": "face",
+      "type": "svg",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    }
+  ]
+}

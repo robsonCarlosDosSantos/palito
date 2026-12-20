@@ -1,0 +1,32 @@
+{
+  "format": "palito.character/1",
+  "name": "Ozo, o mago",
+  "body": "default",
+  "skin": "#ffffff",
+  "parts": {
+    "hair": {
+      "id": "long",
+      "color": "#e7e3da"
+    },
+    "hat": {
+      "id": "wizard",
+      "color": "#6b5bd2"
+    },
+    "face": {
+      "id": "sleepy"
+    },
+    "top": {
+      "id": "hoodie",
+      "color": "#6b5bd2"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#1d1d22"
+    },
+    "shoes": {
+      "id": "boots",
+      "color": "#8a5a3b"
+    },
+    "accessories": []
+  }
+}

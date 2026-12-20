@@ -1,0 +1,71 @@
+# Testes
+
+## Camadas de teste
+
+| Tipo | Ferramenta | Onde | Roda em |
+|---|---|---|---|
+| Unitário do core | vitest | `packages/core/test/` | `npm test` |
+| Schemas e build do catálogo | vitest + ajv | `tools/test/` | `npm test` |
+| Golden SVG (TS) | vitest | `tests/golden/` | `npm run golden:check` |
+| Paridade GDScript × golden | Godot headless | `godot/demo/tests/` | `npm run test:godot` |
+| Migração do protótipo | Node + resvg | `tools/proto-compare.ts` | `npm run proto:compare` (Fase 1) |
+| Raster no Godot | Godot headless | `godot/demo/tests/raster/` | `npm run test:godot` |
+| Exportação e link da web | vitest | `apps/web/test/` | `npm test` |
+| Interface web | Playwright (desktop e celular, locale pt-BR) | `apps/web/e2e/` | `npm run e2e` |
+
+## Unitários essenciais
+
+- `fmt`: `1.25 → "1.3"`, `-1.25 → "-1.3"`, `-0.04 → "0.0"`, `3 → "3.0"`.
+- `shade`, `det`, `dk`: casos com `#ffffff`, `#1d1d22` e `#4f7fb5`, comparados com os valores do protótipo.
+- `limb`: `a1 = 0` dá o pé em `(100, 294)` para a perna; `a1 = 90` aponta para +x.
+- `cut`: `t0 = 0`, `t1 = 1.3` gera 3 pontos; `t1 = 0.5` gera 2.
+- Interpolação: `smooth` com `loop` passa exatamente pelas chaves; `step`; herança de campos omitidos.
+
+## Fixtures e goldens
+
+- `tests/fixtures/characters/*.json`: os 8 personagens de exemplo do protótipo (Léo, Bia, Ozo, Rei Tito, Duda, Zé, Nina, Kai) convertidos para o formato novo. Eles cobrem todas as peças ao menos uma vez.
+- Para cada personagem, animação e quadro em `{0, 2, 4, 6}` que exista na animação (as de 3 ou 4 quadros têm menos), gere `tests/golden/<char>/<anim>_<frame>.svg` com `ids: true`.
+- `golden:check` renderiza de novo e compara **texto exato**. `golden:update` reescreve e lista os arquivos alterados. Revise o diff visual antes de commitar: o script gera `tests/golden/_diff.html`, com antes e depois lado a lado.
+
+## Paridade TS × GDScript
+
+O script `res://tests/test_parity.gd` lê as mesmas fixtures e goldens (copiados por `sync:godot`), renderiza com `PalitoRenderer` e compara com **tolerância numérica**:
+
+```
+tokenize(s): divide em números (regex -?\d+(\.\d+)?) e texto entre eles
+equal(a, b): textos idênticos e |na - nb| <= 0.11 para cada número
+```
+
+Por que 0,11? Diferenças de arredondamento perto de `x.x5` podem mudar uma casa decimal. Mais do que isso indica bug.
+
+Saída: `PASS n/n` ou a primeira diferença com contexto de 80 caracteres. O código de saída é diferente de 0 em caso de falha (`get_tree().quit(1)`).
+
+## Migração do protótipo (Fase 1)
+
+`tools/proto-compare.ts`:
+
+1. Carrega as funções de `prototype/index.html` (`renderSide`, `POSES_S`, `PRESETS`) numa VM Node, sem DOM.
+2. Para cada preset e para cada animação nos quadros 0 e 4, rasteriza o SVG do protótipo e o do core novo com `@resvg/resvg-js` a 1×.
+3. Compara os pixels. Falha se mais de 0,5% dos pixels diferirem em mais de 16/255.
+
+O protótipo é carregado por `tools/prototype.ts`, e os personagens vêm de `assets/src/examples/` (mesmo conteúdo de `tests/fixtures/characters/`, o que um teste garante). Com `-- --out <pasta>`, o script grava os SVGs dos casos que falharem.
+
+O teste prova que a conversão para dados não mudou o visual. Depois da Fase 1, ele pode ser desativado.
+
+## Raster no Godot
+
+`res://tests/raster/test_bake.gd` faz o baking de 2 fixtures em `height = 128` e compara com PNGs de referência em `res://tests/raster/ref/`, usando a mesma regra de diferença de pixels. As referências são geradas pelo próprio Godot (`npm run test:godot -- --update-ref`) e só mudam intencionalmente.
+
+## Runtime e demo no Godot
+
+- `res://tests/test_runtime.gd` (em `run_all.gd`): `PalitoCharacterData` (ida e volta do JSON, `canonical_json`, `validate`), baker (quadros, regiões, fps, loop, páginas), cache (salvar, ler, chave, limpeza) e `PalitoCharacter` (offset do pé, animação inicial, `facing`). Também carrega os scripts da demo, para que erros de parse apareçam.
+- O runner (`tools/run-godot.ts`) falha se faltar `PALITO_RESULT ok` ou se aparecer `SCRIPT ERROR`, `Parse Error` ou `ERROR:` no log. Um teste que provoca um erro de propósito imprime antes `PALITO_EXPECT_ERROR: <trecho>`.
+- `res://tests/demo_smoke.gd` (manual, com janela): roda a demo com input simulado, confere que idle, walk, run, jump_up, jump_fall e land aparecem e que a troca de personagem funciona, e salva capturas em `user://demo_smoke_<n>.png`. Uso: `godot --path godot/demo -s res://tests/demo_smoke.gd`.
+- `npm run export:godot`: exporta para Windows e macOS e verifica o pacote e o app exportado (ver `GODOT_INTEGRATION.md` §Carregar o catálogo).
+
+Também mede o tempo e imprime os números para acompanhar o orçamento de `GODOT_INTEGRATION.md`.
+
+## CI (GitHub Actions)
+
+1. `node` 22: `npm ci`, `build:catalog`, `npm test`, `golden:check`, `e2e`.
+2. Godot 4.7.2 headless (binário oficial para Linux): `build:catalog`, `sync:godot` e `test:godot`.

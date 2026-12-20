@@ -1,0 +1,41 @@
+{
+  "format": "palito.character/1",
+  "name": "Kai",
+  "body": "default",
+  "skin": "#6b4430",
+  "parts": {
+    "hair": {
+      "id": "fringe",
+      "color": "#1d1d22"
+    },
+    "hat": {
+      "id": "beanie",
+      "color": "#2f8f9d"
+    },
+    "face": {
+      "id": "neutral"
+    },
+    "top": {
+      "id": "hoodie",
+      "color": "#9aa0a6"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#3f6fa8"
+    },
+    "shoes": {
+      "id": "sneakers",
+      "color": "#1d1d22"
+    },
+    "accessories": [
+      {
+        "id": "backpack",
+        "color": "#e8443a"
+      },
+      {
+        "id": "scarf",
+        "color": "#e8443a"
+      }
+    ]
+  }
+}

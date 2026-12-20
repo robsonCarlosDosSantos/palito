@@ -1,0 +1,100 @@
+{
+ "format": "palito.animation/1",
+ "id": "walk",
+ "view": "side",
+ "name_pt": "Andando",
+ "loop": true,
+ "duration": 0.9,
+ "frames": 8,
+ "interpolation": "smooth",
+ "keys": [
+  {
+   "t": 0,
+   "bob": -2,
+   "tilt": 2,
+   "lean": 0,
+   "shadow": 1,
+   "arm_near": [0, 18],
+   "arm_far": [0, 18],
+   "leg_near": [0, -40],
+   "leg_far": [0, 0]
+  },
+  {
+   "t": 0.125,
+   "bob": 0.83,
+   "tilt": 2,
+   "lean": 0,
+   "shadow": 1,
+   "arm_near": [-16.97, 18],
+   "arm_far": [16.97, 18],
+   "leg_near": [16.97, -28.28],
+   "leg_far": [-16.97, 0]
+  },
+  {
+   "t": 0.25,
+   "bob": 2,
+   "tilt": 2,
+   "lean": 0,
+   "shadow": 1,
+   "arm_near": [-24, 18],
+   "arm_far": [24, 18],
+   "leg_near": [24, 0],
+   "leg_far": [-24, 0]
+  },
+  {
+   "t": 0.375,
+   "bob": 0.83,
+   "tilt": 2,
+   "lean": 0,
+   "shadow": 1,
+   "arm_near": [-16.97, 18],
+   "arm_far": [16.97, 18],
+   "leg_near": [16.97, 0],
+   "leg_far": [-16.97, -28.28]
+  },
+  {
+   "t": 0.5,
+   "bob": -2,
+   "tilt": 2,
+   "lean": 0,
+   "shadow": 1,
+   "arm_near": [0, 18],
+   "arm_far": [0, 18],
+   "leg_near": [0, 0],
+   "leg_far": [0, -40]
+  },
+  {
+   "t": 0.625,
+   "bob": 0.83,
+   "tilt": 2,
+   "lean": 0,
+   "shadow": 1,
+   "arm_near": [16.97, 18],
+   "arm_far": [-16.97, 18],
+   "leg_near": [-16.97, 0],
+   "leg_far": [16.97, -28.28]
+  },
+  {
+   "t": 0.75,
+   "bob": 2,
+   "tilt": 2,
+   "lean": 0,
+   "shadow": 1,
+   "arm_near": [24, 18],
+   "arm_far": [-24, 18],
+   "leg_near": [-24, 0],
+   "leg_far": [24, 0]
+  },
+  {
+   "t": 0.875,
+   "bob": 0.83,
+   "tilt": 2,
+   "lean": 0,
+   "shadow": 1,
+   "arm_near": [16.97, 18],
+   "arm_far": [-16.97, 18],
+   "leg_near": [-16.97, -28.28],
+   "leg_far": [16.97, 0]
+  }
+ ]
+}

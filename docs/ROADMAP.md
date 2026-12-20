@@ -1,0 +1,61 @@
+# Roadmap
+
+Trabalhe **em ordem**. Pegue a primeira tarefa `[ ]` da fase atual, conclua até cumprir os critérios e marque com `[x]`. Cada tarefa deve caber em um PR.
+
+---
+
+## Fase 0: Fundação
+
+- [x] **0.1 Monorepo.** npm workspaces (`packages/*`, `apps/*`, `tools`), TypeScript 5 `strict`, ESLint e Prettier, vitest e `.editorconfig`. Node ≥ 22.
+  *Pronto quando:* `npm ci && npm test` passam num repositório vazio de testes.
+- [x] **0.2 Schemas.** `schemas/asset.schema.json`, `animation.schema.json`, `character.schema.json` e `catalog.schema.json` (JSON Schema 2020-12), conforme `ASSET_FORMAT.md` e `RIG_AND_ANIMATION.md`.
+  *Pronto quando:* os 6 arquivos em `assets/src/animations/side/` validam, e um JSON inválido de exemplo falha com mensagem legível.
+- [x] **0.3 CI.** Workflow do GitHub Actions com o job Node (o job Godot entra na 3.1).
+
+## Fase 1: Core TS e catálogo
+
+- [x] **1.1 Matemática.** `packages/core/src/math.ts` com `fmt`, `lum`, `shade`, `det`, `dk`, `limb`, `cut`, `lerp` e primitivas de texto (`line`, `tube`, `path`), exatamente como em `RENDERING_SPEC.md` §2–4. Inclua os testes de `TESTING.md`.
+- [x] **1.2 Animação.** `anim.ts`: carregar, interpolar (`linear`, `smooth`, `step`, `loop`) e `sample(anim, t)`.
+- [x] **1.3 Sanitizador SVG.** `tools/sanitize-svg.ts` (subconjunto de `ASSET_FORMAT.md`), compartilhado como `packages/validate`.
+- [x] **1.4 Build do catálogo.** `tools/build-catalog.ts`: lê `assets/src`, valida, sanitiza, embute os fragmentos, calcula `hash`, gera `assets/dist/catalog.json` e `CREDITS.csv`. Falha sem créditos.
+- [x] **1.5 Migração das peças.** Converter **todas** as peças laterais do protótipo para `assets/src/parts/` (tabela de ids em `ASSET_FORMAT.md`), mais `bodies/default.json` e `palettes.json`. Créditos: autor do projeto, `CC-BY-4.0` (confirme com o dono).
+- [x] **1.6 Renderizador.** `render.ts`: `renderCharacter()` e `renderSheet()` + metadados (`RENDERING_SPEC.md` §5–9). Exporte `RENDERER_VERSION`.
+- [x] **1.7 Fixtures e goldens.** Os 8 presets do protótipo em `tests/fixtures/characters/`, `golden:update` e `golden:check`.
+- [x] **1.8 Comparação com o protótipo.** `tools/proto-compare.ts` (`TESTING.md`).
+  *Pronto quando:* todos os presets × animações passam no limite de 0,5%.
+
+## Fase 2: Ferramenta web (MVP)
+
+- [x] **2.1 Esqueleto do app.** Vite, i18n pt-BR, store e carregamento do catálogo com recarga automática no dev.
+- [x] **2.2 Criador.** Palco animado, seletor de animação, controles de quadro, abas de peças com miniaturas, cores, sortear e desfazer/refazer.
+- [x] **2.3 Elenco e persistência.** Exemplos, salvar, apagar e link `#c=`.
+- [x] **2.4 Exportação.** `character.json`, SVG com camadas, folha PNG e créditos.
+  *Pronto quando:* o `character.json` exportado passa no schema e gera, no TS, o mesmo golden da fixture equivalente.
+- [x] **2.5 E2E.** Playwright: criar, trocar peça, exportar JSON.
+
+## Fase 3: Addon Godot 4.7
+
+- [x] **3.1 Projeto e CI.** `godot/demo` (Godot 4.7.x), addon vazio ativável, `sync:godot` e job headless no CI.
+- [x] **3.2 Port do core.** `palito_math.gd`, `palito_anim.gd` e `palito_renderer.gd`, como port 1:1 do TS.
+  *Pronto quando:* `test_parity.gd` passa em 100% dos goldens.
+- [x] **3.3 Baker e cache.** `palito_baker.gd`, `palito_cache.gd` (`GODOT_INTEGRATION.md`), incluindo thread, páginas acima de 16384 px e limpeza do cache.
+- [x] **3.4 Recursos e nós.** `PalitoCharacterData` (com `validate`), `PalitoCharacter` (`@tool`, `facing`, origem no pé, sinal `baked`) e autoload `Palito`.
+- [x] **3.5 Animações de jogo.** Criar `jump_up`, `jump_fall` e `land` (`bob ≈ 0`) em `assets/src/animations/side/`, testando na ferramenta web.
+- [x] **3.6 Demo de plataforma.** `CharacterBody2D` com a máquina de estados de `GODOT_INTEGRATION.md`, chão, plataformas e 3 personagens de exemplo, com troca por tecla.
+- [x] **3.7 Benchmark e raster.** `bench.gd` e `test_bake.gd`. Registre os números reais em `GODOT_INTEGRATION.md` §Orçamento.
+- [x] **3.8 Verificação de export.** Exportar a demo (Linux ou Windows) e confirmar que o catálogo carrega e o baking funciona fora do editor.
+
+## Fase 4: Fluxo de peças da comunidade
+
+- [ ] **4.1 Templates** em `tools/templates/<category>/`, com o corpo-fantasma.
+- [ ] **4.2 Modo de autoria** na ferramenta web (`WEB_TOOL.md`).
+- [ ] **4.3 Pré-geração no editor Godot** (menu "Projeto → Palito → Pré-gerar personagens").
+- [ ] **4.4 Customização dentro do jogo** (cena de exemplo): o jogador monta o personagem com a UI do Godot, usando o mesmo `character.json`.
+
+## Fase 5: Expansão
+
+- [ ] **5.1 Pontos de encaixe e itens na mão** (`held_item`), mais animações `attack_sword` e `shoot`.
+- [ ] **5.2 Tipos de corpo** (`child`, `stocky`) só com comprimentos de ossos e larguras diferentes.
+- [ ] **5.3 Vista frontal** (do protótipo), para cutscenes e diálogos: `views.front` nas peças e slots próprios.
+- [ ] **5.4 Ossos extras** para capa e cabelo longo com balanço (camadas `chain` com 2–3 segmentos e atraso de fase).
+- [ ] **5.5 Paletas e skins prontas** (conjuntos de cores por tema).

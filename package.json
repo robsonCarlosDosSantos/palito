@@ -1,0 +1,48 @@
+{
+  "name": "palito",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gerador modular de personagens 2D em vetor (estilo palito) para jogos de vista lateral em Godot 4.7",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "tools"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p apps/web/tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "build:catalog": "tsx tools/build-catalog.ts",
+    "proto:compare": "tsx tools/proto-compare.ts",
+    "golden:check": "tsx tools/golden.ts --check",
+    "golden:update": "tsx tools/golden.ts --update",
+    "dev": "npm run dev -w @palito/web",
+    "build:web": "npm run build -w @palito/web",
+    "e2e": "npm run e2e -w @palito/web",
+    "sync:godot": "tsx tools/sync-godot.ts",
+    "test:godot": "tsx tools/run-godot.ts res://tests/run_all.gd",
+    "export:godot": "tsx tools/export-godot.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^22.20.8",
+    "ajv": "^8.20.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

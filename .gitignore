@@ -1,0 +1,15 @@
+node_modules/
+dist/
+godot/**/.godot/
+coverage/
+.DS_Store
+*.log
+tests/golden/_diff.html
+apps/web/playwright-report/
+apps/web/test-results/
+# Gerados por npm run sync:godot
+godot/demo/addons/palito
+godot/demo/characters/
+godot/demo/tests/data/
+.agent_out/
+godot/build/

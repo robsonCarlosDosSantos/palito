@@ -1,0 +1,13 @@
+node_modules
+package-lock.json
+assets/dist
+godot/addons/palito/data
+tests/golden
+prototype
+# Docs e dados escritos à mão: formatação manual (quadros-chave compactos, tabelas)
+*.md
+assets/src
+tests/fixtures
+apps/web/dist
+apps/web/playwright-report
+apps/web/test-results
