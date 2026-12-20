@@ -13,3 +13,5 @@ godot/demo/characters/
 godot/demo/tests/data/
 .agent_out/
 godot/build/
+# Saída do menu "Pré-gerar personagens" na demo (num jogo de verdade, pode ser versionada)
+godot/demo/palito_baked/
