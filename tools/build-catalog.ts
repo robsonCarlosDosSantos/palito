@@ -10,15 +10,14 @@ import {
   type Catalog,
   type CatalogAsset,
   type Credit,
-  type Layer,
 } from "@palito/core";
-import { ARTBOARD_VIEWBOX, FOOT_VIEWBOX, sanitizeSvg } from "@palito/validate";
+import { ACCEPTED_LICENSES, buildAsset } from "@palito/validate";
 import { createValidators } from "./schemas.ts";
 
 export const ROOT = fileURLToPath(new URL("../", import.meta.url));
 export const SRC = join(ROOT, "assets/src");
 export const DIST = join(ROOT, "assets/dist");
-export const ACCEPTED_LICENSES = ["CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "OGA-BY-3.0"];
+export { ACCEPTED_LICENSES };
 
 export class CatalogError extends Error {
   constructor(public readonly problems: string[]) {
@@ -92,56 +91,28 @@ export function buildCatalog(src: string = SRC): BuildResult {
         problems.push(`${rel(dir)}: falta def.json`);
         continue;
       }
-      const def = readJson(join(dir, "def.json")) as
-        | (CatalogAsset & { id: string; credits: Omit<Credit, "asset">[]; layers: Layer[] })
-        | undefined;
-      if (!def) continue;
-      const res = v.asset(def);
-      if (!res.valid) {
-        problems.push(...res.errors.map((e) => `${where}: ${e}`));
-        continue;
-      }
-      if (def.id !== id) problems.push(`${where}: id "${def.id}" difere do nome da pasta "${id}"`);
-      if (def.category !== category)
-        problems.push(`${where}: category "${def.category}" difere da pasta "${category}"`);
-      for (const name of [def.id, ...(def.aliases ?? [])]) {
+      const def = readJson(join(dir, "def.json"));
+      if (def === undefined) continue;
+      const r = buildAsset(
+        {
+          def,
+          readFile: (f) =>
+            existsSync(join(dir, f)) ? readFileSync(join(dir, f), "utf8") : undefined,
+          where,
+          fileLabel: (f) => rel(join(dir, f)),
+          folder: { category, id },
+        },
+        v.asset,
+      );
+      problems.push(...r.problems);
+      if (!r.asset || !r.id) continue;
+      for (const name of [r.id, ...(r.asset.aliases ?? [])]) {
         const other = seen.get(name);
         if (other) problems.push(`${where}: id/alias "${name}" já usado em ${other}`);
         seen.set(name, where);
       }
-
-      const creditFiles = new Set(def.credits.map((c) => c.file));
-      for (const c of def.credits) {
-        for (const l of c.licenses) {
-          if (!ACCEPTED_LICENSES.includes(l)) {
-            problems.push(`${where}: licença "${l}" não aceita (${ACCEPTED_LICENSES.join(", ")})`);
-          }
-        }
-      }
-
-      const layers = def.layers.map((layer) => {
-        if (layer.type !== "svg" && layer.type !== "foot") return layer;
-        const views: Partial<Record<string, string>> = {};
-        for (const [view, file] of Object.entries(layer.views)) {
-          const path = join(dir, file!);
-          if (!existsSync(path)) {
-            problems.push(`${where}: arquivo "${file}" não encontrado`);
-            continue;
-          }
-          if (!creditFiles.has(file!))
-            problems.push(`${where}: "${file}" não tem créditos em "credits"`);
-          const r = sanitizeSvg(readFileSync(path, "utf8"), {
-            viewBox: layer.type === "foot" ? FOOT_VIEWBOX : ARTBOARD_VIEWBOX,
-          });
-          problems.push(...r.errors.map((e) => `${rel(path)}:${e.line}: ${e.message}`));
-          views[view] = r.art;
-        }
-        return { ...layer, views };
-      }) as Layer[];
-
-      const { id: _id, credits: defCredits, ...rest } = def;
-      assets[def.id] = { ...rest, layers };
-      for (const c of defCredits) credits.push({ asset: def.id, ...c });
+      assets[r.id] = r.asset;
+      credits.push(...r.credits);
     }
   }
 
