@@ -192,7 +192,7 @@ O export de macOS pede `textures/vram_compression/import_etc2_astc=true` no proj
 | no ar, `vy >= 0` | `jump_fall` |
 | acabou de tocar o chão, parado | `land` (uma vez; depois `idle`) |
 
-A demo (`scenes/player.gd`) usa `height` 192, coyote time de 0,1 s, buffer de pulo de 0,12 s e pulo mais baixo ao soltar o botão. Controles: ← → ou A D andar, Shift correr, Espaço pular, Tab ou 1–3 trocar de personagem, V trocar o visual (e um controle: analógico, A, X, Y). As ações de input são registradas em código.
+A demo (`scenes/player.gd`) usa `height` 192, coyote time de 0,1 s, buffer de pulo de 0,12 s e pulo mais baixo ao soltar o botão. Controles: ← → ou A D andar, Shift correr, Espaço pular, Tab ou 1–5 trocar de personagem, V trocar o visual (e um controle: analógico, A, X, Y). As ações de input são registradas em código.
 
 ## Personalização dentro do jogo (demo)
 

@@ -1,0 +1,34 @@
+{
+  "id": "ribs",
+  "category": "top",
+  "name": {
+    "pt-BR": "Costelas",
+    "en": "Ribs"
+  },
+  "colorable": false,
+  "tags": [
+    "kind_skeleton"
+  ],
+  "layers": [
+    {
+      "slot": "top",
+      "type": "svg",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}

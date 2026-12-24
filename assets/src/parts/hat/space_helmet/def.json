@@ -1,0 +1,55 @@
+{
+  "id": "space_helmet",
+  "category": "hat",
+  "name": {
+    "pt-BR": "Capacete espacial",
+    "en": "Space helmet"
+  },
+  "colorable": true,
+  "default_color": "#e8443a",
+  "tags": [
+    "covers_top",
+    "covers_head",
+    "kind_astronaut"
+  ],
+  "layers": [
+    {
+      "slot": "hair_back",
+      "type": "svg",
+      "views": {
+        "side": "side_back.svg"
+      }
+    },
+    {
+      "slot": "hat",
+      "type": "svg",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side_back.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    },
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}

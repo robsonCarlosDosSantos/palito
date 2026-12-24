@@ -1,0 +1,31 @@
+{
+  "format": "palito.character/1",
+  "name": "Gata",
+  "body": "default",
+  "skin": "#ff9f4a",
+  "parts": {
+    "species": {
+      "id": "cat",
+      "color": "#f7a8b8"
+    },
+    "hair": null,
+    "hat": null,
+    "face": {
+      "id": "cat_face",
+      "color": "#e85d9e"
+    },
+    "top": {
+      "id": "longsleeve",
+      "color": "#6b5bd2"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#3f6fa8"
+    },
+    "shoes": {
+      "id": "sneakers",
+      "color": "#ffffff"
+    },
+    "accessories": []
+  }
+}

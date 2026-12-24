@@ -2,7 +2,8 @@
 
 Gerador modular de personagens 2D em estilo palito para jogos de plataforma em **Godot 4.7**: cabeça redonda grande, membros finos com contorno, cores chapadas.
 
-- **Peças combináveis:** cabelo, chapéu, rosto, blusa, calça, sapatos e acessórios, cada um com sua cor.
+- **Vários tipos de personagem:** gente, robô, gato, coelho, alien, abóbora, esqueleto, zumbi e astronauta, com as mesmas animações, roupas e chapéus.
+- **Peças combináveis:** tipo, cabelo, chapéu, rosto, blusa, calça, sapatos e acessórios, cada um com sua cor.
 - **Desenhou uma vez, anima em tudo:** as peças ficam presas a um esqueleto. Mangas e calças são geradas ao longo dos ossos. Toda animação nova funciona com todas as peças.
 - **Leve no jogo:** o jogo guarda só um JSON por personagem e gera a sprite sheet uma vez (SVG → bitmap via ThorVG), com cache em disco. Na hora de jogar, é um `AnimatedSprite2D` comum.
 - **Extensível:** o catálogo de peças e animações é feito de dados (JSON + fragmentos SVG), no espírito do Universal LPC Spritesheet Character Generator.

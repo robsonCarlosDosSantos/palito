@@ -83,6 +83,32 @@ function templates(cat: Catalog): Template[] {
 
   return [
     {
+      category: "species",
+      id: "new_species",
+      name: ["Novo tipo", "New kind"],
+      colorable: true,
+      defaultColor: "#f7a8b8",
+      layers: [
+        {
+          slot: "hair_back",
+          type: "svg",
+          hidden_by: ["covers_head"],
+          views: { side: "side_ears.svg" },
+        },
+        { slot: "hood_back", type: "svg", views: { side: "side_tail.svg" } },
+      ],
+      files: {
+        "side_ears.svg": svgFile(
+          body,
+          `<circle cx="66" cy="38" r="18" fill="{{skin}}" ${S}/>
+           <circle cx="66" cy="38" r="8" fill="{{color}}"/>
+           <circle cx="134" cy="38" r="18" fill="{{skin}}" ${S}/>
+           <circle cx="134" cy="38" r="8" fill="{{color}}"/>`,
+        ),
+        "side_tail.svg": svgFile(body, `<circle cx="78" cy="204" r="12" fill="{{skin}}" ${S}/>`),
+      },
+    },
+    {
       category: "hair",
       id: "new_hair",
       name: ["Novo cabelo", "New hair"],
@@ -234,7 +260,7 @@ export function makeTemplates(cat: Catalog): Map<string, string> {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const cat = JSON.parse(readFileSync(join(ROOT, "assets/dist/catalog.json"), "utf8")) as Catalog;
-  for (const c of ["hair", "hat", "face", "top", "bottom", "shoes", "accessory"])
+  for (const c of ["species", "hair", "hat", "face", "top", "bottom", "shoes", "accessory"])
     rmSync(join(TEMPLATES, c), { recursive: true, force: true });
   const files = makeTemplates(cat);
   for (const [rel, text] of files) {

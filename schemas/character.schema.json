@@ -17,6 +17,7 @@
       "required": ["face", "shoes"],
       "additionalProperties": false,
       "properties": {
+        "species": { "$ref": "#/$defs/optional_part" },
         "hair": { "$ref": "#/$defs/optional_part" },
         "hat": { "$ref": "#/$defs/optional_part" },
         "face": { "$ref": "#/$defs/part" },

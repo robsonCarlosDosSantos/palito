@@ -8,13 +8,37 @@ import {
 } from "@palito/core";
 
 /** Categorias com uma peça só, na ordem das abas. */
-export const SINGLE_CATEGORIES = ["hair", "hat", "face", "top", "bottom", "shoes"] as const;
+export const SINGLE_CATEGORIES = [
+  "species",
+  "hair",
+  "hat",
+  "face",
+  "top",
+  "bottom",
+  "shoes",
+] as const;
 export type SingleCategory = (typeof SINGLE_CATEGORIES)[number];
 /** Categorias obrigatórias (sem opção "nenhum"). */
 export const REQUIRED: ReadonlySet<Category> = new Set(["face", "shoes"]);
 
 export function assetsOf(cat: Catalog, category: Category): string[] {
   return Object.keys(cat.assets).filter((id) => cat.assets[id]!.category === category);
+}
+
+/** Etiqueta `kind_*` da peça: as que têm a mesma formam um conjunto (cabeça, rosto e corpo de robô). */
+export function kindOf(cat: Catalog, id: string): string | undefined {
+  return findAsset(cat, id)?.tags?.find((tag) => tag.startsWith("kind_"));
+}
+
+/** Tons de pele: os de gente e os dos conjuntos em uso. */
+export function skinPalette(cat: Catalog, ch: Character): string[] {
+  const out = [...(cat.palettes.skin ?? [])];
+  for (const c of SINGLE_CATEGORIES) {
+    const part = ch.parts[c];
+    const kind = part && kindOf(cat, part.id);
+    if (kind) out.push(...(cat.palettes[kind] ?? []));
+  }
+  return [...new Set(out)];
 }
 
 export function clone<T>(v: T): T {
@@ -83,7 +107,10 @@ export function setAccessoryColor(ch: Character, id: string, color: string): Cha
   return next;
 }
 
-/** Sorteia um personagem com as peças e paletas do catálogo. `rnd` retorna [0, 1). */
+/**
+ * Sorteia um personagem com as peças e paletas do catálogo. `rnd` retorna [0, 1).
+ * Um em cada quatro é de um conjunto `kind_*` (robô, gato…); os demais não usam peças de conjunto.
+ */
 export function randomCharacter(cat: Catalog, rnd: () => number = Math.random): Character {
   const pick = <T>(a: readonly T[]): T => a[Math.floor(rnd() * a.length)]!;
   const cols = cat.palettes.general ?? ["#1d1d22"];
@@ -93,7 +120,9 @@ export function randomCharacter(cat: Catalog, rnd: () => number = Math.random): 
     const id = pick(ids);
     return cat.assets[id]!.colorable ? { id, color: pick(cols) } : { id };
   };
-  const top = part("top", assetsOf(cat, "top"));
+  const plain = (category: SingleCategory): string[] =>
+    assetsOf(cat, category).filter((id) => !kindOf(cat, id));
+  const top = part("top", plain("top"));
   const isDress = top?.id === "dress";
   const ch: Character = {
     format: "palito.character/1",
@@ -101,15 +130,28 @@ export function randomCharacter(cat: Catalog, rnd: () => number = Math.random): 
     body: "default",
     skin: pick(skins),
     parts: {
-      hair: rnd() < 0.12 ? null : part("hair", assetsOf(cat, "hair")),
-      hat: rnd() < 0.5 ? null : part("hat", assetsOf(cat, "hat")),
-      face: part("face", assetsOf(cat, "face"))!,
+      hair: rnd() < 0.12 ? null : part("hair", plain("hair")),
+      hat: rnd() < 0.5 ? null : part("hat", plain("hat")),
+      face: part("face", plain("face"))!,
       top,
-      bottom: isDress ? null : part("bottom", assetsOf(cat, "bottom")),
-      shoes: part("shoes", assetsOf(cat, "shoes"))!,
+      bottom: isDress ? null : part("bottom", plain("bottom")),
+      shoes: part("shoes", plain("shoes"))!,
       accessories: [],
     },
   };
+  if (rnd() < 0.25) {
+    const kinds = Object.keys(cat.assets).map((id) => kindOf(cat, id));
+    const kind = pick([...new Set(kinds)].filter((k) => k !== undefined).sort());
+    ch.skin = pick(cat.palettes[kind] ?? skins);
+    ch.parts.hat = null;
+    for (const c of SINGLE_CATEGORIES) {
+      const id = assetsOf(cat, c).find((x) => kindOf(cat, x) === kind);
+      if (!id) continue;
+      const color = cat.assets[id]!.default_color;
+      ch.parts[c] = color ? { id, color } : { id };
+      if (c === "species") ch.parts.hair = null;
+    }
+  }
   let next = ch;
   for (const id of assetsOf(cat, "accessory"))
     if (rnd() < 0.22) next = toggleAccessory(cat, next, id);
@@ -129,6 +171,7 @@ export function toCharacterJson(ch: Character): Character {
     body: ch.body || "default",
     skin: ch.skin,
     parts: {
+      ...(p.species ? { species: part(p.species) } : {}),
       hair: part(p.hair),
       hat: part(p.hat),
       face: part(p.face)!,

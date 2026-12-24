@@ -58,7 +58,7 @@
       "additionalProperties": { "type": "string", "minLength": 1 }
     },
     "category": {
-      "enum": ["hair", "hat", "face", "top", "bottom", "shoes", "accessory"]
+      "enum": ["species", "hair", "hat", "face", "top", "bottom", "shoes", "accessory"]
     },
     "view": { "enum": ["side", "front"] },
     "slot": {
@@ -73,6 +73,7 @@
         "top",
         "body_accessory",
         "arm_near_garment",
+        "head",
         "face",
         "face_overlay",
         "hair_front",
@@ -95,6 +96,7 @@
     "category_slots": {
       "description": "Slots permitidos por categoria (docs/ASSET_FORMAT.md §Categorias e slots).",
       "allOf": [
+        { "$ref": "#/$defs/slots_for/species" },
         { "$ref": "#/$defs/slots_for/hair" },
         { "$ref": "#/$defs/slots_for/hat" },
         { "$ref": "#/$defs/slots_for/face" },
@@ -105,6 +107,16 @@
       ]
     },
     "slots_for": {
+      "species": {
+        "if": { "properties": { "category": { "const": "species" } }, "required": ["category"] },
+        "then": {
+          "properties": {
+            "layers": {
+              "items": { "properties": { "slot": { "enum": ["hair_back", "hood_back", "head"] } } }
+            }
+          }
+        }
+      },
       "hair": {
         "if": { "properties": { "category": { "const": "hair" } }, "required": ["category"] },
         "then": {
@@ -118,7 +130,9 @@
       "hat": {
         "if": { "properties": { "category": { "const": "hat" } }, "required": ["category"] },
         "then": {
-          "properties": { "layers": { "items": { "properties": { "slot": { "enum": ["hat"] } } } } }
+          "properties": {
+            "layers": { "items": { "properties": { "slot": { "enum": ["hair_back", "hat"] } } } }
+          }
         }
       },
       "face": {

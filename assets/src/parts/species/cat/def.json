@@ -1,0 +1,56 @@
+{
+  "id": "cat",
+  "category": "species",
+  "name": {
+    "pt-BR": "Gato",
+    "en": "Cat"
+  },
+  "colorable": true,
+  "default_color": "#f7a8b8",
+  "tags": [
+    "kind_cat"
+  ],
+  "layers": [
+    {
+      "slot": "hair_back",
+      "type": "svg",
+      "hidden_by": [
+        "covers_head"
+      ],
+      "views": {
+        "side": "side_ears.svg"
+      }
+    },
+    {
+      "slot": "hood_back",
+      "type": "svg",
+      "views": {
+        "side": "side_tail.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side_ears.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    },
+    {
+      "file": "side_tail.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}

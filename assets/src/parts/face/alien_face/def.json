@@ -1,0 +1,34 @@
+{
+  "id": "alien_face",
+  "category": "face",
+  "name": {
+    "pt-BR": "Alien",
+    "en": "Alien"
+  },
+  "colorable": false,
+  "tags": [
+    "kind_alien"
+  ],
+  "layers": [
+    {
+      "slot": "face",
+      "type": "svg",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}

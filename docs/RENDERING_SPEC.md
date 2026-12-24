@@ -103,7 +103,7 @@ Os slots são desenhados em ordem crescente de `z`. Cada slot vira `<g id="<slot
 | 70 | `body_accessory` | camadas | — |
 | 80 | `arm_near` | **corpo:** `tube(armNear, ARM_W, skin)` | — |
 | 82 | `arm_near_garment` | camadas | — |
-| 90 | `head` | **corpo:** `<circle cx="100" cy="76" r="44" fill="skin" stroke="#1d1d22" stroke-width="4"/>` | cabeça |
+| 90 | `head` | **corpo:** `<circle cx="100" cy="76" r="44" fill="skin" stroke="#1d1d22" stroke-width="4"/>`, depois as camadas de `species` | cabeça |
 | 92 | `face` | camadas | cabeça + `FACE_T` |
 | 93 | `face_overlay` | camadas | cabeça + `FACE_T` |
 | 94 | `hair_front` | camadas | cabeça |
@@ -112,7 +112,7 @@ Os slots são desenhados em ordem crescente de `z`. Cada slot vira `<g id="<slot
 
 - Transform da cabeça: `rotate(fmt(tilt) 100 120)`.
 - "cabeça + FACE_T": `rotate(fmt(tilt) 100 120) translate(121 0) scale(.72 1) translate(-100 0)`.
-- Dentro de um slot, as camadas vêm na ordem das categorias: `hair`, `hat`, `face`, `top`, `bottom`, `shoes`, `accessory`. Entre acessórios, vale a ordem do array `parts.accessories`. Dentro de uma peça, vale a ordem de `layers`.
+- Dentro de um slot, as camadas vêm na ordem das categorias: `species`, `hair`, `hat`, `face`, `top`, `bottom`, `shoes`, `accessory`. Entre acessórios, vale a ordem do array `parts.accessories`. Dentro de uma peça, vale a ordem de `layers`.
 - O rect do tronco é **sempre** desenhado no slot `torso`. A blusa (slot `top`) cobre o tronco por cima.
 
 ### Peças e cores

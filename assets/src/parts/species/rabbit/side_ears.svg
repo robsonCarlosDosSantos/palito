@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -40 220 356" width="220" height="356">
+  <g id="art">
+    <path d="M68 52 C48 28 44 -3 58 -5 C74 -7 88 16 91 42 Z" fill="{{skin}}" stroke="{{ink}}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M106 42 C108 16 122 -7 137 -5 C151 -3 148 28 129 52 Z" fill="{{skin}}" stroke="{{ink}}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="66" cy="16" rx="5" ry="14" fill="{{color}}" transform="rotate(-14 66 16)"/>
+    <ellipse cx="130" cy="16" rx="5" ry="14" fill="{{color}}" transform="rotate(18 130 16)"/>
+  </g>
+</svg>

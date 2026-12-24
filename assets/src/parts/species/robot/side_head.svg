@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -40 220 356" width="220" height="356">
+  <g id="art">
+    <rect x="54" y="28" width="94" height="94" rx="16" fill="{{skin}}" stroke="{{ink}}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="65" cy="39" r="2.6" fill="{{ink}}"/>
+    <circle cx="65" cy="111" r="2.6" fill="{{ink}}"/>
+  </g>
+</svg>

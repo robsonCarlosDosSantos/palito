@@ -212,6 +212,12 @@ input[type="text"] {
 .tabs button {
   flex: none;
 }
+@media (min-width: 700px) {
+  .tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
 .lab {
   font-weight: 800;
   font-size: 14px;

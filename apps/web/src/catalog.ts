@@ -12,8 +12,11 @@ const exampleModules = import.meta.glob<Character>("../../../assets/src/examples
   import: "default",
 });
 
-/** Exemplos na ordem do protótipo. */
-const ORDER = ["leo", "bia", "ozo", "rei_tito", "duda", "ze", "nina", "kai"];
+/** Exemplos na ordem do protótipo, depois os de outros tipos. */
+const ORDER = [
+  ...["leo", "bia", "ozo", "rei_tito", "duda", "ze", "nina", "kai"],
+  ...["robo", "gata", "coelho", "esqueleto", "alien", "zumbi", "astronauta", "abobora"],
+];
 export const examples: { slug: string; character: Character }[] = Object.entries(exampleModules)
   .map(([path, character]) => ({
     slug: path

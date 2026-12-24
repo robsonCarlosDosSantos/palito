@@ -60,6 +60,23 @@ test("criar, trocar peça e exportar o JSON", async ({ page }) => {
   expect((await download).suggestedFilename()).toBe("kai_de_cartola.json");
 });
 
+test("tipo de personagem: elenco pronto e montagem livre", async ({ page }) => {
+  await page.locator(".who .pick", { hasText: "Robô" }).click();
+  await page.getByRole("tab", { name: "Tipo" }).click();
+  await expect(page.locator(".opt", { hasText: "Robô" })).toHaveAttribute("aria-pressed", "true");
+  await page.locator(".opt", { hasText: "Gato" }).click();
+  await page.getByRole("tab", { name: "Pele" }).click();
+  await page.getByRole("button", { name: "Cor #ff9f4a" }).click(); // tom do conjunto dos gatos
+  await page.getByRole("button", { name: "Copiar character.json" }).click();
+  const json = JSON.parse(await page.locator("#out").inputValue());
+  expect(json.skin).toBe("#ff9f4a");
+  expect(json.parts.species.id).toBe("cat");
+  await page.getByRole("tab", { name: "Tipo" }).click();
+  await page.locator(".opt", { hasText: "Nenhum" }).click();
+  await page.getByRole("button", { name: "Copiar character.json" }).click();
+  expect(JSON.parse(await page.locator("#out").inputValue()).parts).not.toHaveProperty("species");
+});
+
 test("desfazer e refazer", async ({ page }) => {
   await page.getByRole("tab", { name: "Rosto" }).click();
   await page.locator(".opt", { hasText: "Bravo" }).click();

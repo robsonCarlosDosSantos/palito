@@ -1,0 +1,32 @@
+{
+  "format": "palito.character/1",
+  "name": "Astronauta",
+  "body": "default",
+  "skin": "#d9a27a",
+  "parts": {
+    "hair": {
+      "id": "fringe",
+      "color": "#6b4430"
+    },
+    "hat": {
+      "id": "space_helmet",
+      "color": "#e8443a"
+    },
+    "face": {
+      "id": "happy"
+    },
+    "top": {
+      "id": "space_suit",
+      "color": "#ffffff"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#ffffff"
+    },
+    "shoes": {
+      "id": "boots",
+      "color": "#9aa0a6"
+    },
+    "accessories": []
+  }
+}

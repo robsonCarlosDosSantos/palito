@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -40 220 356" width="220" height="356">
+  <g id="art">
+    <rect x="60" y="54" width="74" height="34" rx="9" fill="{{ink}}" stroke="{{ink}}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="74" y="62" width="13" height="18" rx="3" fill="{{color}}"/>
+    <rect x="106" y="62" width="13" height="18" rx="3" fill="{{color}}"/>
+    <path d="M76 104 H116" fill="none" stroke="{{ink}}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M78 104 H81 M88 104 H91 M98 104 H101 M108 104 H111" fill="none" stroke="{{color}}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

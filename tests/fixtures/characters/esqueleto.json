@@ -1,0 +1,22 @@
+{
+  "format": "palito.character/1",
+  "name": "Esqueleto",
+  "body": "default",
+  "skin": "#f4efe0",
+  "parts": {
+    "hair": null,
+    "hat": null,
+    "face": {
+      "id": "skull",
+      "color": "#e8443a"
+    },
+    "top": {
+      "id": "ribs"
+    },
+    "bottom": null,
+    "shoes": {
+      "id": "barefoot"
+    },
+    "accessories": []
+  }
+}

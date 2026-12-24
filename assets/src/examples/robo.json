@@ -1,0 +1,28 @@
+{
+  "format": "palito.character/1",
+  "name": "Robô",
+  "body": "default",
+  "skin": "#b9c4d0",
+  "parts": {
+    "species": {
+      "id": "robot",
+      "color": "#e8443a"
+    },
+    "hair": null,
+    "hat": null,
+    "face": {
+      "id": "robot_face",
+      "color": "#7fe3ff"
+    },
+    "top": {
+      "id": "robot_body",
+      "color": "#4f7fb5"
+    },
+    "bottom": null,
+    "shoes": {
+      "id": "boots",
+      "color": "#6b7280"
+    },
+    "accessories": []
+  }
+}
