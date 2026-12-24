@@ -33,7 +33,7 @@ A altura da arte é `target_height / pixel_size`. É ela que decide o resultado:
 | 80 a 178 | boa | 178 / 1 tem contorno de 2 pixels |
 | abaixo de 72 | o contorno come o rosto; o nó mostra um aviso no editor | 96 / 2 |
 
-Use o **mesmo `pixel_size`** em todos os personagens e no cenário. Pixels de tamanhos diferentes na mesma tela estragam o visual.
+Use o **mesmo `pixel_size`** em todos os personagens, no cenário e nos objetos (`PalitoProp`). Pixels de tamanhos diferentes na mesma tela estragam o visual.
 
 ### Tela do jogo
 
@@ -52,7 +52,7 @@ O menu **Pré-gerar personagens…** usa `palito/pregenerate/pixel_size` e `pali
 
 ## Usar na ferramenta web
 
-Os botões **Vetor · Pixel art · Pixel art, 16 cores · Pixel art, 4 tons** aparecem no criador e em **Cenários**, e valem para os dois. Mudam a prévia e a **folha PNG** (`<nome>_pixel_sheet.png`, um pixel de imagem por pixel da arte); o JSON é o mesmo. A conversão é a do core, mas o SVG é desenhado pelo navegador: cerca de 1% dos pixels sai diferente da folha do Godot.
+Os botões **Vetor · Pixel art · Pixel art, 16 cores · Pixel art, 4 tons** aparecem no criador, em **Cenários** e em **Objetos**, e valem para os três. Mudam a prévia e a **folha PNG** (`<nome>_pixel_sheet.png`, um pixel de imagem por pixel da arte); o JSON é o mesmo. A conversão é a do core, mas o SVG é desenhado pelo navegador: cerca de 1% dos pixels sai diferente da folha do Godot.
 
 ## Contrato
 

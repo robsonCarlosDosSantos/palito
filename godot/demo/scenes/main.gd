@@ -1,5 +1,5 @@
 extends Node2D
-## Demo de plataforma: chão, plataformas e 5 personagens de exemplo (troca com Tab ou 1–5),
+## Demo de plataforma: chão, plataformas, objetos de cenário (os sólidos têm colisão) e 5 personagens de exemplo (troca com Tab ou 1–5),
 ## mais os montados na tela de personalização (C), salvos em user://characters/. V troca o visual.
 
 const CHARACTERS: Array[String] = ["res://characters/leo.json", "res://characters/nina.json", "res://characters/kai.json",
@@ -22,10 +22,17 @@ const PLATFORMS: Array[Rect2] = [
 	Rect2(1760, 330, 180, 24),
 ]
 
+## Objetos no chão: tipo, semente e x (docs/PROPS.md).
+const PROPS: Array[Array] = [
+	["tree", 5, -430], ["mailbox", 2, -230], ["lamp", 1, 330], ["hydrant", 1, 1090], ["crate", 1, 1200], ["crate", 4, 1275],
+	["bench", 5, 1500], ["planter", 3, 1620], ["vending", 4, 1730], ["car", 2, 2030], ["cone", 3, 2230], ["sign", 4, 2290], ["fence", 5, 2470],
+]
+
 @onready var player: CharacterBody2D = $Player
 
 var _index := 0
 var _hud: Label
+var _props: Array[PalitoProp] = []
 
 
 func _ready() -> void:
@@ -33,7 +40,7 @@ func _ready() -> void:
 	_build_level()
 	_build_hud()
 	player.character_ready.connect(_on_character_ready)
-	player.set_look(LOOKS[look][1], LOOKS[look][2])
+	_set_look()
 	_paths = CHARACTERS.duplicate()
 	if DirAccess.dir_exists_absolute(USER_CHARACTERS):
 		for f in DirAccess.get_files_at(USER_CHARACTERS):
@@ -85,6 +92,24 @@ func _build_level() -> void:
 		_add_block(r, Color("#ffd23f"))
 	_add_block(Rect2(-640, -400, 40, 1400), Color("#1d1d22"))  # parede esquerda
 	_add_block(Rect2(2600, -400, 40, 1400), Color("#1d1d22"))  # parede direita
+
+	for p in PROPS:
+		var prop := PalitoProp.new()
+		prop.kind = p[0]
+		prop.prop_seed = p[1]
+		prop.character_height = player.TARGET_HEIGHT
+		prop.position = Vector2(p[2], GROUND_Y)
+		add_child(prop)
+		move_child(prop, player.get_index())  # atrás do jogador
+		_props.append(prop)
+
+
+## O mesmo visual no jogador e nos objetos.
+func _set_look() -> void:
+	player.set_look(LOOKS[look][1], LOOKS[look][2])
+	for prop in _props:
+		prop.pixel_size = LOOKS[look][1]
+		prop.pixel_colors = LOOKS[look][2]
 
 
 func _add_block(r: Rect2, color: Color) -> void:
@@ -146,7 +171,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_select(_index + 1)
 	elif event.is_action_pressed("switch_look"):
 		look = (look + 1) % LOOKS.size()
-		player.set_look(LOOKS[look][1], LOOKS[look][2])
+		_set_look()
 	elif event.is_action_pressed("customize"):
 		get_tree().change_scene_to_file("res://scenes/customizer.tscn")
 	elif event is InputEventKey and event.pressed and not event.echo:

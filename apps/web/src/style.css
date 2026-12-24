@@ -489,6 +489,9 @@ input[type="text"] {
 .scenes {
   padding: 32px 0 8px;
 }
+.scenes .row + .muted {
+  margin-top: 8px;
+}
 .scene-controls {
   align-items: center;
   margin: 12px 0;
@@ -536,6 +539,47 @@ input[type="text"] {
 .scene-view.pixel .scene-layer,
 .scene-view.pixel .scene-actor {
   display: none;
+}
+.prop-kinds {
+  margin-top: 12px;
+}
+.prop-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.prop-check input {
+  width: 20px;
+  height: 20px;
+}
+.prop-view {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  margin: 12px 0;
+  border: 3px solid var(--line);
+  border-radius: 16px;
+  /* fundo claro fixo: o contorno escuro some no tema escuro */
+  background: #eef3fa;
+}
+#p-view {
+  position: relative;
+}
+#p-view > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#p-view canvas {
+  image-rendering: pixelated;
+}
+.prop-solid rect {
+  fill: rgb(63 111 168 / 25%);
+  stroke: #3f6fa8;
+  stroke-width: 4;
+  stroke-dasharray: 12 8;
 }
 .scene-json {
   font:

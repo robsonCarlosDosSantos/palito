@@ -150,12 +150,20 @@ add_child(stage)
 
 Exemplo pronto: `godot/demo/scenes/stage_demo.tscn` (1, 2, 3 trocam a hora; T troca o tema; V troca o visual; Espaço sorteia outro cenário). Detalhes em `docs/STAGES.md`.
 
+## Objetos de cenário
+
+A seção **Objetos** da ferramenta web gera caixotes, postes, carros, árvores e outros (21 tipos), na escala dos personagens. Escolha o tipo, clique em **Sortear objetos** até gostar e em **Baixar prop.json**.
+
+No Godot, adicione um nó **PalitoProp**, escolha o arquivo em **Prop Path** (ou preencha **Kind** e **Prop Seed**) e ponha em **Character Height** o mesmo valor do **Target Height** dos personagens. A posição do nó é o chão. Caixote, barril, carro e outros sólidos já vêm com colisão: o jogador para neles e pode subir em cima.
+
+Para ver funcionando, rode a demo (`godot/demo`). Detalhes em `docs/PROPS.md`.
+
 ## Visual em pixel art
 
-O mesmo personagem e o mesmo cenário também podem aparecer em **pixel art**, com todas as cores, com 16 cores ou com 4 tons de verde. Os arquivos JSON não mudam: o visual é escolhido no jogo.
+O mesmo personagem, o mesmo cenário e os mesmos objetos também podem aparecer em **pixel art**, com todas as cores, com 16 cores ou com 4 tons de verde. Os arquivos JSON não mudam: o visual é escolhido no jogo.
 
-- **Na ferramenta web:** os botões **Vetor**, **Pixel art**, **Pixel art, 16 cores** e **Pixel art, 4 tons**, embaixo do personagem e em **Cenários**, mudam a prévia e a folha PNG.
-- **No Godot:** no Inspector do `PalitoCharacter`, abra o grupo **Pixel art**, ponha **Pixel Size** em 2 e **Target Height** em 178. No `PalitoStage`, use o mesmo **Pixel Size**. Para voltar ao vetor, **Pixel Size** 0.
+- **Na ferramenta web:** os botões **Vetor**, **Pixel art**, **Pixel art, 16 cores** e **Pixel art, 4 tons**, embaixo do personagem, em **Cenários** e em **Objetos**, mudam a prévia e a folha PNG.
+- **No Godot:** no Inspector do `PalitoCharacter`, abra o grupo **Pixel art**, ponha **Pixel Size** em 2 e **Target Height** em 178. No `PalitoStage` e no `PalitoProp`, use o mesmo **Pixel Size**. Para voltar ao vetor, **Pixel Size** 0.
 
 Para ver funcionando, aperte **V** na demo (`godot/demo`). Tamanhos recomendados e configuração da tela em `docs/PIXEL_ART.md`.
 

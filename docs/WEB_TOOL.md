@@ -42,6 +42,12 @@ Ela **não** gera os PNGs finais do jogo, porque o Godot faz o próprio baking. 
 - Em pixel art, as 5 camadas são convertidas uma por vez a 360 px e desenhadas com o personagem num `<canvas>` só, na resolução da arte.
 - **Copiar stage.json** e **Baixar stage.json** (`<nome>.stage.json`, ou `<tema>_<hora>_<semente>.stage.json` sem nome).
 
+### Objetos (`src/props.ts`, link "Objetos" no cabeçalho ou `#objetos`)
+
+- Grade com os 21 tipos desenhados com a semente atual; semente, **Sortear objetos** e **Luz acesa** (só nos tipos com luz).
+- Prévia do objeto ao lado do personagem atual, na mesma escala e no visual escolhido (vetor ou pixel art). **Mostrar colisão** desenha a caixa dos sólidos.
+- Copiar ou baixar o `prop.json` (`PROPS.md`). A escolha fica no `localStorage` (`palito.prop`).
+
 ### Autoria de peças (`src/authoring.ts`, link "Autoria de peças" no cabeçalho ou `#autoria`)
 
 - Entrada: arrastar a pasta da peça (ou `def.json` + `.svg`), "Escolher pasta", "Escolher arquivos" ou, onde existe a File System Access API (Chrome, Edge), **"Abrir pasta e acompanhar mudanças"**: a pasta é relida a cada segundo e a tela se atualiza ao salvar no Inkscape ou no Figma. Só `def.json` e `.svg` são lidos; nada é enviado para fora.

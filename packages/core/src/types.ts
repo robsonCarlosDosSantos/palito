@@ -120,6 +120,17 @@ export interface Character {
   };
 }
 
+// Objetos de cenário (docs/PROPS.md)
+
+/** prop.json: só o tipo e a semente. */
+export interface Prop {
+  format: "palito.prop/1";
+  kind: string;
+  seed: number;
+  /** Luzes acesas (poste, farol, vitrine). Ausente = apagadas. */
+  lit?: boolean;
+}
+
 // Cenários (docs/STAGES.md)
 
 export interface StageTime {
