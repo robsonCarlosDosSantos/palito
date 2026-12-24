@@ -116,3 +116,52 @@ export interface Character {
     accessories?: CharacterPart[];
   };
 }
+
+// Cenários (docs/STAGES.md)
+
+export interface StageTime {
+  name: Record<string, string>;
+  /** Faixas do céu, de cima para baixo. */
+  sky: [string, string, string];
+  /** Sol, ou lua à noite. */
+  sun: string;
+  cloud: string;
+  far: string;
+  mid: string[];
+  lit: string;
+  lit_chance: number;
+  ground: string;
+  tree: string;
+  /** Só na cidade. */
+  window?: string;
+  lamp?: string;
+  /** Só na floresta. */
+  trunk?: string;
+  path?: string;
+  flowers?: string[];
+}
+
+export interface StageTheme {
+  format: "palito.stage_theme/1";
+  id: string;
+  name: Record<string, string>;
+  /** Qual desenho o gerador usa. */
+  style: "city" | "forest";
+  times: Record<string, StageTime>;
+}
+
+/** assets/dist/stages.json: todos os temas, gerado por build:catalog. */
+export interface StageCatalog {
+  format: "palito.stages/1";
+  hash: string;
+  themes: Record<string, StageTheme>;
+}
+
+/** stage.json: só escolhas, como o character.json. */
+export interface Stage {
+  format: "palito.stage/1";
+  name?: string;
+  theme: string;
+  time: string;
+  seed: number;
+}

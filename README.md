@@ -126,6 +126,38 @@ Para trocar o herói depois, baixe outro JSON na ferramenta e aponte o `load_cha
 - **Exemplo completo:** `godot/demo/scenes/player.gd` tem corrida, coyote time, aterrissagem e troca de personagem. A API completa do addon está em `docs/GODOT_INTEGRATION.md`.
 - **Créditos:** o addon traz `addons/palito/data/CREDITS.csv` com autor e licença de cada peça; inclua os créditos das peças que o seu jogo usa.
 
+## Cenários (fundo em parallax)
+
+Na ferramenta web, a seção **Cenários** monta o fundo do jogo: tema (cidade ou floresta), hora do dia (dia, entardecer, noite) e uma **semente**, um número que sempre gera o mesmo cenário. A prévia mostra as camadas em parallax com o seu personagem andando. Clique em **Baixar stage.json**.
+
+No Godot, com o addon ativo:
+
+1. Coloque o `stage.json` no projeto, por exemplo em `res://stages/`.
+2. Adicione um nó **PalitoStage** antes do jogador na árvore da cena e, no Inspector, escolha o arquivo em **Stage Path** (ou preencha **Theme**, **Time** e **Stage Seed**).
+3. Ajuste **Target Height** para a altura da tela (ex.: 720) e ponha o nó onde fica o chão: a posição do nó é o topo da calçada.
+4. Use uma `Camera2D` que siga o jogador: as camadas se movem em velocidades diferentes e se repetem sem fim na horizontal.
+
+Pelo código:
+
+```gdscript
+var stage := PalitoStage.new()
+stage.load_stage("res://stages/centro.stage.json")
+stage.target_height = 720
+stage.position = Vector2(0, 600)
+add_child(stage)
+```
+
+Exemplo pronto: `godot/demo/scenes/stage_demo.tscn` (1, 2, 3 trocam a hora; T troca o tema; V troca o visual; Espaço sorteia outro cenário). Detalhes em `docs/STAGES.md`.
+
+## Visual em pixel art
+
+O mesmo personagem e o mesmo cenário também podem aparecer em **pixel art**, com todas as cores, com 16 cores ou com 4 tons de verde. Os arquivos JSON não mudam: o visual é escolhido no jogo.
+
+- **Na ferramenta web:** os botões **Vetor**, **Pixel art**, **Pixel art, 16 cores** e **Pixel art, 4 tons**, embaixo do personagem e em **Cenários**, mudam a prévia e a folha PNG.
+- **No Godot:** no Inspector do `PalitoCharacter`, abra o grupo **Pixel art**, ponha **Pixel Size** em 2 e **Target Height** em 178. No `PalitoStage`, use o mesmo **Pixel Size**. Para voltar ao vetor, **Pixel Size** 0.
+
+Para ver funcionando, aperte **V** na demo (`godot/demo`). Tamanhos recomendados e configuração da tela em `docs/PIXEL_ART.md`.
+
 ## Licença
 
 - **Código:** MIT (`LICENSE`). Vale para os pacotes, a ferramenta web, as ferramentas e o addon do Godot.

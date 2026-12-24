@@ -23,6 +23,7 @@ Ela **não** gera os PNGs finais do jogo, porque o Godot faz o próprio baking. 
 
 - Palco grande com o personagem animado (`requestAnimationFrame`, ~30 fps). O SVG é gerado por `core.renderCharacter` a cada quadro.
 - Seletor de animação (todas as do catálogo para a vista) e controles **pausar**, **quadro anterior/próximo**, **velocidade 0,25×–2×** e **fantasma** (onion skin: quadros vizinhos a 25%).
+- **Visual** (`src/pixels.ts`): **Vetor**, **Pixel art**, **16 cores** ou **4 tons** (`PIXEL_ART.md`). Vale também para a prévia de Cenários e fica no `localStorage`. Em pixel art, os quadros da animação são convertidos de uma vez a 89 px e ampliados por um número inteiro; uma linha diz quais valores usar no Godot. Miniaturas e elenco continuam em vetor.
 - Painel com abas por categoria. Cada opção mostra uma miniatura renderizada com o personagem atual. Para cores, a paleta do catálogo mais um seletor livre.
 - Botões **Sortear**, **Desfazer/Refazer** (Ctrl+Z / Ctrl+Shift+Z) e **Salvar no elenco**.
 - Elenco: lista de personagens salvos e exemplos (`assets/src/examples/*.json`).
@@ -31,8 +32,15 @@ Ela **não** gera os PNGs finais do jogo, porque o Godot faz o próprio baking. 
 
 - `character.json`: copiar ou baixar.
 - SVG de um quadro, com camadas nomeadas (`ids: true`).
-- Folha PNG: mesmo layout de `RENDERING_SPEC.md` §8, rasterizado no navegador via `<canvas>`. Avise que ela pode diferir alguns pixels da folha gerada pelo Godot.
+- Folha PNG: mesmo layout de `RENDERING_SPEC.md` §8, rasterizado no navegador via `<canvas>`. Avise que ela pode diferir alguns pixels da folha gerada pelo Godot. Em pixel art, sai como `<nome>_pixel_sheet.png`, no tamanho da arte (89 px por padrão).
 - Créditos: CSV ou TXT só das peças usadas.
+
+### Cenários (`src/stages.ts`, link "Cenários" no cabeçalho ou `#cenarios`)
+
+- Tema, hora do dia (botões), semente com **Sortear semente** (1 a 999999) e nome. A escolha fica no `localStorage` (`palito.stage`).
+- Prévia 1920×720 em escala: cada camada é uma imagem SVG repetida na horizontal e deslocada conforme o `scroll` dela (`STAGES.md` §Camadas). O personagem atual anda na calçada (`walk`). **Parar câmera** mostra o `idle`; com `prefers-reduced-motion` a prévia começa parada.
+- Em pixel art, as 5 camadas são convertidas uma por vez a 360 px e desenhadas com o personagem num `<canvas>` só, na resolução da arte.
+- **Copiar stage.json** e **Baixar stage.json** (`<nome>.stage.json`, ou `<tema>_<hora>_<semente>.stage.json` sem nome).
 
 ### Autoria de peças (`src/authoring.ts`, link "Autoria de peças" no cabeçalho ou `#autoria`)
 

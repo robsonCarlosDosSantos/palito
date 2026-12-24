@@ -1,0 +1,98 @@
+{
+  "format": "palito.stage_theme/1",
+  "id": "city",
+  "name": {
+    "pt-BR": "Cidade",
+    "en": "City"
+  },
+  "style": "city",
+  "times": {
+    "day": {
+      "name": {
+        "pt-BR": "Dia",
+        "en": "Day"
+      },
+      "sky": [
+        "#8fcbf0",
+        "#b3dcf5",
+        "#d8eef9"
+      ],
+      "sun": "#ffd23f",
+      "cloud": "#ffffff",
+      "far": "#a9bdd3",
+      "mid": [
+        "#e7e3da",
+        "#e8443a",
+        "#3f6fa8",
+        "#ffd23f",
+        "#4cb86a",
+        "#9aa0a6",
+        "#ff8a3d"
+      ],
+      "window": "#cfe7f5",
+      "lit": "#fff3b0",
+      "lit_chance": 0,
+      "ground": "#9aa0a6",
+      "tree": "#4cb86a",
+      "lamp": "#e7e3da"
+    },
+    "dusk": {
+      "name": {
+        "pt-BR": "Entardecer",
+        "en": "Dusk"
+      },
+      "sky": [
+        "#6b5bd2",
+        "#e85d9e",
+        "#ff8a3d"
+      ],
+      "sun": "#ffd23f",
+      "cloud": "#f7b6c8",
+      "far": "#8a6fa8",
+      "mid": [
+        "#c9a9b5",
+        "#b3261e",
+        "#4f5f9a",
+        "#d9a441",
+        "#3f8a5a",
+        "#7d7f8c",
+        "#d67433"
+      ],
+      "window": "#3b3d5c",
+      "lit": "#ffd23f",
+      "lit_chance": 0.35,
+      "ground": "#6e6a7a",
+      "tree": "#3f8a5a",
+      "lamp": "#ffd23f"
+    },
+    "night": {
+      "name": {
+        "pt-BR": "Noite",
+        "en": "Night"
+      },
+      "sky": [
+        "#0f1630",
+        "#1b2550",
+        "#2a3870"
+      ],
+      "sun": "#f3f1e6",
+      "cloud": "#3a4675",
+      "far": "#26305a",
+      "mid": [
+        "#4a4f6b",
+        "#6b2d3a",
+        "#2f3f6b",
+        "#6b5a2d",
+        "#2d5a45",
+        "#3d4150",
+        "#6b4430"
+      ],
+      "window": "#1b1f33",
+      "lit": "#ffd23f",
+      "lit_chance": 0.55,
+      "ground": "#3d4150",
+      "tree": "#2d5a45",
+      "lamp": "#ffd23f"
+    }
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:palito:schema:stage_theme",
+  "title": "Tema de cenário do Palito (assets/src/stages/<id>.json)",
+  "description": "Cores de cada hora do dia. O desenho (prédios, árvores, postes) é do gerador, escolhido por style. Ver docs/STAGES.md.",
+  "type": "object",
+  "required": ["format", "id", "name", "style", "times"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": "palito.stage_theme/1"
+    },
+    "id": {
+      "$ref": "urn:palito:schema:asset#/$defs/id"
+    },
+    "name": {
+      "$ref": "urn:palito:schema:asset#/$defs/localized_name"
+    },
+    "style": {
+      "enum": ["city", "forest"],
+      "description": "Qual desenho o gerador usa (cidade, floresta)."
+    },
+    "times": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "urn:palito:schema:asset#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/time"
+      }
+    }
+  },
+  "$defs": {
+    "color": {
+      "$ref": "urn:palito:schema:asset#/$defs/color"
+    },
+    "time": {
+      "type": "object",
+      "required": [
+        "name",
+        "sky",
+        "sun",
+        "cloud",
+        "far",
+        "mid",
+        "lit",
+        "lit_chance",
+        "ground",
+        "tree"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "urn:palito:schema:asset#/$defs/localized_name"
+        },
+        "sky": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/color"
+          },
+          "description": "Faixas do céu, de cima para baixo."
+        },
+        "sun": {
+          "$ref": "#/$defs/color",
+          "description": "Sol (ou lua, à noite)."
+        },
+        "cloud": {
+          "$ref": "#/$defs/color"
+        },
+        "far": {
+          "$ref": "#/$defs/color",
+          "description": "Silhuetas do fundo (prédios na cidade, montanhas na floresta)."
+        },
+        "mid": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/color"
+          },
+          "description": "Cores sorteadas para as fachadas (cidade) ou copas (floresta)."
+        },
+        "window": {
+          "$ref": "#/$defs/color",
+          "description": "Janela apagada (cidade)."
+        },
+        "lit": {
+          "$ref": "#/$defs/color",
+          "description": "Janela acesa (cidade) ou vaga-lume (floresta)."
+        },
+        "lit_chance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Chance de janela acesa (cidade) ou quantidade de vaga-lumes (floresta)."
+        },
+        "ground": {
+          "$ref": "#/$defs/color",
+          "description": "Calçada (cidade) ou grama (floresta)."
+        },
+        "tree": {
+          "$ref": "#/$defs/color"
+        },
+        "lamp": {
+          "$ref": "#/$defs/color",
+          "description": "Luz do poste (cidade)."
+        },
+        "trunk": {
+          "$ref": "#/$defs/color",
+          "description": "Troncos (floresta)."
+        },
+        "path": {
+          "$ref": "#/$defs/color",
+          "description": "Trilha de terra (floresta)."
+        },
+        "flowers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/color"
+          },
+          "description": "Cores das flores (floresta)."
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "style": {
+            "const": "city"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "times": {
+            "additionalProperties": {
+              "required": ["window", "lamp"]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "style": {
+            "const": "forest"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "times": {
+            "additionalProperties": {
+              "required": ["trunk", "path", "flowers"]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

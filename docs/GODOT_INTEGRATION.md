@@ -20,7 +20,9 @@ godot/addons/palito/
 ├─ core/                        # port 1:1 de packages/core (sem nós, sem cena)
 │  ├─ palito_math.gd            # fmt, cores, limb, cut
 │  ├─ palito_anim.gd            # amostragem e interpolação
-│  └─ palito_renderer.gd        # render_character(), render_sheet()
+│  ├─ palito_renderer.gd        # render_character(), render_sheet()
+│  ├─ palito_pixel.gd           # raster → pixel art (PIXEL_ART.md)
+│  └─ palito_stage_renderer.gd  # camadas de cenário (STAGES.md)
 ├─ runtime/
 │  ├─ palito.gd                 # autoload: catálogo + API de alto nível
 │  ├─ palito_baker.gd           # rasterização, cache, SpriteFrames
@@ -29,9 +31,11 @@ godot/addons/palito/
 ├─ editor/
 │  └─ palito_pregen.gd          # pré-geração para res://palito_baked/ (usada pelo menu)
 ├─ nodes/
-│  └─ palito_character.gd       # class_name PalitoCharacter extends AnimatedSprite2D (@tool)
+│  ├─ palito_character.gd       # class_name PalitoCharacter extends AnimatedSprite2D (@tool)
+│  └─ palito_stage.gd           # class_name PalitoStage extends Node2D (@tool): fundo em Parallax2D
 └─ data/
    ├─ catalog.json              # gerado por npm run sync:godot. NÃO EDITAR
+   ├─ stages.json               # temas de cenário, idem
    └─ CREDITS.csv
 ```
 
@@ -41,6 +45,7 @@ A demo (`godot/demo`) usa o addon por um link simbólico `godot/demo/addons/pali
 godot/demo/
 ├─ scenes/main.tscn, main.gd, player.gd   # demo de plataforma
 ├─ scenes/customizer.tscn, customizer.gd  # personalização dentro do jogo (tecla C)
+├─ scenes/stage_demo.tscn, stage_demo.gd  # cenário em parallax com um personagem andando
 ├─ tests/run_all.gd                       # paridade, runtime e raster (npm run test:godot)
 ├─ tests/demo_smoke.gd                    # roda a demo com input simulado (com janela)
 ├─ bench/bench.gd                         # números de §Orçamento
@@ -64,7 +69,9 @@ Palito.clear_cache() -> void
   "animations": ["idle", "walk", "run", "jump_up", "jump_fall", "land", "punch"],
   "view": "side",
   "use_cache": true,
-  "threaded": true                   # false: tudo na thread atual (útil em ferramentas e no benchmark)
+  "threaded": true,                  # false: tudo na thread atual (útil em ferramentas e no benchmark)
+  "pixel_size": 0,                   # 0 = vetor; N = pixel art, cada pixel da arte com N px de tela
+  "pixel_colors": 0                  # 0 = todas as cores, 16 ou 4 (PIXEL_ART.md)
 }
 ```
 
@@ -97,6 +104,7 @@ func _ready() -> void:
 - `@export var use_cache := true`: com `false`, não grava no cache em disco (pré-visualizações que mudam a cada clique).
 - `@export var start_animation := &"idle"`: tocada quando o baking termina (a animação que já estava tocando continua, se existir).
 - `@export var facing := 1`: aplica `scale.x = facing`. **Não use `flip_h`**: com `offset`, a origem do pé sairia do lugar.
+- `@export var pixel_size := 0` e `pixel_colors := 0` (grupo **Pixel art**): visual em pixels, ver `PIXEL_ART.md`. O nó liga o filtro `nearest` sozinho e o devolve ao voltar para vetor.
 - Configura `centered = false` e `offset = -origin_px`, para que a posição do nó seja o pé.
 - `signal baked` e `is_baked`. Se `character` mudar durante um baking, só o mais recente é aplicado.
 - No editor (`@tool`), faz o mesmo baking para pré-visualizar.
@@ -142,8 +150,8 @@ Com várias páginas (folha > 16384 px), use uma `ImageTexture` por página.
 - A chave muda sozinha quando muda o renderizador, o catálogo, o personagem, as animações ou a altura. Por isso não é preciso invalidar manualmente.
 - Limpeza: ao iniciar, se a pasta passar de 200 MB, apague os arquivos mais antigos (por `get_modified_time`).
 - **Pré-geração (opcional):** o menu **Projeto → Ferramentas → Palito → Pré-gerar personagens…** pede uma pasta e faz o baking de todos os `.json` dela para `res://palito_baked/`. NPCs fixos carregam assim sem baking. O cache procura primeiro em `baked_dir` (padrão `res://palito_baked/`) e depois em `user://`.
-  - A chave inclui altura e animações: as folhas só servem se o jogo pedir as mesmas. As alturas vêm de **Configurações do projeto → palito/pregenerate/heights** (padrão `[96]`), e as animações são as padrão do baker. A pasta usada fica em `palito/pregenerate/source_dir`.
-  - "Apagar personagens pré-gerados" limpa a pasta. A lógica está em `PalitoPregen.run(src_dir, heights, out_dir, animations)` (use com `await`), testada em `test_runtime.gd`.
+  - A chave inclui altura e animações: as folhas só servem se o jogo pedir as mesmas. As alturas vêm de **Configurações do projeto → palito/pregenerate/heights** (padrão `[96]`), e as animações são as padrão do baker. Em pixel art, ajuste também `palito/pregenerate/pixel_size` e `pixel_colors`. A pasta usada fica em `palito/pregenerate/source_dir`.
+  - "Apagar personagens pré-gerados" limpa a pasta. A lógica está em `PalitoPregen.run(src_dir, heights, out_dir, animations, pixel_size, pixel_colors)` (use com `await`), testada em `test_runtime.gd`.
   - No export, os PNGs vão como texturas importadas e os `.json` precisam do filtro `*.json` (já nos presets da demo).
 
 ## Carregar o catálogo
@@ -165,7 +173,7 @@ O export de macOS pede `textures/vram_compression/import_etc2_astc=true` no proj
 ## Qualidade visual
 
 - **Altura alvo** é a decisão mais importante. O traço tem 4 unidades: com `height = 96`, isso dá cerca de 1,1 px. Para personagens pequenos na tela, considere um catálogo com `LW` maior ou uma escala mínima (o jogo de referência deve usar no mínimo 128).
-- Use `texture_filter = LINEAR` para o visual vetorial suave e `NEAREST` com escala inteira para visual pixelado.
+- Use `texture_filter = LINEAR` para o visual vetorial suave. Para visual pixelado, use `pixel_size` (`PIXEL_ART.md`): só trocar o filtro para `NEAREST` deixa as bordas suavizadas do vetor aparecendo.
 - Evite escalar o nó em valores fracionados: é melhor gerar a imagem no tamanho certo.
 - Não gire o sprite durante o jogo. Use `lean` nas animações.
 
@@ -184,7 +192,7 @@ O export de macOS pede `textures/vram_compression/import_etc2_astc=true` no proj
 | no ar, `vy >= 0` | `jump_fall` |
 | acabou de tocar o chão, parado | `land` (uma vez; depois `idle`) |
 
-A demo (`scenes/player.gd`) usa `height` 192, coyote time de 0,1 s, buffer de pulo de 0,12 s e pulo mais baixo ao soltar o botão. Controles: ← → ou A D andar, Shift correr, Espaço pular, Tab ou 1–3 trocar de personagem (e um controle: analógico, A, X, Y). As ações de input são registradas em código.
+A demo (`scenes/player.gd`) usa `height` 192, coyote time de 0,1 s, buffer de pulo de 0,12 s e pulo mais baixo ao soltar o botão. Controles: ← → ou A D andar, Shift correr, Espaço pular, Tab ou 1–3 trocar de personagem, V trocar o visual (e um controle: analógico, A, X, Y). As ações de input são registradas em código.
 
 ## Personalização dentro do jogo (demo)
 
@@ -209,6 +217,8 @@ Medido em 2026-12-20 com `bench/bench.gd` (20 personagens aleatórios, semente 4
 | Baking com cache | < 10 ms | 4,1 ms |
 | Memória por personagem (folha 8 × 8 células de 80 × 128) | ≈ 2,3 MB de RGBA | 2,5 MB |
 | 200 personagens animados na tela | 60 FPS | 8,3 ms por quadro (limite de 120 Hz da tela), p95 13,1 ms |
+
+Em pixel art (2026-12-24, 178 px na tela com `pixel_size` 2, mesmos 20 personagens): 74,5 ms sem cache (91,7 ms em 16 cores), 1,8 ms com cache e 1,2 MB por folha. Outros tamanhos em `PIXEL_ART.md` §Desempenho.
 
 Para repetir: `godot --headless --path godot/demo -s res://bench/bench.gd` (sem `--headless`, mede também os 200 na tela). Num PC médio, espere algo como 3 a 5 vezes esses tempos, ainda dentro da meta. Ainda não medido: celular e web.
 

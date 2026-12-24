@@ -10,6 +10,8 @@ import {
   type Catalog,
   type CatalogAsset,
   type Credit,
+  type StageCatalog,
+  type StageTheme,
 } from "@palito/core";
 import { ACCEPTED_LICENSES, buildAsset } from "@palito/validate";
 import { createValidators } from "./schemas.ts";
@@ -55,6 +57,7 @@ const jsonFiles = (p: string): string[] =>
 export interface BuildResult {
   catalog: Catalog;
   creditsCsv: string;
+  stages: StageCatalog;
 }
 
 /** Monta o catálogo em memória. Lança CatalogError com todos os problemas encontrados. */
@@ -141,6 +144,23 @@ export function buildCatalog(src: string = SRC): BuildResult {
     (animations as Record<string, unknown>)[view] = byId;
   }
 
+  // Temas de cenário (assets/src/stages/<id>.json), num arquivo à parte: stages.json
+  const themes: Record<string, StageTheme> = {};
+  for (const f of jsonFiles(join(src, "stages"))) {
+    const path = join(src, "stages", f);
+    const t = readJson(path) as StageTheme | undefined;
+    if (!t) continue;
+    const res = v.stage_theme(t);
+    if (!res.valid) {
+      problems.push(...res.errors.map((e) => `${rel(path)}: ${e}`));
+      continue;
+    }
+    if (`${t.id}.json` !== f) problems.push(`${rel(path)}: id "${t.id}" difere do nome do arquivo`);
+    themes[t.id] = t;
+  }
+  const stagesHash = "sha256-" + createHash("sha256").update(canonicalJson(themes)).digest("hex");
+  const stages: StageCatalog = { format: "palito.stages/1", hash: stagesHash, themes };
+
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { version: string };
   const body: Omit<Catalog, "hash"> = {
     format: "palito.catalog/1",
@@ -163,13 +183,14 @@ export function buildCatalog(src: string = SRC): BuildResult {
   }
   if (problems.length) throw new CatalogError(problems);
 
-  return { catalog: ordered, creditsCsv: creditsCsv(credits) };
+  return { catalog: ordered, creditsCsv: creditsCsv(credits), stages };
 }
 
 export function writeCatalog(result: BuildResult, dist: string = DIST): void {
   mkdirSync(dist, { recursive: true });
   writeFileSync(join(dist, "catalog.json"), JSON.stringify(result.catalog, null, 1) + "\n");
   writeFileSync(join(dist, "CREDITS.csv"), result.creditsCsv);
+  writeFileSync(join(dist, "stages.json"), JSON.stringify(result.stages, null, 1) + "\n");
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -181,7 +202,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       (s, x) => s + Object.keys(x ?? {}).length,
       0,
     );
-    console.log(`catálogo gerado: ${n} peças, ${a} animações, ${r.catalog.hash.slice(0, 19)}…`);
+    const t = Object.keys(r.stages.themes).length;
+    console.log(
+      `catálogo gerado: ${n} peças, ${a} animações, ${t} tema(s) de cenário, ${r.catalog.hash.slice(0, 19)}…`,
+    );
   } catch (e) {
     console.error(e instanceof CatalogError ? e.message : e);
     process.exit(1);

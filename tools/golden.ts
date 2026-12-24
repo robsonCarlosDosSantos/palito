@@ -1,16 +1,58 @@
 // Goldens do renderizador TS: tests/golden/<personagem>/<animação>_<quadro>.svg (quadros 0, 2, 4, 6
-// que existam na animação).
-// Uso: npm run golden:check   (compara texto exato; sai com 1 se algo mudou)
+// que existam na animação), stages/ (camadas dos cenários) e pixel/ (conversão para pixel art).
+// Uso: npm run golden:check   (compara texto ou pixels exatos; sai com 1 se algo mudou)
 //      npm run golden:update  (reescreve, lista os arquivos e gera tests/golden/_diff.html)
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { frameCount, renderSvg, sampleFrame, type Catalog, type Character } from "@palito/core";
+import { Resvg } from "@resvg/resvg-js";
+import {
+  frameCount,
+  INK,
+  layerRng,
+  PIXEL_SAMPLES,
+  pixelArt,
+  renderSheet,
+  renderStageLayerSvg,
+  renderSvg,
+  sampleFrame,
+  STAGE_H,
+  STAGE_LAYERS,
+  STAGE_W,
+  type Catalog,
+  type Character,
+  type PixelColors,
+  type PixelImage,
+  type PixelLayer,
+  type StageCatalog,
+} from "@palito/core";
+import { decodePng, encodePng } from "./png.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const FIXTURES = join(ROOT, "tests/fixtures/characters");
 const GOLDEN = join(ROOT, "tests/golden");
 export const GOLDEN_FRAMES = [0, 2, 4, 6];
+/** Cenários dos goldens: cada hora de cada tema, com estas sementes. */
+export const GOLDEN_STAGE_SEEDS = [1, 42];
+
+/** tests/golden/stages/<tema>_<hora>_<semente>/<camada>.svg */
+export function stageGoldenEntries(stages: StageCatalog): { file: string; svg: string }[] {
+  const out: { file: string; svg: string }[] = [];
+  for (const [theme, t] of Object.entries(stages.themes).sort())
+    for (const time of Object.keys(t.times).sort())
+      for (const seed of GOLDEN_STAGE_SEEDS)
+        for (const layer of STAGE_LAYERS)
+          out.push({
+            file: `stages/${theme}_${time}_${seed}/${layer.id}.svg`,
+            svg:
+              renderStageLayerSvg(
+                stages,
+                { format: "palito.stage/1", theme, time, seed },
+                layer.id,
+              ) + "\n",
+          });
+  return out;
+}
 
 export function goldenEntries(cat: Catalog): { file: string; svg: string }[] {
   const out: { file: string; svg: string }[] = [];
@@ -31,6 +73,155 @@ export function goldenEntries(cat: Catalog): { file: string; svg: string }[] {
   return out;
 }
 
+// ---------- pixel art: tests/golden/pixel/<caso>/ ----------
+// in.png é o desenho rasterizado com 4×4 amostras por pixel; 0.png, 16.png e 4.png, o resultado com
+// todas as cores, 16 e 4. O nome do caso diz a camada: stage_<tema>_<hora>_<camada>.
+
+export const PIXEL_GOLDEN_COLORS: readonly PixelColors[] = [0, 16, 4];
+
+interface PixelCase {
+  name: string;
+  draw: () => PixelImage;
+  layer?: PixelLayer;
+}
+
+/** Rasteriza no tamanho pedido, com alfa reta (o resvg devolve pré-multiplicada). */
+function raster(svg: string, scale: number, width: number, height: number): PixelImage {
+  const r = new Resvg(svg, { fitTo: { mode: "zoom", value: scale } }).render();
+  const pixels = r.pixels; // cada leitura de r.pixels copia a imagem inteira
+  const data = new Uint8Array(width * height * 4);
+  for (let y = 0; y < Math.min(height, r.height); y++)
+    for (let x = 0; x < Math.min(width, r.width); x++) {
+      const from = (y * r.width + x) * 4;
+      const to = (y * width + x) * 4;
+      const a = pixels[from + 3]!;
+      if (!a) continue;
+      for (let c = 0; c < 3; c++)
+        data[to + c] = Math.min(255, Math.round((pixels[from + c]! * 255) / a));
+      data[to + 3] = a;
+    }
+  return { width, height, data };
+}
+
+function characterCase(cat: Catalog, name: string, anim: string): PixelCase {
+  return {
+    name: `character_${name}_${anim}`,
+    draw: () => {
+      const ch = JSON.parse(readFileSync(join(FIXTURES, `${name}.json`), "utf8")) as Character;
+      const sheet = renderSheet(cat, ch, { height: 89, animations: [anim], snap: true });
+      const [w, h] = sheet.pages[0]!.size;
+      const N = PIXEL_SAMPLES;
+      return raster(sheet.pages[0]!.svg, sheet.scale * N, w * N, h * N);
+    },
+  };
+}
+
+function stageCase(stages: StageCatalog, theme: string, time: string, layer: string): PixelCase {
+  const scale = (60 / STAGE_H) * PIXEL_SAMPLES; // arte com 160×60 pixels
+  return {
+    name: `stage_${theme}_${time}_${layer}`,
+    draw: () =>
+      raster(
+        renderStageLayerSvg(stages, { format: "palito.stage/1", theme, time, seed: 42 }, layer),
+        scale,
+        STAGE_W * scale,
+        STAGE_H * scale,
+      ),
+    layer: { id: layer, sky: stages.themes[theme]!.times[time]!.sky },
+  };
+}
+
+/** Sorteio de poucas cores parecidas, cheias e translúcidas: força empates e blocos quase lisos. */
+function noiseCase(): PixelCase {
+  return {
+    name: "noise",
+    draw: () => {
+      const [width, height] = [256, 128];
+      const ink = parseInt(INK.slice(1), 16);
+      const palette = [ink, ink, ink - 0x010101, 0xe8443a, 0xe8443b, 0x3f6fa8, 0xffffff];
+      const alphas = [255, 255, 255, 254, 128, 127, 64, 0];
+      const rng = layerRng(7, 0);
+      const data = new Uint8Array(width * height * 4);
+      for (let y = 0; y < height; y++)
+        for (let x = 0; x < width; x++) {
+          // da esquerda para a direita, cada vez mais bagunçado
+          const wild = rng.next() * width < x;
+          const c = palette[wild ? rng.int(0, palette.length - 1) : 0]!;
+          const a = wild ? alphas[rng.int(0, alphas.length - 1)]! : 255;
+          if (a) data.set([c >> 16, (c >> 8) & 255, c & 255, a], (y * width + x) * 4);
+        }
+      return { width, height, data };
+    },
+  };
+}
+
+/** 4096 cores (16 níveis de cada canal), um bloco liso para cada: prova a conta da cor mais próxima. */
+function colorsCase(): PixelCase {
+  return {
+    name: "colors",
+    draw: () => {
+      const side = 64 * PIXEL_SAMPLES;
+      const data = new Uint8Array(side * side * 4);
+      for (let y = 0; y < side; y++)
+        for (let x = 0; x < side; x++) {
+          const i = Math.floor(y / PIXEL_SAMPLES) * 64 + Math.floor(x / PIXEL_SAMPLES);
+          data.set([(i >> 8) * 17, ((i >> 4) & 15) * 17, (i & 15) * 17, 255], (y * side + x) * 4);
+        }
+      return { width: side, height: side, data };
+    },
+  };
+}
+
+export function pixelCases(cat: Catalog, stages: StageCatalog): PixelCase[] {
+  return [
+    characterCase(cat, "kai", "walk"),
+    characterCase(cat, "nina", "land"),
+    characterCase(cat, "ozo", "punch"),
+    stageCase(stages, "city", "day", "sky"),
+    stageCase(stages, "city", "dusk", "sky"),
+    stageCase(stages, "city", "dusk", "near"),
+    stageCase(stages, "city", "night", "mid"),
+    stageCase(stages, "forest", "day", "clouds"),
+    stageCase(stages, "forest", "dusk", "far"),
+    stageCase(stages, "forest", "night", "sky"),
+    noiseCase(),
+    colorsCase(),
+  ];
+}
+
+interface Golden {
+  file: string;
+  data: Buffer;
+}
+
+/** Com `redraw`, rasteriza as entradas de novo; sem ele, converte as que estão guardadas. */
+function pixelGoldenEntries(cat: Catalog, stages: StageCatalog, redraw: boolean): Golden[] {
+  const out: Golden[] = [];
+  for (const c of pixelCases(cat, stages)) {
+    const input = join(GOLDEN, "pixel", c.name, "in.png");
+    if (!redraw && !existsSync(input)) {
+      out.push({ file: `pixel/${c.name}/in.png`, data: Buffer.alloc(0) });
+      continue;
+    }
+    const src = redraw ? c.draw() : decodePng(readFileSync(input));
+    if (redraw) out.push({ file: `pixel/${c.name}/in.png`, data: encodePng(src) });
+    for (const colors of PIXEL_GOLDEN_COLORS)
+      out.push({
+        file: `pixel/${c.name}/${colors}.png`,
+        data: encodePng(pixelArt(src, colors, c.layer)),
+      });
+  }
+  return out;
+}
+
+/** Texto igual, ou os mesmos pixels (os bytes do PNG variam com a versão do zlib). */
+function same(file: string, before: Buffer | null, after: Buffer): boolean {
+  if (!before || !after.length) return false;
+  if (!file.endsWith(".png")) return before.equals(after);
+  const [a, b] = [decodePng(before), decodePng(after)];
+  return a.width === b.width && Buffer.from(a.data).equals(Buffer.from(b.data));
+}
+
 function main(): void {
   const mode = process.argv[2];
   if (mode !== "--check" && mode !== "--update") {
@@ -43,12 +234,21 @@ function main(): void {
     process.exit(2);
   }
   const cat = JSON.parse(readFileSync(catPath, "utf8")) as Catalog;
-  const changed: { file: string; before: string | null; after: string }[] = [];
-  const entries = goldenEntries(cat);
-  for (const { file, svg } of entries) {
+  const changed: { file: string; before: Buffer | null; after: Buffer }[] = [];
+  const stages = JSON.parse(
+    readFileSync(join(ROOT, "assets/dist/stages.json"), "utf8"),
+  ) as StageCatalog;
+  const entries: Golden[] = [
+    ...[...goldenEntries(cat), ...stageGoldenEntries(stages)].map(({ file, svg }) => ({
+      file,
+      data: Buffer.from(svg),
+    })),
+    ...pixelGoldenEntries(cat, stages, mode === "--update"),
+  ];
+  for (const { file, data } of entries) {
     const path = join(GOLDEN, file);
-    const before = existsSync(path) ? readFileSync(path, "utf8") : null;
-    if (before !== svg) changed.push({ file, before, after: svg });
+    const before = existsSync(path) ? readFileSync(path) : null;
+    if (!same(file, before, data)) changed.push({ file, before, after: data });
   }
 
   if (mode === "--check") {
@@ -72,12 +272,18 @@ function main(): void {
   }
   console.log(`${changed.length} arquivo(s) escrito(s) de ${entries.length}.`);
   if (changed.length) {
-    const img = (svg: string | null): string =>
-      svg
-        ? `<img src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}" width="110">`
-        : "<i>novo</i>";
+    const img = (file: string, data: Buffer | null): string => {
+      if (!data) return "<i>novo</i>";
+      const png = file.endsWith(".png");
+      const type = png ? "image/png" : "image/svg+xml";
+      const size = png ? 'style="image-rendering:pixelated"' : 'width="110"';
+      return `<img src="data:${type};base64,${data.toString("base64")}" ${size}>`;
+    };
     const rows = changed
-      .map((c) => `<tr><td>${c.file}</td><td>${img(c.before)}</td><td>${img(c.after)}</td></tr>`)
+      .map(
+        (c) =>
+          `<tr><td>${c.file}</td><td>${img(c.file, c.before)}</td><td>${img(c.file, c.after)}</td></tr>`,
+      )
       .join("\n");
     writeFileSync(
       join(GOLDEN, "_diff.html"),

@@ -59,3 +59,5 @@ Trabalhe **em ordem**. Pegue a primeira tarefa `[ ]` da fase atual, conclua até
 - [ ] **5.3 Vista frontal** (do protótipo), para cutscenes e diálogos: `views.front` nas peças e slots próprios.
 - [ ] **5.4 Ossos extras** para capa e cabelo longo com balanço (camadas `chain` com 2–3 segmentos e atraso de fase).
 - [ ] **5.5 Paletas e skins prontas** (conjuntos de cores por tema).
+- [x] **5.6 Cenários em parallax** (`STAGES.md`): temas cidade e floresta com dia, entardecer e noite, gerados por semente. Seção "Cenários" na ferramenta web (prévia e `stage.json`), port GDScript com paridade, nó `PalitoStage` e `scenes/stage_demo.tscn` na demo.
+- [x] **5.7 Visual em pixel art** (`PIXEL_ART.md`): conversão do raster com todas as cores, 16 cores ou 4 tons, idêntica em TS e GDScript. `pixel_size` e `pixel_colors` em `PalitoCharacter` e `PalitoStage`, botões na ferramenta web (prévia, cenários e folha PNG) e tecla V na demo.

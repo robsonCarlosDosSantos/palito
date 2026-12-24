@@ -2,6 +2,7 @@
 import type { Character } from "@palito/core";
 import { clone } from "./character.ts";
 import type { Lang } from "./i18n.ts";
+import type { Look } from "./pixels.ts";
 
 export type Tab = "hair" | "hat" | "face" | "top" | "bottom" | "shoes" | "accessory" | "skin";
 
@@ -23,6 +24,8 @@ export interface State {
   onion: boolean;
   cast: SavedCharacter[];
   lang: Lang;
+  /** Visual das prévias e da folha PNG: vetor ou pixel art. Não entra no character.json. */
+  look: Look;
 }
 
 const KEY = "palito.web.v1";
@@ -86,8 +89,11 @@ export class Store {
 
   private persist(): void {
     try {
-      const { character, cast, lang, anim, speed, onion } = this.state;
-      localStorage.setItem(KEY, JSON.stringify({ character, cast, lang, anim, speed, onion }));
+      const { character, cast, lang, anim, speed, onion, look } = this.state;
+      localStorage.setItem(
+        KEY,
+        JSON.stringify({ character, cast, lang, anim, speed, onion, look }),
+      );
     } catch {
       /* armazenamento indisponível: segue sem salvar */
     }
@@ -95,7 +101,7 @@ export class Store {
 }
 
 export function loadPersisted(): Partial<
-  Pick<State, "character" | "cast" | "lang" | "anim" | "speed" | "onion">
+  Pick<State, "character" | "cast" | "lang" | "anim" | "speed" | "onion" | "look">
 > {
   try {
     return JSON.parse(localStorage.getItem(KEY) ?? "{}") as ReturnType<typeof loadPersisted>;

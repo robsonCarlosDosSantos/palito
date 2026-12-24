@@ -95,3 +95,50 @@ test("salvar no elenco e abrir pelo link", async ({ page }) => {
   await other.goto(url);
   await expect(other.getByLabel("Nome do personagem")).toHaveValue("Teste E2E");
 });
+
+test("pixel art: muda a prévia e a folha PNG, não o personagem", async ({ page }) => {
+  await page.getByRole("button", { name: "Copiar character.json" }).click();
+  const json = await page.locator("#out").inputValue();
+
+  const looks = page.locator("#looks");
+  await looks.getByRole("button", { name: "Pixel art, 16 cores" }).click();
+  await expect(page.locator("#stage")).toBeHidden();
+  const pixels = page.locator("#pixels");
+  await expect(pixels).toBeVisible();
+  const read = () =>
+    pixels.evaluate((c: HTMLCanvasElement) => {
+      const { data } = c.getContext("2d")!.getImageData(0, 0, c.width, c.height);
+      const px = new Uint32Array(data.buffer);
+      return {
+        size: [c.width, c.height],
+        colors: new Set(px).size,
+        alphas: [...new Set(px.map((v) => v >>> 24))].sort((a, b) => a - b),
+        image: c.toDataURL(),
+      };
+    });
+  await expect.poll(async () => (await read()).colors).toBeGreaterThan(3);
+  const first = await read();
+  expect(first.size).toEqual([55, 89]);
+  expect(first.colors).toBeLessThanOrEqual(17); // 16 cores e o vazio
+  expect(first.alphas).toEqual([0, 255]);
+  await expect.poll(async () => (await read()).image).not.toBe(first.image); // continua andando
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Baixar folha PNG" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/_pixel_sheet\.png$/);
+  await expect(page.locator("#out")).toHaveValue(/palito\.sheet/);
+  const meta = JSON.parse(await page.locator("#out").inputValue());
+  const png = readFileSync(await file.path());
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(meta.pages[0].size);
+  expect(meta).toMatchObject({ cell: [55, 89], origin: [28, 84] });
+
+  await page.getByRole("button", { name: "Copiar character.json" }).click();
+  expect(await page.locator("#out").inputValue()).toBe(json);
+
+  await page.reload();
+  await expect(pixels).toBeVisible();
+  await looks.getByRole("button", { name: "Vetor" }).click();
+  await expect(page.locator("#stage ellipse").first()).toBeVisible();
+  await expect(pixels).toBeHidden();
+});

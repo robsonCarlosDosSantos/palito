@@ -28,10 +28,26 @@ signal baked
 @export var use_cache: bool = true
 ## Animação tocada ao terminar o baking (se existir).
 @export var start_animation: StringName = &"idle"
+@export_group("Pixel art")
+## Quantos pixels de tela cada pixel da arte ocupa. 0 = vetor, liso. target_height continua sendo a altura
+## na tela. Use o mesmo valor em todos os personagens e no PalitoStage. Ver docs/PIXEL_ART.md.
+@export_range(0, 16, 1) var pixel_size: int = 0:
+	set(v):
+		pixel_size = maxi(0, v)
+		_queue_bake()
+## Só em pixel art: todas as cores do desenho, uma paleta de 16 ou 4 tons de verde.
+@export_enum("Todas as cores:0", "16 cores:16", "4 tons:4") var pixel_colors: int = 0:
+	set(v):
+		pixel_colors = v
+		_queue_bake()
+
+## Abaixo desta altura de arte o contorno come o desenho.
+const MIN_ART_HEIGHT := 72
 
 var _baker: PalitoBaker
 var _generation := 0
 var _queued := false
+var _forced_nearest := false
 var is_baked := false
 
 
@@ -42,6 +58,7 @@ func _ready() -> void:
 
 
 func _queue_bake() -> void:
+	update_configuration_warnings()
 	if _queued or not is_inside_tree():
 		return
 	_queued = true
@@ -56,7 +73,10 @@ func _bake() -> void:
 		_baker = PalitoBaker.new()
 	_generation += 1
 	var gen := _generation
-	var frames := await _baker.bake(character, {"height": target_height, "animations": animations, "use_cache": use_cache})
+	var frames := await _baker.bake(character, {
+		"height": target_height, "animations": animations, "use_cache": use_cache,
+		"pixel_size": pixel_size, "pixel_colors": pixel_colors,
+	})
 	if gen != _generation or frames == null:
 		return  # outro bake começou enquanto este rodava, ou falhou (erro já no log)
 	var current := animation
@@ -65,12 +85,26 @@ func _bake() -> void:
 	var meta: Dictionary = frames.get_meta("palito")
 	centered = false
 	offset = -Vector2(float(meta.origin[0]), float(meta.origin[1]))
+	if meta.has("pixel_size"):
+		texture_filter = TEXTURE_FILTER_NEAREST  # sem isto a ampliação borra os pixels
+	elif _forced_nearest:
+		texture_filter = TEXTURE_FILTER_PARENT_NODE
+	_forced_nearest = meta.has("pixel_size")
 	is_baked = true
 	if frames.has_animation(current) and was_playing:
 		play(current)
 	elif frames.has_animation(start_animation):
 		play(start_animation)
 	baked.emit()
+
+
+func _get_configuration_warnings() -> PackedStringArray:
+	var out := PackedStringArray()
+	if pixel_size > 0 and PalitoPixel.pixel_height(target_height, pixel_size) < MIN_ART_HEIGHT:
+		out.append("Com target_height %d e pixel_size %d o desenho tem só %d pixels de altura e perde os detalhes. Use target_height %d ou mais, ou um pixel_size menor." % [
+			target_height, pixel_size, PalitoPixel.pixel_height(target_height, pixel_size), MIN_ART_HEIGHT * pixel_size,
+		])
+	return out
 
 
 ## Altura da célula em px (útil para ajustar colisões).

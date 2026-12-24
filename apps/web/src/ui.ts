@@ -1,5 +1,7 @@
 // Interface do criador: palco animado, painel de peças, elenco e exportação. TS puro, sem framework.
 import { mountAuthoring } from "./authoring.ts";
+import { stages } from "./catalog.ts";
+import { mountStages } from "./stages.ts";
 import {
   characterCredits,
   creditsCsv,
@@ -27,6 +29,17 @@ import {
   type SingleCategory,
 } from "./character.ts";
 import { getLang, localName, setLang, t } from "./i18n.ts";
+import {
+  ART_HEIGHT,
+  crispZoom,
+  lookButtons,
+  lookColors,
+  lookTip,
+  pixelSheet,
+  rasterize,
+  type Look,
+  type PixelSheet,
+} from "./pixels.ts";
 import type { Store, Tab } from "./store.ts";
 
 const TABS: Tab[] = ["hair", "hat", "face", "top", "bottom", "shoes", "accessory", "skin"];
@@ -115,12 +128,14 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   root.innerHTML = `
   <header class="band"><div class="wrap">
     <div><h1 data-i18n="app.title"></h1><p data-i18n="app.subtitle"></p></div>
-    <nav class="row"><a href="#autoria" class="ghost" data-i18n="author.nav"></a><button id="lang" class="ghost"></button></nav>
+    <nav class="row"><a href="#cenarios" class="ghost" data-i18n="scene.nav"></a><a href="#autoria" class="ghost" data-i18n="author.nav"></a><button id="lang" class="ghost"></button></nav>
   </div></header>
   <main class="wrap studio">
     <section class="stagecol">
-      <div class="stagebox"><svg id="stage" viewBox="-10 -40 220 356" role="img"></svg></div>
+      <div class="stagebox"><svg id="stage" viewBox="-10 -40 220 356" role="img"></svg><canvas id="pixels" role="img"></canvas></div>
       <div class="row" id="anims" role="group"></div>
+      <div class="row" id="looks" role="group"></div>
+      <p class="muted" id="looktip"></p>
       <div class="row player">
         <button id="prev" class="icon">◀︎</button>
         <button id="play" class="icon"></button>
@@ -163,17 +178,20 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
       <button data-x="svg" data-i18n="export.svg"></button>
       <button data-x="png" data-i18n="export.png"></button>
       <label class="inline"><span data-i18n="export.height"></span>
-        <select id="sheeth"><option>96</option><option>128</option><option selected>178</option><option>356</option></select></label>
+        <select id="sheeth"><option>${ART_HEIGHT}</option><option>96</option><option>128</option><option selected>178</option><option>356</option></select></label>
       <button data-x="credits" data-i18n="export.credits"></button>
     </div>
     <p id="ok" class="ok" aria-live="polite"></p>
     <textarea id="out" readonly></textarea>
   </div></section>
+  <section class="scenes" id="cenarios"></section>
   <section class="authoring" id="autoria"></section>`;
 
   const $ = <T extends HTMLElement = HTMLElement>(id: string): T =>
     root.querySelector<T>(`#${id}`)!;
   const stage = root.querySelector<SVGSVGElement>("#stage")!;
+  const pixels = root.querySelector<HTMLCanvasElement>("#pixels")!;
+  const box = root.querySelector<HTMLElement>(".stagebox")!;
 
   const flash = (node: HTMLElement, text: string, ms = 1500): void => {
     node.textContent = text;
@@ -189,6 +207,8 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
       .forEach((n) => (n.textContent = t(n.dataset.i18n!)));
     $("lang").textContent = t("lang.switch");
     stage.setAttribute("aria-label", t("stage.label"));
+    pixels.setAttribute("aria-label", t("stage.label"));
+    $("looks").setAttribute("aria-label", t("look.label"));
     $("anims").setAttribute("aria-label", t("anim.label"));
     $("prev").setAttribute("aria-label", t("play.prev"));
     $("next").setAttribute("aria-label", t("play.next"));
@@ -216,28 +236,76 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
       : store.state.frame;
   };
 
+  // Em pixel art os quadros da animação atual são convertidos de uma vez, como no jogo.
+  let art: PixelSheet | null = null;
+  let artKey = "";
+  function updateArt(): void {
+    const colors = lookColors(store.state.look);
+    if (colors === null) return;
+    const { character } = store.state;
+    const id = currentAnim().id;
+    const key = JSON.stringify([character, id, colors]);
+    if (key === artKey) return;
+    artKey = key;
+    pixelSheet(cat, character, [id], ART_HEIGHT, colors)
+      .then((s) => {
+        if (key !== artKey) return; // outra mudança chegou antes
+        art = s;
+        fitPixels();
+        drawStage();
+      })
+      .catch((e: Error) => showError(t("error.render", { msg: e.message })));
+  }
+
+  /** Ampliação inteira: todos os pixels da arte ficam do mesmo tamanho na tela. */
+  function fitPixels(): void {
+    if (!art) return;
+    const [w, h] = art.meta.cell;
+    const zoom = crispZoom(box.clientHeight, h);
+    pixels.style.width = `${w * zoom}px`;
+    pixels.style.height = `${h * zoom}px`;
+  }
+  new ResizeObserver(fitPixels).observe(box);
+
+  function drawPixels(i: number, ghosts: number[]): void {
+    const page = art?.pages[0];
+    if (!page) return;
+    const [w, h] = art!.meta.cell;
+    if (i * w >= page.width) return; // folha da animação anterior: a nova já vem
+    if (pixels.width !== w) pixels.width = w;
+    if (pixels.height !== h) pixels.height = h;
+    const ctx = pixels.getContext("2d")!;
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalAlpha = 0.25;
+    for (const k of ghosts) ctx.drawImage(page, k * w, 0, w, h, 0, 0, w, h);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(page, i * w, 0, w, h, 0, 0, w, h);
+  }
+
   function drawStage(): void {
-    const { character, playing, onion } = store.state;
+    const { character, playing, onion, look } = store.state;
     const a = currentAnim();
     const n = frameCount(a);
     const i = currentIndex();
+    const nb = a.loop
+      ? [(i - 1 + n) % n, (i + 1) % n]
+      : [Math.max(0, i - 1), Math.min(n - 1, i + 1)];
+    const ghosts = onion ? nb.filter((k) => k !== i) : [];
+    $("frame").textContent = t("play.frame", { i: i + 1, n });
+    if (look !== "vector") {
+      drawPixels(i, ghosts);
+      return;
+    }
     try {
-      let svg = "";
-      if (onion) {
-        const nb = a.loop
-          ? [(i - 1 + n) % n, (i + 1) % n]
-          : [Math.max(0, i - 1), Math.min(n - 1, i + 1)];
-        for (const k of nb)
-          if (k !== i)
-            svg += `<g opacity=".25">${renderCharacter(cat, character, sampleFrame(a, k))}</g>`;
-      }
+      let svg = ghosts
+        .map((k) => `<g opacity=".25">${renderCharacter(cat, character, sampleFrame(a, k))}</g>`)
+        .join("");
       svg += renderCharacter(cat, character, playing ? sample(a, tNorm) : sampleFrame(a, i));
       stage.innerHTML = svg;
     } catch (e) {
       stage.innerHTML = "";
       showError(t("error.render", { msg: (e as Error).message }));
     }
-    $("frame").textContent = t("play.frame", { i: i + 1, n });
   }
 
   function loop(now: number): void {
@@ -254,7 +322,7 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   }
 
   function drawPlayer(): void {
-    const { playing, speed, onion } = store.state;
+    const { playing, speed, onion, look } = store.state;
     $("anims").innerHTML = anims
       .map(
         (a) =>
@@ -269,6 +337,10 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
     $<HTMLInputElement>("onion").checked = onion;
     $<HTMLButtonElement>("undo").disabled = !store.canUndo();
     $<HTMLButtonElement>("redo").disabled = !store.canRedo();
+    $("looks").innerHTML = lookButtons(look);
+    $("looktip").textContent = lookTip(look, "look.tip");
+    box.classList.toggle("pixel", look !== "vector");
+    updateArt();
     drawStage();
   }
 
@@ -399,7 +471,7 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
       const item = items[Number(b.dataset.cast)];
       if (item) {
         store.edit(toCharacterJson(item.ch));
-        stage.scrollIntoView({ behavior: opts.reducedMotion ? "auto" : "smooth", block: "center" });
+        box.scrollIntoView({ behavior: opts.reducedMotion ? "auto" : "smooth", block: "center" });
       }
     };
   }
@@ -416,28 +488,24 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   }
 
   async function exportPng(): Promise<void> {
-    const ch = store.state.character;
+    const { character: ch, look } = store.state;
     const height = Number($<HTMLSelectElement>("sheeth").value);
-    const sheet = renderSheet(cat, ch, { height, animations: anims.map((a) => a.id) });
-    const base = slugify(ch.name);
-    for (const [i, page] of sheet.pages.entries()) {
-      const url = URL.createObjectURL(new Blob([page.svg], { type: "image/svg+xml" }));
-      const img = new Image();
-      await new Promise<void>((res, rej) => {
-        img.onload = () => res();
-        img.onerror = () => rej(new Error("svg"));
-        img.src = url;
-      });
-      const canvas = el("canvas");
-      [canvas.width, canvas.height] = page.size;
-      canvas.getContext("2d")!.drawImage(img, 0, 0, page.size[0], page.size[1]);
-      URL.revokeObjectURL(url);
+    const ids = anims.map((a) => a.id);
+    const colors = lookColors(look);
+    let out: PixelSheet;
+    if (colors === null) {
+      const sheet = renderSheet(cat, ch, { height, animations: ids });
+      out = { pages: [], meta: sheet.meta };
+      for (const p of sheet.pages) out.pages.push(await rasterize(p.svg, p.size[0], p.size[1]));
+    } else out = await pixelSheet(cat, ch, ids, height, colors);
+    const base = `${slugify(ch.name)}${colors === null ? "" : "_pixel"}_sheet`;
+    for (const [i, canvas] of out.pages.entries()) {
       const blob = await new Promise<Blob>((res) => canvas.toBlob((b) => res(b!), "image/png"));
-      const file = sheet.pages.length > 1 ? `${base}_sheet_${i}.png` : `${base}_sheet.png`;
+      const file = out.pages.length > 1 ? `${base}_${i}.png` : `${base}.png`;
       download(file, blob);
       flash($("ok"), t("export.downloaded", { file }), 3000);
     }
-    $<HTMLTextAreaElement>("out").value = JSON.stringify(sheet.meta, null, 2);
+    $<HTMLTextAreaElement>("out").value = JSON.stringify(out.meta, null, 2);
   }
 
   root.querySelector(".export .row")!.addEventListener("click", (e) => {
@@ -494,6 +562,10 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
       tNorm = 0;
       store.set({ anim: b.dataset.anim!, frame: 0 });
     }
+  });
+  $("looks").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-look]");
+    if (b) store.set({ look: b.dataset.look as Look });
   });
   $("play").addEventListener("click", () => {
     if (store.state.playing) store.set({ playing: false, frame: currentIndex() });
@@ -586,6 +658,11 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   });
 
   // ---------- desenho ----------
+  /** A folha PNG segue a prévia: 89 px em pixel art, 178 em vetor (dá para trocar depois). */
+  function syncSheetHeight(): void {
+    $<HTMLSelectElement>("sheeth").value =
+      store.state.look === "vector" ? "178" : String(ART_HEIGHT);
+  }
   let prevState = store.state;
   function drawAll(): void {
     drawPanel();
@@ -597,13 +674,23 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
     prevState = s;
     if (p.character !== s.character || p.tab !== s.tab || p.accTarget !== s.accTarget) drawPanel();
     if (p.cast !== s.cast || p.lang !== s.lang) drawCast();
+    if (p.look !== s.look) syncSheetHeight();
     drawPlayer();
   });
 
   setLang(store.state.lang);
   drawTexts();
   drawAll();
+  syncSheetHeight();
   requestAnimationFrame(loop);
+
+  mountStages(root.querySelector<HTMLElement>("#cenarios")!, {
+    catalog: cat,
+    stages,
+    store,
+    animations: anims,
+    download: (name, data, type) => download(name, data, type),
+  });
 
   mountAuthoring(root.querySelector<HTMLElement>("#autoria")!, {
     catalog: cat,

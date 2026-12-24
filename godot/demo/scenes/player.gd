@@ -56,6 +56,13 @@ func set_character(data: PalitoCharacterData) -> void:
 	sprite.character = data
 
 
+## 0 = vetor; N = pixel art com pixels de N × N na tela. A altura do personagem não muda.
+func set_look(pixel_size: int, pixel_colors: int) -> void:
+	_bake_started = Time.get_ticks_usec()
+	sprite.pixel_size = pixel_size
+	sprite.pixel_colors = pixel_colors
+
+
 func _on_baked() -> void:
 	var ms := (Time.get_ticks_usec() - _bake_started) / 1000.0
 	var cached: bool = sprite._baker.last_stats.get("cached", false) if sprite._baker else false

@@ -160,6 +160,29 @@ input[type="text"] {
   width: 100%;
   height: clamp(340px, 60vh, 540px);
 }
+#pixels {
+  display: none;
+  image-rendering: pixelated;
+}
+.stagebox.pixel {
+  display: grid;
+  place-items: center;
+  height: calc(clamp(340px, 60vh, 540px) + 4px);
+}
+.stagebox.pixel #stage {
+  display: none;
+}
+.stagebox.pixel #pixels {
+  display: block;
+}
+#looktip,
+#s-looktip {
+  margin-top: 8px;
+}
+#looktip:empty,
+#s-looktip:empty {
+  display: none;
+}
 .player .icon {
   min-width: 48px;
 }
@@ -456,4 +479,66 @@ input[type="text"] {
 }
 .problems {
   color: light-dark(#b3261e, #ff8a80);
+}
+.scenes {
+  padding: 32px 0 8px;
+}
+.scene-controls {
+  align-items: center;
+  margin: 12px 0;
+}
+.scene-controls input[type="number"] {
+  width: 9em;
+}
+.scene-view {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1920 / 720;
+  overflow: hidden;
+  border: 3px solid var(--line);
+  border-radius: 16px;
+  margin: 12px 0;
+  background: var(--card);
+}
+.scene-layer {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+}
+.scene-actor {
+  position: absolute;
+}
+.scene-actor svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#s-pixels {
+  display: none;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  image-rendering: pixelated;
+}
+.scene-view.pixel {
+  aspect-ratio: auto;
+}
+.scene-view.pixel #s-pixels {
+  display: block;
+}
+.scene-view.pixel .scene-layer,
+.scene-view.pixel .scene-actor {
+  display: none;
+}
+.scene-json {
+  font:
+    13px/1.5 ui-monospace,
+    Menlo,
+    monospace;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  overflow-x: auto;
 }

@@ -31,6 +31,7 @@ if (!existsSync(catalog)) {
 mkdirSync(join(ADDON, "data"), { recursive: true });
 cpSync(catalog, join(ADDON, "data/catalog.json"));
 cpSync(join(ROOT, "assets/dist/CREDITS.csv"), join(ADDON, "data/CREDITS.csv"));
+cpSync(join(ROOT, "assets/dist/stages.json"), join(ADDON, "data/stages.json"));
 
 // O demo usa o addon por link simbólico (godot/demo/addons/palito → ../../addons/palito).
 const link = join(DEMO, "addons/palito");

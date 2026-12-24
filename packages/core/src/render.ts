@@ -2,6 +2,7 @@
 // Mudou a saída? Incremente RENDERER_VERSION, atualize o GDScript e os goldens no mesmo PR.
 import { cut, det, dk, fmt, INK, light, limb, line, LW, tube, type Vec } from "./math.ts";
 import { fps, frameCount, sampleFrame } from "./anim.ts";
+import { snapPose } from "./pixel.ts";
 import type {
   Animation,
   Catalog,
@@ -300,6 +301,8 @@ export interface SheetOptions {
   animations?: string[];
   view?: View;
   ids?: boolean;
+  /** Encaixa as poses na grade de pixels (modo pixel art, ver docs/PIXEL_ART.md). */
+  snap?: boolean;
 }
 
 export interface SheetAnimationMeta {
@@ -337,6 +340,7 @@ function sheetSvg(
   s: number,
   view: View,
   opts: RenderOptions,
+  snap: boolean,
 ): SheetPage {
   const cw = Math.ceil(220 * s);
   const chh = Math.ceil(356 * s);
@@ -348,7 +352,9 @@ function sheetSvg(
   let out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -40 ${fmt(W)} ${fmt(H)}" width="${fmt(W)}" height="${fmt(H)}">`;
   anims.forEach((anim, row) => {
     for (let i = 0; i < frameCount(anim); i++) {
-      out += `<g transform="translate(${fmt(i * ux)} ${fmt(row * uy)})">${renderCharacter(cat, ch, sampleFrame(anim, i), view, opts)}</g>`;
+      const pose = sampleFrame(anim, i);
+      const body = renderCharacter(cat, ch, snap ? snapPose(pose, 356 * s) : pose, view, opts);
+      out += `<g transform="translate(${fmt(i * ux)} ${fmt(row * uy)})">${body}</g>`;
     }
   });
   return { svg: out + "</svg>", size: [cols * cw, anims.length * chh] };
@@ -372,7 +378,7 @@ export function renderSheet(cat: Catalog, ch: Character, opts: SheetOptions): Sh
   const paged = cols * cw > MAX_TEXTURE || anims.length * chh > MAX_TEXTURE;
   const groups = paged ? anims.map((a) => [a]) : [anims];
   const ropts = { ids: opts.ids ?? false };
-  const pages = groups.map((g) => sheetSvg(cat, ch, g, s, view, ropts));
+  const pages = groups.map((g) => sheetSvg(cat, ch, g, s, view, ropts, opts.snap ?? false));
   const animations: Record<string, SheetAnimationMeta> = {};
   anims.forEach((a, i) => {
     animations[a.id] = {

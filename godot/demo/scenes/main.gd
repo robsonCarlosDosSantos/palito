@@ -1,12 +1,15 @@
 extends Node2D
 ## Demo de plataforma: chão, plataformas e 3 personagens de exemplo (troca com Tab ou 1–3),
-## mais os montados na tela de personalização (C), salvos em user://characters/.
+## mais os montados na tela de personalização (C), salvos em user://characters/. V troca o visual.
 
 const CHARACTERS: Array[String] = ["res://characters/leo.json", "res://characters/nina.json", "res://characters/kai.json"]
 const USER_CHARACTERS := "user://characters/"
+## Visuais da tecla V: nome, pixel_size e pixel_colors (docs/PIXEL_ART.md).
+const LOOKS: Array[Array] = [["vetor", 0, 0], ["pixel art", 2, 0], ["pixel art, 16 cores", 2, 16], ["pixel art, 4 tons", 2, 4]]
 
 ## Personagem para começar (a personalização põe aqui o que acabou de salvar).
 static var start_path := ""
+static var look := 0
 
 var _paths: Array[String] = []
 const GROUND_Y := 600.0
@@ -29,6 +32,7 @@ func _ready() -> void:
 	_build_level()
 	_build_hud()
 	player.character_ready.connect(_on_character_ready)
+	player.set_look(LOOKS[look][1], LOOKS[look][2])
 	_paths = CHARACTERS.duplicate()
 	if DirAccess.dir_exists_absolute(USER_CHARACTERS):
 		for f in DirAccess.get_files_at(USER_CHARACTERS):
@@ -46,6 +50,7 @@ func _setup_input() -> void:
 		"run": [KEY_SHIFT],
 		"switch_character": [KEY_TAB],
 		"customize": [KEY_C],
+		"switch_look": [KEY_V],
 	}
 	for action: String in map:
 		if not InputMap.has_action(action):
@@ -132,12 +137,15 @@ func _on_character_ready(char_name: String, ms: float, cached: bool) -> void:
 		print("PALITO_SELFCHECK %s %s %.0f ms, %d animações, catálogo %s" % ["ok" if ok else "fail", char_name, ms, frames.get_animation_names().size() if frames else 0, str(Palito.catalog.get("hash", "?")).left(19)])
 		get_tree().quit(0 if ok else 1)
 		return
-	_hud.text = "%s  (%s em %.0f ms)\n← → / A D andar · Shift correr · Espaço pular · Tab ou 1–9 trocar personagem · C personalizar" % [char_name, "cache" if cached else "gerado", ms]
+	_hud.text = "%s  (%s em %.0f ms)\n← → / A D andar · Shift correr · Espaço pular · Tab ou 1–9 trocar personagem · C personalizar · V visual: %s" % [char_name, "cache" if cached else "gerado", ms, LOOKS[look][0]]
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("switch_character"):
 		_select(_index + 1)
+	elif event.is_action_pressed("switch_look"):
+		look = (look + 1) % LOOKS.size()
+		player.set_look(LOOKS[look][1], LOOKS[look][2])
 	elif event.is_action_pressed("customize"):
 		get_tree().change_scene_to_file("res://scenes/customizer.tscn")
 	elif event is InputEventKey and event.pressed and not event.echo:

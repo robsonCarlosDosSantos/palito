@@ -1,8 +1,11 @@
 // Catálogo e exemplos. Em desenvolvimento, o plugin do Vite reconstrói o catálogo quando assets/src muda.
-import type { Catalog, Character } from "@palito/core";
+import type { Catalog, Character, StageCatalog } from "@palito/core";
 import catalogJson from "../../../assets/dist/catalog.json";
+import stagesJson from "../../../assets/dist/stages.json";
 
 export const catalog = catalogJson as unknown as Catalog;
+/** Temas de cenário (assets/dist/stages.json, gerado junto com o catálogo). */
+export const stages = stagesJson as unknown as StageCatalog;
 
 const exampleModules = import.meta.glob<Character>("../../../assets/src/examples/*.json", {
   eager: true,
