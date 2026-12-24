@@ -27,11 +27,13 @@ Os dois renderizadores seguem o **mesmo contrato** (`RENDERING_SPEC.md`) e são 
 
 Cenários seguem o mesmo caminho em paralelo (`STAGES.md`): `assets/src/stages/*.json` → `assets/dist/stages.json` → `renderStageLayer` (TS) ≡ `PalitoStageRenderer` (GDScript). A web exporta `stage.json` (tema, hora, semente) e o nó `PalitoStage` rasteriza as camadas em `Parallax2D`.
 
+O visual em **pixel art** (`PIXEL_ART.md`) é um passo a mais depois do raster, igual nos dois lados: `pixelArt` (TS) ≡ `PalitoPixel` (GDScript). É uma escolha do jogo e não entra nos JSONs.
+
 ## Pacotes e pastas
 
 | Caminho | Responsabilidade | Depende de |
 |---|---|---|
-| `packages/core` | Tipos, matemática do esqueleto, interpolação de animação, `renderCharacter()`, `renderSheet()` e o gerador de cenários (`stage.ts`). Puro, sem DOM. | nada |
+| `packages/core` | Tipos, matemática do esqueleto, interpolação de animação, `renderCharacter()`, `renderSheet()`, o gerador de cenários (`stage.ts`) e a conversão para pixel art (`pixel.ts`). Puro, sem DOM. | nada |
 | `packages/validate` | Sanitizador de SVG, validação dos schemas e montagem de uma peça (`buildAsset`). Sem `fs`: o mesmo código roda no build e no navegador. | `core`, `schemas` |
 | `apps/web` | Interface do criador, prévia animada, biblioteca de peças, exportação, cenários, modo de autoria de peças. | `core`, `validate`, `catalog.json` |
 | `assets/src` | Fonte das peças, animações e temas de cenário (`stages/`). Uma pasta por peça. | — |
@@ -90,4 +92,3 @@ Cenários seguem o mesmo caminho em paralelo (`STAGES.md`): `assets/src/stages/*
 
 - Rasterização vetorial a cada quadro no Godot.
 - Malha deformável (capas, saias longas que balançam). Planejado como ossos extras na Fase 5.
-- Visual de pixel art. Possível depois, rasterizando em escala inteira com filtro `nearest`.

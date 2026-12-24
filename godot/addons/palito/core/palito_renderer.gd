@@ -202,7 +202,7 @@ static func render_svg(cat: Dictionary, ch: Dictionary, pose: Dictionary, view: 
 	return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -40 220 356" width="220" height="356">' + render_character(cat, ch, pose, view, ids) + "</svg>"
 
 
-static func _sheet_page(cat: Dictionary, ch: Dictionary, anims: Array, s: float, view: String, ids: bool) -> Dictionary:
+static func _sheet_page(cat: Dictionary, ch: Dictionary, anims: Array, s: float, view: String, ids: bool, snap: bool) -> Dictionary:
 	var cw := ceili(220.0 * s)
 	var chh := ceili(356.0 * s)
 	var cols := 0
@@ -218,14 +218,16 @@ static func _sheet_page(cat: Dictionary, ch: Dictionary, anims: Array, s: float,
 		var anim: Dictionary = anims[row]
 		for i in PalitoAnim.frame_count(anim):
 			parts.append('<g transform="translate(%s %s)">' % [PalitoMath.fmt(i * ux), PalitoMath.fmt(row * uy)])
-			parts.append(render_character(cat, ch, PalitoAnim.sample_frame(anim, i), view, ids))
+			var pose := PalitoAnim.sample_frame(anim, i)
+			parts.append(render_character(cat, ch, PalitoPixel.snap_pose(pose, 356.0 * s) if snap else pose, view, ids))
 			parts.append("</g>")
 	parts.append("</svg>")
 	return {"svg": "".join(parts), "size": [cols * cw, anims.size() * chh]}
 
 
 ## Folha de sprites (§8–9): {scale, pages: [{svg, size}], meta}. anim_ids vazio = todas da vista, em ordem alfabética.
-static func render_sheet(cat: Dictionary, ch: Dictionary, anim_ids: PackedStringArray, view: String, height: float, ids: bool = false) -> Dictionary:
+## snap encaixa as poses na grade de pixels (modo pixel art, ver docs/PIXEL_ART.md).
+static func render_sheet(cat: Dictionary, ch: Dictionary, anim_ids: PackedStringArray, view: String, height: float, ids: bool = false, snap: bool = false) -> Dictionary:
 	var all: Dictionary = cat.animations.get(view, {})
 	var list := anim_ids
 	if list.is_empty():
@@ -254,7 +256,7 @@ static func render_sheet(cat: Dictionary, ch: Dictionary, anim_ids: PackedString
 	var pages: Array = []
 	var page_meta: Array = []
 	for g: Array in groups:
-		var page := _sheet_page(cat, ch, g, s, view, ids)
+		var page := _sheet_page(cat, ch, g, s, view, ids, snap)
 		pages.append(page)
 		page_meta.append({"size": page.size})
 	var anim_meta := {}

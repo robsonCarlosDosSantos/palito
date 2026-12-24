@@ -5,3 +5,4 @@ export type * from "./types.ts";
 export * from "./render.ts";
 export * from "./credits.ts";
 export * from "./stage.ts";
+export * from "./pixel.ts";

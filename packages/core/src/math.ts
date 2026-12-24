@@ -28,7 +28,7 @@ export function lum(h: string): number {
   return (r * 0.299 + g * 0.587 + b * 0.114) / 255;
 }
 
-function roundHalfAway(v: number): number {
+export function roundHalfAway(v: number): number {
   return Math.sign(v) * Math.floor(Math.abs(v) + 0.5);
 }
 

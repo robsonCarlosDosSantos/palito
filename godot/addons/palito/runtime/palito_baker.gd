@@ -4,7 +4,9 @@ extends RefCounted
 ## Ver docs/GODOT_INTEGRATION.md §Baker.
 
 const DEFAULT_ANIMATIONS: Array[String] = ["idle", "walk", "run", "jump_up", "jump_fall", "land", "punch", "wave"]
-const DEFAULTS := {"height": 96, "view": "side", "use_cache": true, "threaded": true}
+## pixel_size: 0 = vetor; N = pixel art com cada pixel da arte ocupando N px de tela (docs/PIXEL_ART.md).
+## pixel_colors: 0 = todas as cores, 16 ou 4.
+const DEFAULTS := {"height": 96, "view": "side", "use_cache": true, "threaded": true, "pixel_size": 0, "pixel_colors": 0}
 
 var catalog: Dictionary
 var cache: PalitoCache
@@ -30,11 +32,13 @@ func resolve_animations(requested: PackedStringArray, view: String) -> PackedStr
 	return out
 
 
-func cache_key(data: PalitoCharacterData, anims: PackedStringArray, height: int, view: String) -> String:
+func cache_key(data: PalitoCharacterData, anims: PackedStringArray, height: int, view: String, pixel_size: int = 0, pixel_colors: int = 0) -> String:
 	var parts := PackedStringArray([
 		"palito", str(PalitoRenderer.RENDERER_VERSION), str(catalog.get("hash", "")),
 		data.canonical_json(), ",".join(anims), str(height), view,
 	])
+	if pixel_size > 0:  # em vetor a chave é a mesma de antes do pixel art
+		parts.append_array(["pixel", str(PalitoPixel.PIXEL_VERSION), str(pixel_size), str(pixel_colors)])
 	return "\n".join(parts).sha256_text()
 
 
@@ -45,6 +49,8 @@ func bake(data: PalitoCharacterData, opts: Dictionary = {}) -> SpriteFrames:
 	o.merge(opts, true)
 	var height := int(o.height)
 	var view := str(o.view)
+	var pixel_size := maxi(0, int(o.pixel_size))
+	var pixel_colors := PalitoPixel.valid_colors(int(o.pixel_colors))
 	var anims := resolve_animations(PackedStringArray(o.get("animations", PackedStringArray())), view)
 	if anims.is_empty():
 		push_error("Palito: nenhuma animação para o baking")
@@ -55,12 +61,16 @@ func bake(data: PalitoCharacterData, opts: Dictionary = {}) -> SpriteFrames:
 		return null
 
 	var t0 := Time.get_ticks_usec()
-	var key := cache_key(data, anims, height, view)
+	var key := cache_key(data, anims, height, view, pixel_size, pixel_colors)
 	var entry: Dictionary = cache.load_entry(key) if o.use_cache else {}
 	last_stats = {"cached": not entry.is_empty(), "render": 0.0, "raster": 0.0}
 	if entry.is_empty():
 		var box := {}  # lambdas capturam locais por valor: o resultado volta por este container
-		var job := func() -> void: _render_and_raster(data.to_dict(), anims, view, height, box)
+		var job := func() -> void:
+			if pixel_size > 0:
+				_render_pixels(data.to_dict(), anims, view, height, pixel_size, pixel_colors, box)
+			else:
+				_render_and_raster(data.to_dict(), anims, view, height, box)
 		if o.threaded:
 			var task := WorkerThreadPool.add_task(job, false, "Palito bake")
 			var tree := Engine.get_main_loop() as SceneTree
@@ -109,11 +119,62 @@ func _render_and_raster(ch: Dictionary, anims: PackedStringArray, view: String, 
 	box.raster_ms = (Time.get_ticks_usec() - t1) / 1000.0
 
 
-## Uma ImageTexture por página e um AtlasTexture por quadro (thread principal).
+## Pixel art (docs/PIXEL_ART.md). Também fora da thread principal. Uma animação por vez, para o raster com
+## 4×4 amostras por pixel não ocupar memória demais; as linhas prontas são coladas numa folha só.
+func _render_pixels(ch: Dictionary, anims: PackedStringArray, view: String, height: int, pixel_size: int, pixel_colors: int, box: Dictionary) -> void:
+	var t0 := Time.get_ticks_usec()
+	var render_us := 0
+	var art_height := PalitoPixel.pixel_height(height, pixel_size)
+	var rows: Array[Image] = []
+	var meta := {}
+	var size := Vector2i.ZERO
+	for id in anims:
+		var t1 := Time.get_ticks_usec()
+		var sheet := PalitoRenderer.render_sheet(catalog, ch, PackedStringArray([id]), view, art_height, false, true)
+		render_us += Time.get_ticks_usec() - t1
+		var page: Dictionary = sheet.pages[0]
+		var row := PalitoPixel.rasterize(page.svg, sheet.scale, Vector2i(int(page.size[0]), int(page.size[1])), pixel_colors)
+		if row == null:
+			box.error = ERR_PARSE_ERROR
+			return
+		if meta.is_empty():
+			meta = sheet.meta
+		meta.animations[id] = sheet.meta.animations[id]
+		meta.animations[id].row = rows.size()
+		rows.append(row)
+		size = Vector2i(maxi(size.x, row.get_width()), size.y + row.get_height())
+	var images: Array[Image] = []
+	if size.y > PalitoRenderer.MAX_TEXTURE:  # não cabe numa textura: uma página por animação
+		images = rows
+		for i in anims.size():
+			meta.animations[anims[i]].merge({"page": i, "row": 0}, true)
+	else:
+		var img := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+		for i in rows.size():
+			img.blit_rect(rows[i], Rect2i(Vector2i.ZERO, rows[i].get_size()), Vector2i(0, i * rows[i].get_height()))
+		images.append(img)
+	# As medidas vão em px de tela, como em vetor; o pé cai num pixel inteiro da arte.
+	meta.cell = [int(meta.cell[0]) * pixel_size, int(meta.cell[1]) * pixel_size]
+	meta.origin = [roundf(meta.origin[0]) * pixel_size, roundf(meta.origin[1]) * pixel_size]
+	meta.pages = images.map(func(i: Image) -> Dictionary: return {"size": [i.get_width(), i.get_height()]})
+	meta.pixel_size = pixel_size
+	meta.pixel_colors = pixel_colors
+	box.images = images
+	box.meta = meta
+	box.render_ms = render_us / 1000.0
+	box.raster_ms = (Time.get_ticks_usec() - t0 - render_us) / 1000.0
+
+
+## Uma ImageTexture por página e um AtlasTexture por quadro (thread principal). Em pixel art a textura
+## fica no tamanho da arte e é só desenhada maior: não gasta memória de vídeo com a ampliação.
 static func build_sprite_frames(images: Array, meta: Dictionary) -> SpriteFrames:
 	var textures: Array[ImageTexture] = []
+	var pixel_size := int(meta.get("pixel_size", 0))
 	for img: Image in images:
-		textures.append(ImageTexture.create_from_image(img))
+		var tex := ImageTexture.create_from_image(img)
+		if pixel_size > 0:
+			tex.set_size_override(img.get_size() * pixel_size)
+		textures.append(tex)
 	var cw := float(meta.cell[0])
 	var chh := float(meta.cell[1])
 	var frames := SpriteFrames.new()

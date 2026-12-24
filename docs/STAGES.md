@@ -97,10 +97,11 @@ add_child(stage)
 - A posição do nó é o **topo da calçada** na borda esquerda. Um `PalitoCharacter` com a mesma altura de `position.y` pisa no chão.
 - Cada camada vira um `Parallax2D` interno (não vai para a cena salva) com `scroll_scale.x` da tabela, `repeat_size.x = 1920 × escala` e `repeat_times` do nó (3 por padrão; aumente para telas largas). Ele segue a `Camera2D` ativa.
 - Rasterização: `Image.load_svg_from_string(svg, target_height / 720)` numa thread. O cache fica em `user://palito_cache/`, com a chave formada por `STAGE_VERSION`, o hash de `stages.json`, o tema, a hora, a semente e a altura.
-- Sinal `baked` e `is_baked`. `PalitoStage.bake_layers(stage, altura, use_cache)` devolve as 5 `Image`, para quem quiser montar as camadas por conta própria.
+- **Pixel art:** `pixel_size` e `pixel_colors`, como no `PalitoCharacter` (`PIXEL_ART.md`). Use os mesmos valores nos dois. O chão continua na posição do nó.
+- Sinal `baked` e `is_baked`. `PalitoStage.bake_layers(stage, altura, use_cache, pixel_size, pixel_colors)` devolve as 5 `Image`, para quem quiser montar as camadas por conta própria (em pixel art, no tamanho da arte, sem a ampliação).
 - Ponha o `PalitoStage` antes dos personagens na árvore (ou com `z_index` menor) para ficar atrás deles.
 
-Demo: `res://scenes/stage_demo.tscn` (1, 2, 3 trocam a hora; T troca o tema; Espaço sorteia; Esc volta).
+Demo: `res://scenes/stage_demo.tscn` (1, 2, 3 trocam a hora; T troca o tema; V troca o visual; Espaço sorteia; Esc volta).
 
 ## Ferramenta web
 

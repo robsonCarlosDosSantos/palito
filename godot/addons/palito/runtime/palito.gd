@@ -26,7 +26,8 @@ func load_character(path_or_json: String) -> PalitoCharacterData:
 	return PalitoCharacterData.from_json(text)
 
 
-## SpriteFrames prontas (com cache). Use com await. opts: height, animations, view, use_cache.
+## SpriteFrames prontas (com cache). Use com await.
+## opts: height, animations, view, use_cache, pixel_size, pixel_colors (ver PalitoBaker.DEFAULTS).
 func bake(data: PalitoCharacterData, opts: Dictionary = {}) -> SpriteFrames:
 	if _baker == null:
 		_baker = PalitoBaker.new(catalog)

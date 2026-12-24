@@ -40,6 +40,18 @@ signal baked
 		for p in _layers:
 			p.repeat_times = v
 @export var use_cache: bool = true
+@export_group("Pixel art")
+## Quantos pixels de tela cada pixel da arte ocupa. 0 = vetor, liso. Use o mesmo valor nos personagens.
+## Ver docs/PIXEL_ART.md.
+@export_range(0, 16, 1) var pixel_size: int = 0:
+	set(v):
+		pixel_size = maxi(0, v)
+		_queue_bake()
+## Só em pixel art: todas as cores do desenho, uma paleta de 16 ou 4 tons de verde.
+@export_enum("Todas as cores:0", "16 cores:16", "4 tons:4") var pixel_colors: int = 0:
+	set(v):
+		pixel_colors = v
+		_queue_bake()
 
 var is_baked := false
 var _layers: Array[Parallax2D] = []
@@ -78,9 +90,13 @@ func to_stage() -> Dictionary:
 	return {"format": "palito.stage/1", "theme": theme, "time": time, "seed": stage_seed}
 
 
-## Escala do original (720 de altura) para target_height.
+## Escala do original (720 de altura) para a tela. Em pixel art a altura pode passar um pouco de
+## target_height, para a camada ter um número inteiro de pixels.
 func stage_scale() -> float:
-	return float(target_height) / float(PalitoStageRenderer.STAGE_H)
+	var height := target_height
+	if pixel_size > 0:
+		height = PalitoPixel.stage_pixel_height(target_height, pixel_size) * pixel_size
+	return float(height) / float(PalitoStageRenderer.STAGE_H)
 
 
 ## Largura de uma repetição do cenário, em pixels.
@@ -88,34 +104,50 @@ func stage_width() -> float:
 	return PalitoStageRenderer.STAGE_W * stage_scale()
 
 
-static func cache_key(stages: Dictionary, stage: Dictionary, height: int) -> String:
+static func cache_key(stages: Dictionary, stage: Dictionary, height: int, pixel_size: int = 0, pixel_colors: int = 0) -> String:
 	var parts := PackedStringArray([
 		"palito-stage", str(PalitoStageRenderer.STAGE_VERSION), str(stages.get("hash", "")),
 		str(stage.theme), str(stage.time), str(stage.seed), str(height),
 	])
+	if pixel_size > 0:  # em vetor a chave é a mesma de antes do pixel art
+		parts.append_array(["pixel", str(PalitoPixel.PIXEL_VERSION), str(pixel_size), str(pixel_colors)])
 	return "\n".join(parts).sha256_text()
 
 
 ## Rasteriza (ou lê do cache) as camadas na ordem de PalitoStageRenderer.LAYERS.
-static func bake_layers(stage: Dictionary, height: int, use_cache: bool = true) -> Array[Image]:
+## Em pixel art (pixel_size > 0) as imagens vêm no tamanho da arte, sem a ampliação.
+static func bake_layers(stage: Dictionary, height: int, use_cache: bool = true, pixel_size: int = 0, pixel_colors: int = 0) -> Array[Image]:
 	var stages := PalitoLibrary.stages()
 	var empty: Array[Image] = []
 	if stages.is_empty() or not PalitoStageRenderer.stage_problems(stages, stage).is_empty():
 		push_error("Palito: cenário inválido: %s" % "; ".join(PalitoStageRenderer.stage_problems(stages, stage)))
 		return empty
+	pixel_size = maxi(0, pixel_size)
+	pixel_colors = PalitoPixel.valid_colors(pixel_colors)
 	var cache := PalitoCache.new()
-	var key := cache_key(stages, stage, height)
+	var key := cache_key(stages, stage, height, pixel_size, pixel_colors)
 	if use_cache:
 		var entry := cache.load_entry(key)
 		if not entry.is_empty() and entry.images.size() == PalitoStageRenderer.LAYERS.size():
 			return entry.images
 	var box := {}
-	var scale := float(height) / float(PalitoStageRenderer.STAGE_H)
+	var art_height := PalitoPixel.stage_pixel_height(height, pixel_size) if pixel_size > 0 else height
+	var scale := float(art_height) / float(PalitoStageRenderer.STAGE_H)
+	var art_size := Vector2i(roundi(PalitoStageRenderer.STAGE_W * scale), art_height)
+	var sky: Array = stages.themes[stage.theme].times[stage.time].sky
 	var job := func() -> void:
 		var images: Array[Image] = []
 		for l: Dictionary in PalitoStageRenderer.LAYERS:
+			var svg := PalitoStageRenderer.render_layer_svg(stages, stage, l.id)
+			if pixel_size > 0:
+				var art := PalitoPixel.rasterize(svg, scale, art_size, pixel_colors, l.id, sky)
+				if art == null:
+					box.error = ERR_PARSE_ERROR
+					return
+				images.append(art)
+				continue
 			var img := Image.new()
-			var err := img.load_svg_from_string(PalitoStageRenderer.render_layer_svg(stages, stage, l.id), scale)
+			var err := img.load_svg_from_string(svg, scale)
 			if err != OK:
 				box.error = err
 				return
@@ -153,7 +185,7 @@ func _bake() -> void:
 	_generation += 1
 	var gen := _generation
 	is_baked = false
-	var images := await bake_layers(to_stage(), target_height, use_cache)
+	var images := await bake_layers(to_stage(), target_height, use_cache, pixel_size, pixel_colors)
 	if gen != _generation or images.is_empty():
 		return
 	for p in _layers:
@@ -169,7 +201,11 @@ func _bake() -> void:
 		p.repeat_times = repeat_times
 		var s := Sprite2D.new()
 		s.centered = false
-		s.texture = ImageTexture.create_from_image(images[i])
+		var tex := ImageTexture.create_from_image(images[i])
+		if pixel_size > 0:  # a textura fica no tamanho da arte e é só desenhada maior
+			tex.set_size_override(images[i].get_size() * pixel_size)
+			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		s.texture = tex
 		s.position = Vector2(0.0, -PalitoStageRenderer.STAGE_GROUND * k)
 		p.add_child(s)
 		add_child(p, false, Node.INTERNAL_MODE_FRONT)

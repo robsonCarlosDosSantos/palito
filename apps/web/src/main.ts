@@ -2,6 +2,7 @@ import "./style.css";
 import { catalog, examples } from "./catalog.ts";
 import { assertUsable, decodeShare, toCharacterJson } from "./character.ts";
 import { setLang, t, type Lang } from "./i18n.ts";
+import { LOOKS } from "./pixels.ts";
 import { loadPersisted, Store } from "./store.ts";
 import { mountApp } from "./ui.ts";
 
@@ -45,6 +46,7 @@ const store = new Store({
   onion: persisted.onion ?? false,
   cast: persisted.cast ?? [],
   lang,
+  look: LOOKS.find((l) => l === persisted.look) ?? "vector",
 });
 
 mountApp(document.getElementById("app")!, { catalog, examples, store, reducedMotion });

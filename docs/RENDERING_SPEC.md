@@ -201,6 +201,8 @@ Sem lista explícita, as animações vêm em ordem alfabética de id. `origin` n
 
 Rasterize com escala `s`. Assim cada célula ocupa exatamente `cw × ch` px, sem acumular desvio. O quadro `i` da linha `row` fica no retângulo `(i*cw, row*ch, cw, ch)`. A origem do personagem (pé) fica em `(110*s, 336*s)` dentro da célula.
 
+Com a opção `snap` (só no pixel art, `PIXEL_ART.md` §2), a pose de cada quadro passa antes por `snapPose(pose, target_height)`. O resto da folha é igual.
+
 Se `cols*cw` ou `rows*ch` passar de 16384 px, divida em **uma folha por animação** (páginas). Os metadados registram a página de cada animação.
 
 ## 9. Metadados da folha

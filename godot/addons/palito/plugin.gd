@@ -21,14 +21,10 @@ func _disable_plugin() -> void:
 
 
 func _enter_tree() -> void:
-	if not ProjectSettings.has_setting(PalitoPregen.SETTING_HEIGHTS):
-		ProjectSettings.set_setting(PalitoPregen.SETTING_HEIGHTS, PackedInt32Array(PalitoPregen.DEFAULT_HEIGHTS))
-	ProjectSettings.set_initial_value(PalitoPregen.SETTING_HEIGHTS, PackedInt32Array(PalitoPregen.DEFAULT_HEIGHTS))
-	ProjectSettings.add_property_info({"name": PalitoPregen.SETTING_HEIGHTS, "type": TYPE_PACKED_INT32_ARRAY})
-	if not ProjectSettings.has_setting(PalitoPregen.SETTING_SOURCE):
-		ProjectSettings.set_setting(PalitoPregen.SETTING_SOURCE, PalitoPregen.DEFAULT_SOURCE)
-	ProjectSettings.set_initial_value(PalitoPregen.SETTING_SOURCE, PalitoPregen.DEFAULT_SOURCE)
-	ProjectSettings.add_property_info({"name": PalitoPregen.SETTING_SOURCE, "type": TYPE_STRING, "hint": PROPERTY_HINT_DIR})
+	_add_setting(PalitoPregen.SETTING_HEIGHTS, PackedInt32Array(PalitoPregen.DEFAULT_HEIGHTS))
+	_add_setting(PalitoPregen.SETTING_SOURCE, PalitoPregen.DEFAULT_SOURCE, PROPERTY_HINT_DIR)
+	_add_setting(PalitoPregen.SETTING_PIXEL_SIZE, 0, PROPERTY_HINT_RANGE, "0,16,1")
+	_add_setting(PalitoPregen.SETTING_PIXEL_COLORS, 0, PROPERTY_HINT_ENUM, "Todas as cores:0,16 cores:16,4 tons:4")
 
 	_menu = PopupMenu.new()
 	_menu.add_item("Pré-gerar personagens…", ID_PREGEN)
@@ -42,6 +38,13 @@ func _enter_tree() -> void:
 	_dialog.title = "Pasta com os personagens (.json)"
 	_dialog.dir_selected.connect(_pregenerate)
 	EditorInterface.get_base_control().add_child(_dialog)
+
+
+func _add_setting(id: String, default: Variant, hint: PropertyHint = PROPERTY_HINT_NONE, hint_string: String = "") -> void:
+	if not ProjectSettings.has_setting(id):
+		ProjectSettings.set_setting(id, default)
+	ProjectSettings.set_initial_value(id, default)
+	ProjectSettings.add_property_info({"name": id, "type": typeof(default), "hint": hint, "hint_string": hint_string})
 
 
 func _exit_tree() -> void:
@@ -67,7 +70,11 @@ func _pregenerate(dir: String) -> void:
 	var hs := PalitoPregen.heights()
 	print("Palito: pré-gerando %s em %s px…" % [dir, hs])
 	var t0 := Time.get_ticks_msec()
-	var r: Dictionary = await PalitoPregen.run(dir, hs)
+	var r: Dictionary = await PalitoPregen.run(
+		dir, hs, PalitoCache.BAKED_DIR, PackedStringArray(),
+		int(ProjectSettings.get_setting(PalitoPregen.SETTING_PIXEL_SIZE, 0)),
+		int(ProjectSettings.get_setting(PalitoPregen.SETTING_PIXEL_COLORS, 0)),
+	)
 	for line: String in r.files:
 		print("  ", line)
 	for e: String in r.errors:

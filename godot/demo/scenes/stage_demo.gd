@@ -1,15 +1,19 @@
 extends Node2D
 ## Demo de cenário: a cidade em parallax com um personagem andando e a câmera atrás dele.
-## 1, 2, 3: dia, entardecer, noite. T: troca o tema. Espaço: sorteia outra semente. Esc: volta para a demo principal.
+## 1, 2, 3: dia, entardecer, noite. T: troca o tema. V: troca o visual (vetor ou pixel art).
+## Espaço: sorteia outra semente. Esc: volta para a demo principal.
 
 const CHARACTER := "res://characters/leo.json"
 const SPEED := 180.0
 const TIMES: Array[String] = ["day", "dusk", "night"]
+## Nome, pixel_size e pixel_colors: os mesmos valores no cenário e no personagem.
+const LOOKS: Array[Array] = [["vetor", 0, 0], ["pixel art", 2, 0], ["pixel art, 16 cores", 2, 16], ["pixel art, 4 tons", 2, 4]]
 
 var stage: PalitoStage
 var walker: PalitoCharacter
 var camera: Camera2D
 var hud: Label
+var look := 0
 
 
 func _ready() -> void:
@@ -58,6 +62,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			var themes: Array = PalitoLibrary.stages().get("themes", {}).keys()
 			themes.sort()
 			stage.theme = themes[(themes.find(stage.theme) + 1) % themes.size()]
+		KEY_V:
+			look = (look + 1) % LOOKS.size()
+			for node: Node2D in [stage, walker]:
+				node.set("pixel_size", LOOKS[look][1])
+				node.set("pixel_colors", LOOKS[look][2])
 		KEY_SPACE:
 			stage.stage_seed = randi_range(1, 999999)
 		KEY_ESCAPE:
@@ -69,4 +78,4 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _draw_hud() -> void:
-	hud.text = "Cenário: %s · %s · semente %d\n1/2/3: hora do dia   T: tema   Espaço: sortear   Esc: voltar" % [stage.theme, stage.time, stage.stage_seed]
+	hud.text = "Cenário: %s · %s · semente %d · %s\n1/2/3: hora do dia   T: tema   V: visual   Espaço: sortear   Esc: voltar" % [stage.theme, stage.time, stage.stage_seed, LOOKS[look][0]]

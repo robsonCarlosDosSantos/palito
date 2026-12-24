@@ -33,7 +33,7 @@ static func lum(h: String) -> float:
 	return (c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114) / 255.0
 
 
-static func _round_half_away(v: float) -> float:
+static func round_half_away(v: float) -> float:
 	return signf(v) * floorf(absf(v) + 0.5)
 
 
@@ -41,7 +41,7 @@ static func shade(h: String, a: float) -> String:
 	var out := "#"
 	for v in _channels(h):
 		var s: float = v + (255.0 - v) * a if a > 0.0 else v * (1.0 + a)
-		out += "%02x" % int(clampf(_round_half_away(s), 0.0, 255.0))
+		out += "%02x" % int(clampf(round_half_away(s), 0.0, 255.0))
 	return out
 
 

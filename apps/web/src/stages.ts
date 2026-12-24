@@ -16,6 +16,17 @@ import {
   type StageCatalog,
 } from "@palito/core";
 import { localName, t } from "./i18n.ts";
+import {
+  ART_HEIGHT,
+  crispZoom,
+  lookButtons,
+  lookColors,
+  lookTip,
+  pixelCanvas,
+  pixelSheet,
+  type Look,
+  type PixelSheet,
+} from "./pixels.ts";
 import type { Store } from "./store.ts";
 
 const STORAGE_KEY = "palito.stage";
@@ -23,6 +34,12 @@ const STORAGE_KEY = "palito.stage";
 const CAMERA_SPEED = 160;
 /** Personagem na prévia: altura da prancheta (356) em unidades do cenário. */
 const CHARACTER_SCALE = 0.55;
+/** Camadas em pixel art: a metade do cenário, como pixel_size = 2 num jogo de 720 px. */
+const SCENE_ART_SCALE = 0.5;
+const SCENE_ART_W = STAGE_W * SCENE_ART_SCALE;
+const SCENE_ART_H = STAGE_H * SCENE_ART_SCALE;
+/** Altura máxima da prévia em pixel art, em px de CSS. */
+const SCENE_ART_MAX = 560;
 const MAX_SEED = 4294967295;
 
 export interface StagesOptions {
@@ -97,9 +114,12 @@ export function mountStages(root: HTMLElement, opts: StagesOptions): void {
       <button id="s-shuffle" data-s="shuffle"></button>
       <label><span data-s="name"></span> <input id="s-name" maxlength="60"></label>
     </div>
+    <div class="row" id="s-looks" role="group"></div>
+    <p class="muted" id="s-looktip"></p>
     <div class="scene-view" id="s-view">
       ${STAGE_LAYERS.map((l) => `<div class="scene-layer" data-layer="${l.id}"></div>`).join("")}
       <div class="scene-actor" id="s-actor" aria-hidden="true"></div>
+      <canvas id="s-pixels" aria-hidden="true"></canvas>
     </div>
     <div class="row">
       <button id="s-play"></button>
@@ -115,6 +135,7 @@ export function mountStages(root: HTMLElement, opts: StagesOptions): void {
   const view = $("s-view");
   const layers = [...root.querySelectorAll<HTMLElement>(".scene-layer")];
   const actor = $("s-actor");
+  const pixels = $<HTMLCanvasElement>("s-pixels");
 
   function save(): void {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stage));
@@ -126,8 +147,10 @@ export function mountStages(root: HTMLElement, opts: StagesOptions): void {
     });
     view.setAttribute("aria-label", t("scene.view"));
     $("s-times").setAttribute("aria-label", t("scene.time"));
+    $("s-looks").setAttribute("aria-label", t("look.label"));
     $("s-play").textContent = t(playing ? "scene.pause" : "scene.play");
     drawControls();
+    drawLook();
   }
 
   function drawControls(): void {
@@ -160,6 +183,7 @@ export function mountStages(root: HTMLElement, opts: StagesOptions): void {
     layers.forEach((n, i) => (n.style.backgroundImage = `url("${layerUrls[i]}")`));
     drawControls();
     save();
+    void convertLayers();
   }
 
   // Personagem: quadros de walk (câmera andando) ou idle (parada), já em SVG.
@@ -174,6 +198,7 @@ export function mountStages(root: HTMLElement, opts: StagesOptions): void {
           renderSvg(catalog, ch, sampleFrame(actorAnim!, i), "side"),
         )
       : [];
+    void convertActor();
   }
   // Posição do personagem: pé (y = 296 na prancheta, 336 a partir do topo) na calçada, no centro.
   const k = CHARACTER_SCALE;
@@ -184,11 +209,106 @@ export function mountStages(root: HTMLElement, opts: StagesOptions): void {
     height: `${((356 * k) / STAGE_H) * 100}%`,
   });
 
+  // ---------- pixel art ----------
+  // Camadas e personagem já convertidos, desenhados num canvas só, na resolução da arte.
+  let artLayers: HTMLCanvasElement[] = [];
+  let artActor: PixelSheet | null = null;
+  let layersKey = "";
+  let actorKey = "";
+  const failed = (e: Error): void => status(t("error.render", { msg: e.message }));
+
+  /** Uma camada por vez: a página segue respondendo e a memória não acumula. */
+  async function convertLayers(): Promise<void> {
+    const colors = lookColors(store.state.look);
+    if (colors === null) return;
+    const current = stage;
+    const key = [current.theme, current.time, current.seed, colors].join("|");
+    if (key === layersKey) return;
+    layersKey = key;
+    const sky = stages.themes[current.theme]!.times[current.time]!.sky;
+    try {
+      const out: HTMLCanvasElement[] = [];
+      for (const { id } of STAGE_LAYERS) {
+        const svg = renderStageLayerSvg(stages, current, id);
+        out.push(await pixelCanvas(svg, SCENE_ART_W, SCENE_ART_H, colors, { id, sky }));
+        if (key !== layersKey) return; // outra mudança chegou antes
+      }
+      artLayers = out;
+    } catch (e) {
+      failed(e as Error);
+    }
+  }
+
+  async function convertActor(): Promise<void> {
+    const colors = lookColors(store.state.look);
+    if (colors === null || !actorAnim) return;
+    const ch = store.state.character;
+    const key = JSON.stringify([ch, actorAnim.id, colors]);
+    if (key === actorKey) return;
+    actorKey = key;
+    try {
+      const sheet = await pixelSheet(catalog, ch, [actorAnim.id], ART_HEIGHT, colors);
+      if (key === actorKey) artActor = sheet;
+    } catch (e) {
+      failed(e as Error);
+    }
+  }
+
+  /** Ampliação inteira: o canvas mostra tantos pixels de arte quantos couberem na largura. */
+  function fitPixels(): void {
+    const pixel = store.state.look !== "vector";
+    view.classList.toggle("pixel", pixel);
+    if (!pixel) {
+      view.style.height = "";
+      return;
+    }
+    const zoom = crispZoom(Math.min(SCENE_ART_MAX, view.clientWidth * 0.75), SCENE_ART_H);
+    pixels.width = Math.ceil(view.clientWidth / zoom);
+    pixels.height = SCENE_ART_H;
+    pixels.style.width = `${pixels.width * zoom}px`;
+    pixels.style.height = `${SCENE_ART_H * zoom}px`;
+    // a altura inclui a borda (box-sizing: border-box)
+    view.style.height = `${SCENE_ART_H * zoom + view.offsetHeight - view.clientHeight}px`;
+  }
+  new ResizeObserver(fitPixels).observe(view);
+
+  function drawPixels(now: number): void {
+    const ctx = pixels.getContext("2d")!;
+    ctx.clearRect(0, 0, pixels.width, pixels.height);
+    artLayers.forEach((img, i) => {
+      const offset = Math.floor(camera * STAGE_LAYERS[i]!.scroll * SCENE_ART_SCALE) % SCENE_ART_W;
+      for (let x = -offset; x < pixels.width; x += SCENE_ART_W) ctx.drawImage(img, x, 0);
+    });
+    if (!artActor) return;
+    const { cell, origin, animations: rows } = artActor.meta;
+    const [w, h] = cell;
+    const [ox, oy] = origin;
+    const { fps: rate, frames } = Object.values(rows)[0]!; // a folha tem uma animação só
+    const f = Math.floor((now / 1000) * rate) % frames;
+    const x = Math.round(pixels.width / 2) - ox;
+    const y = STAGE_GROUND * SCENE_ART_SCALE - oy;
+    ctx.drawImage(artActor.pages[0]!, f * w, 0, w, h, x, y, w, h);
+  }
+
+  function drawLook(): void {
+    const { look } = store.state;
+    $("s-looks").innerHTML = lookButtons(look);
+    $("s-looktip").textContent = lookTip(look, "look.sceneTip");
+    fitPixels();
+    void convertLayers();
+    void convertActor();
+  }
+
   let shownFrame = -1;
   function tick(now: number): void {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (playing) camera += CAMERA_SPEED * dt;
+    if (store.state.look !== "vector") {
+      drawPixels(now);
+      requestAnimationFrame(tick);
+      return;
+    }
     const px = view.clientHeight / STAGE_H;
     layers.forEach((n, i) => {
       const x = -((camera * STAGE_LAYERS[i]!.scroll) % STAGE_W) * px;
@@ -221,6 +341,10 @@ export function mountStages(root: HTMLElement, opts: StagesOptions): void {
     const v = Math.floor(Number((e.target as HTMLInputElement).value));
     if (Number.isFinite(v) && v >= 0 && v <= MAX_SEED) stage = { ...stage, seed: v };
     drawLayers();
+  });
+  $("s-looks").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-look]");
+    if (b) store.set({ look: b.dataset.look as Look });
   });
   $("s-shuffle").addEventListener("click", () => {
     stage = { ...stage, seed: randomSeed() };
@@ -266,6 +390,7 @@ export function mountStages(root: HTMLElement, opts: StagesOptions): void {
 
   let lang = store.state.lang;
   let character = store.state.character;
+  let look = store.state.look;
   store.subscribe((s) => {
     if (s.lang !== lang) {
       lang = s.lang;
@@ -275,6 +400,10 @@ export function mountStages(root: HTMLElement, opts: StagesOptions): void {
       character = s.character;
       drawActor();
       shownFrame = -1;
+    }
+    if (s.look !== look) {
+      look = s.look;
+      drawLook();
     }
   });
 

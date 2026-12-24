@@ -147,7 +147,16 @@ stage.position = Vector2(0, 600)
 add_child(stage)
 ```
 
-Exemplo pronto: `godot/demo/scenes/stage_demo.tscn` (1, 2, 3 trocam a hora; T troca o tema; Espaço sorteia outro cenário). Detalhes em `docs/STAGES.md`.
+Exemplo pronto: `godot/demo/scenes/stage_demo.tscn` (1, 2, 3 trocam a hora; T troca o tema; V troca o visual; Espaço sorteia outro cenário). Detalhes em `docs/STAGES.md`.
+
+## Visual em pixel art
+
+O mesmo personagem e o mesmo cenário também podem aparecer em **pixel art**, com todas as cores, com 16 cores ou com 4 tons de verde. Os arquivos JSON não mudam: o visual é escolhido no jogo.
+
+- **Na ferramenta web:** os botões **Vetor**, **Pixel art**, **Pixel art, 16 cores** e **Pixel art, 4 tons**, embaixo do personagem e em **Cenários**, mudam a prévia e a folha PNG.
+- **No Godot:** no Inspector do `PalitoCharacter`, abra o grupo **Pixel art**, ponha **Pixel Size** em 2 e **Target Height** em 178. No `PalitoStage`, use o mesmo **Pixel Size**. Para voltar ao vetor, **Pixel Size** 0.
+
+Para ver funcionando, aperte **V** na demo (`godot/demo`). Tamanhos recomendados e configuração da tela em `docs/PIXEL_ART.md`.
 
 ## Licença
 
