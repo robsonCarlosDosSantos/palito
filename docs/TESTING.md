@@ -8,6 +8,7 @@
 | Schemas e build do catálogo | vitest + ajv | `tools/test/` | `npm test` |
 | Golden SVG (TS) | vitest | `tests/golden/` | `npm run golden:check` |
 | Paridade GDScript × golden | Godot headless | `godot/demo/tests/` | `npm run test:godot` |
+| Objetos (sorteio, desenho, nó, colisão) | vitest + Godot headless | `packages/core/test/prop.test.ts`, `godot/demo/tests/test_prop.gd` | `npm test`, `npm run test:godot` |
 | Cenários (sorteio, camadas, nó) | vitest + Godot headless | `packages/core/test/stage.test.ts`, `godot/demo/tests/test_stage_parity.gd` | `npm test`, `npm run test:godot` |
 | Pixel art (conversão, nós) | vitest + golden + Godot headless | `packages/core/test/pixel.test.ts`, `tests/golden/pixel/`, `godot/demo/tests/test_pixel.gd` | `npm test`, `golden:check`, `npm run test:godot` |
 | Migração do protótipo | Node + resvg | `tools/proto-compare.ts` | `npm run proto:compare` (Fase 1) |
@@ -41,6 +42,8 @@ equal(a, b): textos idênticos e |na - nb| <= 0.11 para cada número
 Por que 0,11? Diferenças de arredondamento perto de `x.x5` podem mudar uma casa decimal. Mais do que isso indica bug.
 
 `res://tests/test_stage_parity.gd` faz o mesmo com os goldens de cenário (`tests/golden/stages/`, `STAGES.md`). Ele também confere os primeiros estados do sorteio, rasteriza as 5 camadas a 90 px e monta um `PalitoStage`.
+
+`res://tests/test_prop.gd` compara 24 sementes de cada tipo de objeto com `tests/golden/props/` (`PROPS.md`), monta um `PalitoProp` em vetor e em pixel art e solta um corpo contra o caixote para provar a colisão.
 
 `res://tests/test_pixel.gd` compara a conversão para pixel art com `tests/golden/pixel/` **sem tolerância**: as duas implementações recebem a mesma imagem (`in.png`) e só fazem contas inteiras (`PIXEL_ART.md` §Testes).
 

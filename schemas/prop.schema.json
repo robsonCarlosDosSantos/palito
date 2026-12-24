@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:palito:schema:prop",
+  "title": "Objeto de cenário do Palito (prop.json)",
+  "description": "Só escolhas: o jogo desenha o objeto a partir do tipo e da semente. Ver docs/PROPS.md.",
+  "type": "object",
+  "required": ["format", "kind", "seed"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "palito.prop/1" },
+    "kind": { "$ref": "urn:palito:schema:asset#/$defs/id" },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "lit": { "type": "boolean" }
+  }
+}

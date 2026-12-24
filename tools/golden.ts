@@ -1,5 +1,6 @@
 // Goldens do renderizador TS: tests/golden/<personagem>/<animação>_<quadro>.svg (quadros 0, 2, 4, 6
-// que existam na animação), stages/ (camadas dos cenários) e pixel/ (conversão para pixel art).
+// que existam na animação), stages/ (camadas dos cenários), props/ (objetos) e pixel/ (conversão para
+// pixel art).
 // Uso: npm run golden:check   (compara texto ou pixels exatos; sai com 1 se algo mudou)
 //      npm run golden:update  (reescreve, lista os arquivos e gera tests/golden/_diff.html)
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -7,11 +8,14 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
 import {
+  drawProp,
+  fmt,
   frameCount,
   INK,
   layerRng,
   PIXEL_SAMPLES,
   pixelArt,
+  PROP_KINDS,
   renderSheet,
   renderStageLayerSvg,
   renderSvg,
@@ -52,6 +56,31 @@ export function stageGoldenEntries(stages: StageCatalog): { file: string; svg: s
               ) + "\n",
           });
   return out;
+}
+
+/** Objetos por tipo: as sementes 1 a 24, com a luz acesa nas múltiplas de 4. */
+export const GOLDEN_PROP_SEEDS = 24;
+
+/**
+ * tests/golden/props/<tipo>.svg: uma linha por semente, com a área e a caixa de colisão no id do grupo,
+ * para o Godot conferir tudo de uma vez.
+ */
+export function propGoldenEntries(): { file: string; svg: string }[] {
+  return PROP_KINDS.map(({ id }) => {
+    const lines: string[] = [];
+    const [cw, ch, cols] = [880, 660, 6];
+    for (let seed = 1; seed <= GOLDEN_PROP_SEEDS; seed++) {
+      const d = drawProp({ format: "palito.prop/1", kind: id, seed, lit: seed % 4 === 0 });
+      const at = `${(((seed - 1) % cols) + 0.5) * cw} ${(Math.floor((seed - 1) / cols) + 1) * ch}`;
+      const rects = [d.box, d.solid].map((r) => (r ? r.map(fmt).join(" ") : "none")).join(" | ");
+      lines.push(`<g transform="translate(${at})" id="${rects}">${d.svg}</g>`);
+    }
+    const [w, h] = [cols * cw, Math.ceil(GOLDEN_PROP_SEEDS / cols) * ch + 20];
+    return {
+      file: `props/${id}.svg`,
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">\n${lines.join("\n")}\n</svg>\n`,
+    };
+  });
 }
 
 export function goldenEntries(cat: Catalog): { file: string; svg: string }[] {
@@ -239,10 +268,12 @@ function main(): void {
     readFileSync(join(ROOT, "assets/dist/stages.json"), "utf8"),
   ) as StageCatalog;
   const entries: Golden[] = [
-    ...[...goldenEntries(cat), ...stageGoldenEntries(stages)].map(({ file, svg }) => ({
-      file,
-      data: Buffer.from(svg),
-    })),
+    ...[...goldenEntries(cat), ...stageGoldenEntries(stages), ...propGoldenEntries()].map(
+      ({ file, svg }) => ({
+        file,
+        data: Buffer.from(svg),
+      }),
+    ),
     ...pixelGoldenEntries(cat, stages, mode === "--update"),
   ];
   for (const { file, data } of entries) {

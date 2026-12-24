@@ -22,7 +22,8 @@ godot/addons/palito/
 │  ├─ palito_anim.gd            # amostragem e interpolação
 │  ├─ palito_renderer.gd        # render_character(), render_sheet()
 │  ├─ palito_pixel.gd           # raster → pixel art (PIXEL_ART.md)
-│  └─ palito_stage_renderer.gd  # camadas de cenário (STAGES.md)
+│  ├─ palito_stage_renderer.gd  # camadas de cenário (STAGES.md)
+│  └─ palito_prop_renderer.gd   # objetos de cenário (PROPS.md)
 ├─ runtime/
 │  ├─ palito.gd                 # autoload: catálogo + API de alto nível
 │  ├─ palito_baker.gd           # rasterização, cache, SpriteFrames
@@ -32,7 +33,8 @@ godot/addons/palito/
 │  └─ palito_pregen.gd          # pré-geração para res://palito_baked/ (usada pelo menu)
 ├─ nodes/
 │  ├─ palito_character.gd       # class_name PalitoCharacter extends AnimatedSprite2D (@tool)
-│  └─ palito_stage.gd           # class_name PalitoStage extends Node2D (@tool): fundo em Parallax2D
+│  ├─ palito_stage.gd           # class_name PalitoStage extends Node2D (@tool): fundo em Parallax2D
+│  └─ palito_prop.gd            # class_name PalitoProp extends Node2D (@tool): objeto com colisão
 └─ data/
    ├─ catalog.json              # gerado por npm run sync:godot. NÃO EDITAR
    ├─ stages.json               # temas de cenário, idem

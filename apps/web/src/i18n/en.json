@@ -27,6 +27,7 @@
   "look.pixel4": "Pixel art, 4 shades",
   "look.tip": "In Godot: on PalitoCharacter, pixel_size = 2{colors} and target_height = 178. The character.json stays the same.",
   "look.sceneTip": "In Godot: pixel_size = 2{colors} on PalitoStage and on the characters. The stage.json stays the same.",
+  "look.propTip": "In Godot: pixel_size = 2{colors} on PalitoProp and on the characters. The prop.json stays the same.",
   "actions.name": "Character name",
   "actions.save": "Save to cast",
   "actions.saved": "Saved!",
@@ -115,5 +116,18 @@
   "scene.pause": "Stop camera",
   "scene.copy": "Copy stage.json",
   "scene.download": "Download stage.json",
-  "scene.copied": "stage.json copied."
+  "scene.copied": "stage.json copied.",
+  "prop.nav": "Props",
+  "prop.title": "Props",
+  "prop.hint": "Props to place in the stage: pick a kind and a seed. The same seed always makes the same prop, at the characters' scale. The game only needs prop.json: the PalitoProp node draws it and creates the collision.",
+  "prop.seed": "Prop seed",
+  "prop.shuffle": "Shuffle props",
+  "prop.lit": "Light on",
+  "prop.solid": "Show collision",
+  "prop.isSolid": "Solid: the character stops at it and can stand on top.",
+  "prop.isDecor": "Decoration: the character walks in front, no collision.",
+  "prop.view": "Preview: {name} next to the character",
+  "prop.copy": "Copy prop.json",
+  "prop.download": "Download prop.json",
+  "prop.copied": "prop.json copied."
 }

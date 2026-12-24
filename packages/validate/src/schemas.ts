@@ -6,16 +6,19 @@ import animationSchema from "../../../schemas/animation.schema.json" with { type
 import assetSchema from "../../../schemas/asset.schema.json" with { type: "json" };
 import catalogSchema from "../../../schemas/catalog.schema.json" with { type: "json" };
 import characterSchema from "../../../schemas/character.schema.json" with { type: "json" };
+import propSchema from "../../../schemas/prop.schema.json" with { type: "json" };
 import stageSchema from "../../../schemas/stage.schema.json" with { type: "json" };
 import stageThemeSchema from "../../../schemas/stage_theme.schema.json" with { type: "json" };
 
-export type SchemaName = "asset" | "animation" | "character" | "catalog" | "stage" | "stage_theme";
+export type SchemaName =
+  "asset" | "animation" | "character" | "catalog" | "prop" | "stage" | "stage_theme";
 
 export const SCHEMA_NAMES: readonly SchemaName[] = [
   "asset",
   "animation",
   "character",
   "catalog",
+  "prop",
   "stage",
   "stage_theme",
 ];
@@ -25,6 +28,7 @@ const SCHEMAS: Record<SchemaName, object> = {
   animation: animationSchema,
   character: characterSchema,
   catalog: catalogSchema,
+  prop: propSchema,
   stage: stageSchema,
   stage_theme: stageThemeSchema,
 };
@@ -64,6 +68,7 @@ export function createValidators(): Record<SchemaName, Validator> {
     animation: wrap("animation"),
     character: wrap("character"),
     catalog: wrap("catalog"),
+    prop: wrap("prop"),
     stage: wrap("stage"),
     stage_theme: wrap("stage_theme"),
   };

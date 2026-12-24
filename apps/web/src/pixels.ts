@@ -30,7 +30,7 @@ export function lookButtons(current: Look): string {
 }
 
 /** Como ligar o visual atual no Godot. */
-export function lookTip(look: Look, key: "look.tip" | "look.sceneTip"): string {
+export function lookTip(look: Look, key: "look.tip" | "look.sceneTip" | "look.propTip"): string {
   const colors = lookColors(look);
   if (colors === null) return "";
   return t(key, { colors: colors ? `, pixel_colors = ${colors}` : "" });

@@ -27,6 +27,7 @@
   "look.pixel4": "Pixel art, 4 tons",
   "look.tip": "No Godot: no PalitoCharacter, pixel_size = 2{colors} e target_height = 178. O character.json é o mesmo.",
   "look.sceneTip": "No Godot: pixel_size = 2{colors} no PalitoStage e nos personagens. O stage.json é o mesmo.",
+  "look.propTip": "No Godot: pixel_size = 2{colors} no PalitoProp e nos personagens. O prop.json é o mesmo.",
   "actions.name": "Nome do personagem",
   "actions.save": "Salvar no elenco",
   "actions.saved": "Salvo!",
@@ -115,5 +116,18 @@
   "scene.pause": "Parar câmera",
   "scene.copy": "Copiar stage.json",
   "scene.download": "Baixar stage.json",
-  "scene.copied": "stage.json copiado."
+  "scene.copied": "stage.json copiado.",
+  "prop.nav": "Objetos",
+  "prop.title": "Objetos",
+  "prop.hint": "Objetos para pôr no cenário: escolha o tipo e uma semente. A mesma semente sempre gera o mesmo objeto, na escala dos personagens. O jogo só precisa do prop.json: o nó PalitoProp desenha e cria a colisão.",
+  "prop.seed": "Semente do objeto",
+  "prop.shuffle": "Sortear objetos",
+  "prop.lit": "Luz acesa",
+  "prop.solid": "Mostrar colisão",
+  "prop.isSolid": "Sólido: o personagem para nele e pode subir em cima.",
+  "prop.isDecor": "Enfeite: o personagem passa na frente, sem colisão.",
+  "prop.view": "Prévia: {name} ao lado do personagem",
+  "prop.copy": "Copiar prop.json",
+  "prop.download": "Baixar prop.json",
+  "prop.copied": "prop.json copiado."
 }

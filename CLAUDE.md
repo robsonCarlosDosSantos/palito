@@ -16,6 +16,7 @@ Uma ferramenta web cria e testa personagens; o jogo recebe só um JSON e **gera 
 | testes | `docs/TESTING.md` |
 | adicionar peças/licenças | `docs/CONTRIBUTING_ASSETS.md` |
 | cenários (fundos em parallax) | `docs/STAGES.md` |
+| objetos de cenário (caixote, poste, carro…) | `docs/PROPS.md` |
 | visual em pixel art (conversão, paletas) | `docs/PIXEL_ART.md` ← contrato, igual em TS e GDScript |
 | o que fazer agora | `docs/ROADMAP.md` (pegue a primeira tarefa não concluída da fase atual) |
 
