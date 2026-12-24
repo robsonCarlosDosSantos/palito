@@ -1,0 +1,60 @@
+{
+  "id": "space_suit",
+  "category": "top",
+  "name": {
+    "pt-BR": "Traje espacial",
+    "en": "Space suit"
+  },
+  "colorable": true,
+  "default_color": "#ffffff",
+  "tags": [
+    "long_sleeves",
+    "kind_astronaut"
+  ],
+  "layers": [
+    {
+      "slot": "arm_far_garment",
+      "type": "sleeve",
+      "limb": "arm_far",
+      "length": 1.75,
+      "width": 15,
+      "cuff": {
+        "from": 1.45,
+        "to": 1.75,
+        "extra_width": 4
+      }
+    },
+    {
+      "slot": "top",
+      "type": "svg",
+      "views": {
+        "side": "side.svg"
+      }
+    },
+    {
+      "slot": "arm_near_garment",
+      "type": "sleeve",
+      "limb": "arm_near",
+      "length": 1.75,
+      "width": 15,
+      "cuff": {
+        "from": 1.45,
+        "to": 1.75,
+        "extra_width": 4
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}

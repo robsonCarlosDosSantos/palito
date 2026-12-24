@@ -11,6 +11,9 @@
     {
       "slot": "hair_back",
       "type": "svg",
+      "hidden_by": [
+        "covers_head"
+      ],
       "views": {
         "side": "side_back.svg"
       }

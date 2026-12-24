@@ -1,0 +1,34 @@
+{
+  "id": "zombie",
+  "category": "face",
+  "name": {
+    "pt-BR": "Zumbi",
+    "en": "Zombie"
+  },
+  "colorable": false,
+  "tags": [
+    "kind_zombie"
+  ],
+  "layers": [
+    {
+      "slot": "face",
+      "type": "svg",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}

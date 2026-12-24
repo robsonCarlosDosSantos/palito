@@ -64,15 +64,29 @@ func run() -> Dictionary:
 	_check(not ed.has_accessory("scarf") and ed.has_accessory("backpack"), "desliga acessório")
 	ed.set_color("skin", "#8a5a3b")
 	_check(PalitoCharacterData.color_hex(ed.skin) == "#8a5a3b", "cor da pele")
+	_check(not ed.to_dict().parts.has("species"), "sem tipo, o JSON não ganha chave nova")
+	ed.set_part(cat, "species", "cat")
+	_check(ed.to_dict().parts.species == {"id": "cat", "color": "#f7a8b8"}, "set_part liga o tipo")
+	_check(ed.skin_palette(cat).has("#ff9f4a") and not leo.skin_palette(cat).has("#ff9f4a"), "tons do conjunto só com ele em uso")
 	_check(ed.validate(cat).is_empty(), "personagem editado continua válido")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var ok_random := true
-	for i in 30:
+	var seen_kinds := {}
+	for i in 150:
 		var r := PalitoCharacterData.random(cat, rng)
 		if not r.validate(cat).is_empty():
 			ok_random = false
-	_check(ok_random, "30 personagens sorteados são válidos")
+		var kinds := {}
+		for c in PalitoCharacterData.SINGLE_CATEGORIES:
+			if r.parts.get(c) is Dictionary:
+				kinds[PalitoCharacterData.kind_of(cat, r.parts[c].id)] = true
+		kinds.erase("")
+		seen_kinds.merge(kinds)
+		if kinds.size() > 1:
+			ok_random = false
+	_check(ok_random, "150 personagens sorteados são válidos e não misturam conjuntos")
+	_check(seen_kinds.size() == 8, "o sorteio alcança os 8 conjuntos: %s" % [seen_kinds.keys()])
 
 	# --- Baker e cache ---
 	var baker := PalitoBaker.new(cat, CACHE_DIR)
@@ -108,7 +122,7 @@ func run() -> Dictionary:
 	const PREGEN := "user://palito_pregen_test/"
 	PalitoCache.new(PREGEN).clear()
 	var pre: Dictionary = await PalitoPregen.run("res://tests/data/fixtures", [96] as Array[int], PREGEN, PackedStringArray(["idle", "walk"]))
-	_check(pre.errors.is_empty() and pre.baked == 8, "pré-gera as 8 fixtures: %d, erros %s" % [pre.baked, pre.errors])
+	_check(pre.errors.is_empty() and pre.baked == 16, "pré-gera as 16 fixtures: %d, erros %s" % [pre.baked, pre.errors])
 	var before := DirAccess.get_files_at(CACHE_DIR).size()
 	baker.cache.baked_dir = PREGEN
 	var pre_frames := await baker.bake(leo, {"height": 96, "animations": PackedStringArray(["idle", "walk"])})

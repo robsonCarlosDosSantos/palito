@@ -27,7 +27,7 @@ describe("build do catálogo", () => {
   it("gera um catálogo válido a partir de assets/src", () => {
     const { catalog, creditsCsv } = buildCatalog();
     expect(createValidators().catalog(catalog).errors).toEqual([]);
-    expect(Object.keys(catalog.assets)).toHaveLength(37);
+    expect(Object.keys(catalog.assets)).toHaveLength(53);
     expect(Object.keys(catalog.animations.side ?? {}).sort()).toEqual([
       "idle",
       "jump",

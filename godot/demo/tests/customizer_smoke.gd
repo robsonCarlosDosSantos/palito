@@ -37,6 +37,12 @@ func _press(c: Node, text: String) -> bool:
 	return false
 
 
+func _open_tab(c: Node, category: String) -> void:
+	for i in c.TABS.size():
+		if c.TABS[i][0] == category:
+			c._tabs.current_tab = i
+
+
 func _run() -> void:
 	var saved := "user://characters/teste_fumaca.json"
 	DirAccess.remove_absolute(saved)
@@ -49,16 +55,23 @@ func _run() -> void:
 		fails.append("pré-visualização não fez o baking")
 	await _shot(0)
 
-	c._tabs.current_tab = 1  # Chapéu
+	_open_tab(c, "species")
+	await process_frame
+	if not _press(c, "Gato"):
+		fails.append("opção Gato não encontrada")
+	await process_frame
+	await _wait_baked(c)
+	await _shot(3)
+	_open_tab(c, "hat")
 	await process_frame
 	if not _press(c, "Cartola"):
 		fails.append("opção Cartola não encontrada")
 	c._colors.get_child(9).pressed.emit()  # 10ª cor da paleta
 	await process_frame
-	c._tabs.current_tab = 6  # Extras
+	_open_tab(c, "accessory")
 	await process_frame
 	_press(c, "Mochila")
-	c._tabs.current_tab = 7  # Pele
+	_open_tab(c, "skin")
 	await process_frame
 	c._colors.get_child(3).pressed.emit()
 	c._name.text = NAME
@@ -75,6 +88,8 @@ func _run() -> void:
 	elif d == null or not d.validate(cat).is_empty():
 		fails.append("JSON salvo inválido")
 	else:
+		if d.parts.species.id != "cat":
+			fails.append("tipo salvo: %s" % [d.parts.species])
 		if d.parts.hat.id != "top_hat" or d.parts.hat.color != cat.palettes.general[9]:
 			fails.append("chapéu salvo: %s" % [d.parts.hat])
 		if not d.has_accessory("backpack"):

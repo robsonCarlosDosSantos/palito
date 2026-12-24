@@ -1,0 +1,31 @@
+{
+  "format": "palito.character/1",
+  "name": "Abóbora",
+  "body": "default",
+  "skin": "#6b4430",
+  "parts": {
+    "species": {
+      "id": "pumpkin",
+      "color": "#ff8a3d"
+    },
+    "hair": null,
+    "hat": null,
+    "face": {
+      "id": "pumpkin_face",
+      "color": "#ffd23f"
+    },
+    "top": {
+      "id": "jacket",
+      "color": "#1d1d22"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#6b5bd2"
+    },
+    "shoes": {
+      "id": "boots",
+      "color": "#1d1d22"
+    },
+    "accessories": []
+  }
+}

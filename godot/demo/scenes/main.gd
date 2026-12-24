@@ -1,8 +1,9 @@
 extends Node2D
-## Demo de plataforma: chão, plataformas e 3 personagens de exemplo (troca com Tab ou 1–3),
+## Demo de plataforma: chão, plataformas e 5 personagens de exemplo (troca com Tab ou 1–5),
 ## mais os montados na tela de personalização (C), salvos em user://characters/. V troca o visual.
 
-const CHARACTERS: Array[String] = ["res://characters/leo.json", "res://characters/nina.json", "res://characters/kai.json"]
+const CHARACTERS: Array[String] = ["res://characters/leo.json", "res://characters/nina.json", "res://characters/kai.json",
+	"res://characters/robo.json", "res://characters/gata.json"]
 const USER_CHARACTERS := "user://characters/"
 ## Visuais da tecla V: nome, pixel_size e pixel_colors (docs/PIXEL_ART.md).
 const LOOKS: Array[Array] = [["vetor", 0, 0], ["pixel art", 2, 0], ["pixel art, 16 cores", 2, 16], ["pixel art, 4 tons", 2, 4]]

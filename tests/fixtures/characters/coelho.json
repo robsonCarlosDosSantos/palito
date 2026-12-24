@@ -1,0 +1,31 @@
+{
+  "format": "palito.character/1",
+  "name": "Coelho",
+  "body": "default",
+  "skin": "#e7e3da",
+  "parts": {
+    "species": {
+      "id": "rabbit",
+      "color": "#f7a8b8"
+    },
+    "hair": null,
+    "hat": null,
+    "face": {
+      "id": "rabbit_face",
+      "color": "#e85d9e"
+    },
+    "top": {
+      "id": "tshirt",
+      "color": "#4cb86a"
+    },
+    "bottom": {
+      "id": "shorts",
+      "color": "#8a5a3b"
+    },
+    "shoes": {
+      "id": "sneakers",
+      "color": "#e8443a"
+    },
+    "accessories": []
+  }
+}

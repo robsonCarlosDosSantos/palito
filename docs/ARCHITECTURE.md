@@ -68,6 +68,8 @@ O visual em **pixel art** (`PIXEL_ART.md`) é um passo a mais depois do raster, 
 }
 ```
 
+`parts.species` é opcional (`{ "id": "robot", "color": "#e8443a" }`) e só aparece quando o personagem não é uma pessoa.
+
 ## Fluxo no jogo
 
 1. O jogo carrega `catalog.json` uma vez (`PalitoLibrary`, autoload).

@@ -1,0 +1,35 @@
+{
+  "id": "robot_body",
+  "category": "top",
+  "name": {
+    "pt-BR": "Lataria",
+    "en": "Robot body"
+  },
+  "colorable": true,
+  "default_color": "#4f7fb5",
+  "tags": [
+    "kind_robot"
+  ],
+  "layers": [
+    {
+      "slot": "top",
+      "type": "svg",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}

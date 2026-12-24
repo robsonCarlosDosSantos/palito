@@ -1,0 +1,56 @@
+{
+  "id": "robot",
+  "category": "species",
+  "name": {
+    "pt-BR": "Robô",
+    "en": "Robot"
+  },
+  "colorable": true,
+  "default_color": "#e8443a",
+  "tags": [
+    "kind_robot"
+  ],
+  "layers": [
+    {
+      "slot": "hair_back",
+      "type": "svg",
+      "hidden_by": [
+        "covers_head"
+      ],
+      "views": {
+        "side": "side_antenna.svg"
+      }
+    },
+    {
+      "slot": "head",
+      "type": "svg",
+      "views": {
+        "side": "side_head.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side_antenna.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    },
+    {
+      "file": "side_head.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}

@@ -23,13 +23,25 @@ Cada peça pertence a **uma categoria** e desenha uma ou mais **camadas**. Cada 
 
 | Categoria | Quantas por personagem | Slots permitidos |
 |---|---|---|
+| `species` ("Tipo") | 0–1 | `hair_back`, `hood_back`, `head` |
 | `hair` | 0–1 | `hair_back`, `hair_front` |
-| `hat` | 0–1 | `hat` |
+| `hat` | 0–1 | `hair_back` (fundo de um capacete), `hat` |
 | `face` | 1 (obrigatória) | `face` |
 | `top` | 0–1 | `hood_back`, `arm_far_garment`, `top`, `arm_near_garment` |
 | `bottom` | 0–1 | `leg_far_garment`, `bottom` |
 | `shoes` | 1 (`barefoot` conta como peça) | `shoe_far`, `shoe_near` |
 | `accessory` | 0–n | `body_accessory`, `eyewear`, `face_overlay` |
+
+### Tipos de personagem (`species`) e conjuntos
+
+Um tipo muda a cabeça, as orelhas, as antenas ou o rabo sobre o **mesmo esqueleto**, então herda todas as animações, roupas, cabelos e chapéus. Sem `species`, o personagem é uma pessoa. As orelhas e antenas vão em `hair_back`, o rabo em `hood_back` e uma cabeça de outro formato em `head`, que é desenhada por cima do círculo do corpo e precisa cobri-lo. Use `{{skin}}` onde o desenho continua o corpo.
+
+Peças que combinam levam a mesma tag `kind_*` (ex.: `kind_robot` em `robot`, `robot_face` e `robot_body`). As tags não impedem misturar nada à mão; servem para:
+
+- **Sortear:** um em cada quatro sorteios monta um conjunto; os outros três não usam peças com `kind_*`.
+- **Pele:** `palettes.json` pode ter uma lista com o nome da tag. Os tons aparecem na aba Pele enquanto uma peça do conjunto estiver em uso.
+
+Conjuntos atuais: `kind_cat`, `kind_rabbit`, `kind_robot`, `kind_alien`, `kind_pumpkin`, `kind_skeleton` e `kind_zombie` (só rosto e roupa) e `kind_astronaut` (traje e capacete).
 
 ## `def.json`
 
@@ -128,11 +140,12 @@ Cores fixas (como o amarelo das estrelas do chapéu de mago) podem ficar literai
 - Personagem sempre olhando para a direita. A "nuca" fica do lado esquerdo (x < 100).
 - Teste a peça em **todas** as animações no modo de autoria da ferramenta web antes de abrir PR.
 
-## Regras de compatibilidade (do protótipo)
+## Regras de compatibilidade
 
 - Chapéus `cap`, `beanie`, `top_hat`, `wizard` e `hard_hat` têm a tag `covers_top`.
 - As camadas `hair_front` de `spiky` e `hair_back` de `bun` têm `"hidden_by": ["covers_top"]`.
 - `bow` e `crown` não cobrem o topo.
+- `space_helmet` tem também `covers_head`, que esconde orelhas, antenas e o `hair_back` de `afro`, `long` e `ponytail`.
 
 ## Migração do protótipo
 

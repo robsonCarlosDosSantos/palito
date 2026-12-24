@@ -1,0 +1,28 @@
+{
+  "format": "palito.character/1",
+  "name": "Zumbi",
+  "body": "default",
+  "skin": "#a8c98f",
+  "parts": {
+    "hair": {
+      "id": "messy",
+      "color": "#3d4150"
+    },
+    "hat": null,
+    "face": {
+      "id": "zombie"
+    },
+    "top": {
+      "id": "tshirt",
+      "color": "#8a5a3b"
+    },
+    "bottom": {
+      "id": "shorts",
+      "color": "#4f7fb5"
+    },
+    "shoes": {
+      "id": "barefoot"
+    },
+    "accessories": []
+  }
+}

@@ -68,6 +68,7 @@ export const FAR_SLOTS: ReadonlySet<string> = new Set([
 ]);
 
 const CATEGORY_ORDER: readonly Exclude<Category, "accessory">[] = [
+  "species",
   "hair",
   "hat",
   "face",
@@ -94,7 +95,7 @@ export interface EquippedPart {
   color: string;
 }
 
-/** Peças equipadas na ordem de desenho: hair, hat, face, top, bottom, shoes, depois os acessórios. */
+/** Peças equipadas na ordem de desenho: species, hair, hat, face, top, bottom, shoes, depois os acessórios. */
 export function equippedParts(cat: Catalog, ch: Character): EquippedPart[] {
   const picks: CharacterPart[] = [];
   for (const c of CATEGORY_ORDER) {

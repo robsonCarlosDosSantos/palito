@@ -1,7 +1,7 @@
 {
  "format": "palito.catalog/1",
  "version": "0.1.0",
- "hash": "sha256-6e68828961df32439e2ec015d58618d284b23ee01d2cb65631178a838cce76bc",
+ "hash": "sha256-b52a357a030a0463c54a25fbc7d4f4aa2307170fe977425469515f5109673728",
  "renderer": 1,
  "bodies": {
   "default": {
@@ -48,6 +48,44 @@
    "#e85d9e",
    "#8a5a3b",
    "#6b4430"
+  ],
+  "kind_cat": [
+   "#ff9f4a",
+   "#9aa0a6",
+   "#ffffff",
+   "#4a4a55"
+  ],
+  "kind_rabbit": [
+   "#e7e3da",
+   "#ffffff",
+   "#c9a27e",
+   "#9aa0a6"
+  ],
+  "kind_robot": [
+   "#b9c4d0",
+   "#ffd23f",
+   "#7fc6c0",
+   "#d98f7a"
+  ],
+  "kind_alien": [
+   "#a5dc86",
+   "#8fb8f0",
+   "#c9a5ec",
+   "#f0a0c0"
+  ],
+  "kind_pumpkin": [
+   "#6b4430",
+   "#4cb86a",
+   "#1d1d22"
+  ],
+  "kind_skeleton": [
+   "#f4efe0",
+   "#ffffff"
+  ],
+  "kind_zombie": [
+   "#a8c98f",
+   "#9db8a8",
+   "#b5b0c8"
   ]
  },
  "assets": {
@@ -201,6 +239,26 @@
     }
    ]
   },
+  "alien_face": {
+   "category": "face",
+   "name": {
+    "pt-BR": "Alien",
+    "en": "Alien"
+   },
+   "colorable": false,
+   "tags": [
+    "kind_alien"
+   ],
+   "layers": [
+    {
+     "slot": "face",
+     "type": "svg",
+     "views": {
+      "side": "<ellipse cx=\"76.0\" cy=\"72.0\" rx=\"13.0\" ry=\"19.0\" fill=\"{{ink}}\" transform=\"rotate(-24.0 76.0 72.0)\"/><ellipse cx=\"122.0\" cy=\"72.0\" rx=\"13.0\" ry=\"19.0\" fill=\"{{ink}}\" transform=\"rotate(24.0 122.0 72.0)\"/><ellipse cx=\"74.0\" cy=\"64.0\" rx=\"4.0\" ry=\"5.0\" fill=\"#ffffff\"/><ellipse cx=\"120.0\" cy=\"64.0\" rx=\"4.0\" ry=\"5.0\" fill=\"#ffffff\"/><path d=\"M92.0 104.0 Q100.0 109.0 108.0 104.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     }
+    }
+   ]
+  },
   "angry": {
    "category": "face",
    "name": {
@@ -214,6 +272,27 @@
      "type": "svg",
      "views": {
       "side": "<ellipse cx=\"84.0\" cy=\"80.0\" rx=\"4.5\" ry=\"6.5\" fill=\"{{ink}}\"/><ellipse cx=\"116.0\" cy=\"80.0\" rx=\"4.5\" ry=\"6.5\" fill=\"{{ink}}\"/><path d=\"M73.0 66.0 L92.0 73.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M127.0 66.0 L108.0 73.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M88.0 107.0 Q100.0 98.0 112.0 107.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     }
+    }
+   ]
+  },
+  "cat_face": {
+   "category": "face",
+   "name": {
+    "pt-BR": "Gato",
+    "en": "Cat"
+   },
+   "colorable": true,
+   "default_color": "#e85d9e",
+   "tags": [
+    "kind_cat"
+   ],
+   "layers": [
+    {
+     "slot": "face",
+     "type": "svg",
+     "views": {
+      "side": "<ellipse cx=\"82.0\" cy=\"74.0\" rx=\"6.0\" ry=\"8.0\" fill=\"{{ink}}\"/><ellipse cx=\"118.0\" cy=\"74.0\" rx=\"6.0\" ry=\"8.0\" fill=\"{{ink}}\"/><ellipse cx=\"84.0\" cy=\"71.0\" rx=\"2.0\" ry=\"2.6\" fill=\"#ffffff\"/><ellipse cx=\"120.0\" cy=\"71.0\" rx=\"2.0\" ry=\"2.6\" fill=\"#ffffff\"/><path d=\"M94.0 88.0 H108.0 L101.0 95.0 Z\" fill=\"{{color}}\" stroke=\"{{color}}\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M101.0 96.0 Q96.0 105.0 88.0 101.0 M101.0 96.0 Q106.0 105.0 114.0 101.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M62.0 90.0 L40.0 86.0 M62.0 97.0 L40.0 100.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
      }
     }
    ]
@@ -269,6 +348,90 @@
     }
    ]
   },
+  "pumpkin_face": {
+   "category": "face",
+   "name": {
+    "pt-BR": "Abóbora",
+    "en": "Pumpkin"
+   },
+   "colorable": true,
+   "default_color": "#ffd23f",
+   "tags": [
+    "kind_pumpkin"
+   ],
+   "layers": [
+    {
+     "slot": "face",
+     "type": "svg",
+     "views": {
+      "side": "<path d=\"M70.0 80.0 L82.0 58.0 L94.0 80.0 Z M108.0 80.0 L118.0 58.0 L130.0 80.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M66.0 94.0 L78.0 100.0 L84.0 94.0 L92.0 101.0 L100.0 95.0 L108.0 101.0 L116.0 94.0 L122.0 100.0 L132.0 94.0 Q122.0 116.0 100.0 116.0 Q78.0 116.0 66.0 94.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+     }
+    }
+   ]
+  },
+  "rabbit_face": {
+   "category": "face",
+   "name": {
+    "pt-BR": "Coelho",
+    "en": "Rabbit"
+   },
+   "colorable": true,
+   "default_color": "#e85d9e",
+   "tags": [
+    "kind_rabbit"
+   ],
+   "layers": [
+    {
+     "slot": "face",
+     "type": "svg",
+     "views": {
+      "side": "<ellipse cx=\"82.0\" cy=\"74.0\" rx=\"4.8\" ry=\"7.0\" fill=\"{{ink}}\"/><ellipse cx=\"118.0\" cy=\"74.0\" rx=\"4.8\" ry=\"7.0\" fill=\"{{ink}}\"/><rect x=\"95.0\" y=\"100.0\" width=\"12.0\" height=\"10.0\" fill=\"#ffffff\" stroke=\"{{ink}}\" stroke-width=\"2.5\"/><ellipse cx=\"101.0\" cy=\"89.0\" rx=\"5.0\" ry=\"3.6\" fill=\"{{color}}\"/><path d=\"M101.0 93.0 V98.0 M88.0 97.0 Q95.0 104.0 101.0 98.0 Q107.0 104.0 114.0 97.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     }
+    }
+   ]
+  },
+  "robot_face": {
+   "category": "face",
+   "name": {
+    "pt-BR": "Robô",
+    "en": "Robot"
+   },
+   "colorable": true,
+   "default_color": "#7fe3ff",
+   "tags": [
+    "kind_robot"
+   ],
+   "layers": [
+    {
+     "slot": "face",
+     "type": "svg",
+     "views": {
+      "side": "<rect x=\"60.0\" y=\"54.0\" width=\"74.0\" height=\"34.0\" rx=\"9.0\" fill=\"{{ink}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"74.0\" y=\"62.0\" width=\"13.0\" height=\"18.0\" rx=\"3.0\" fill=\"{{color}}\"/><rect x=\"106.0\" y=\"62.0\" width=\"13.0\" height=\"18.0\" rx=\"3.0\" fill=\"{{color}}\"/><path d=\"M76.0 104.0 H116.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78.0 104.0 H81.0 M88.0 104.0 H91.0 M98.0 104.0 H101.0 M108.0 104.0 H111.0\" fill=\"none\" stroke=\"{{color}}\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     }
+    }
+   ]
+  },
+  "skull": {
+   "category": "face",
+   "name": {
+    "pt-BR": "Caveira",
+    "en": "Skull"
+   },
+   "colorable": true,
+   "default_color": "#e8443a",
+   "tags": [
+    "kind_skeleton"
+   ],
+   "layers": [
+    {
+     "slot": "face",
+     "type": "svg",
+     "views": {
+      "side": "<ellipse cx=\"80.0\" cy=\"76.0\" rx=\"12.0\" ry=\"14.0\" fill=\"{{ink}}\"/><ellipse cx=\"120.0\" cy=\"76.0\" rx=\"11.0\" ry=\"14.0\" fill=\"{{ink}}\"/><ellipse cx=\"83.0\" cy=\"78.0\" rx=\"3.0\" ry=\"3.6\" fill=\"{{color}}\"/><ellipse cx=\"122.0\" cy=\"78.0\" rx=\"3.0\" ry=\"3.6\" fill=\"{{color}}\"/><path d=\"M100.0 88.0 L94.0 98.0 H106.0 Z\" fill=\"{{ink}}\"/><path d=\"M78.0 107.0 H120.0 M86.0 102.0 V112.0 M95.0 102.0 V112.0 M104.0 102.0 V112.0 M113.0 102.0 V112.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     }
+    }
+   ]
+  },
   "sleepy": {
    "category": "face",
    "name": {
@@ -320,6 +483,26 @@
     }
    ]
   },
+  "zombie": {
+   "category": "face",
+   "name": {
+    "pt-BR": "Zumbi",
+    "en": "Zombie"
+   },
+   "colorable": false,
+   "tags": [
+    "kind_zombie"
+   ],
+   "layers": [
+    {
+     "slot": "face",
+     "type": "svg",
+     "views": {
+      "side": "<circle cx=\"80.0\" cy=\"76.0\" r=\"12.0\" fill=\"#ffffff\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"82.0\" cy=\"77.0\" r=\"3.6\" fill=\"{{ink}}\"/><circle cx=\"118.0\" cy=\"78.0\" r=\"8.0\" fill=\"#ffffff\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"119.0\" cy=\"79.0\" r=\"2.6\" fill=\"{{ink}}\"/><path d=\"M86.0 100.0 V108.0 H92.0 V99.0 Z M104.0 100.0 V108.0 H110.0 V102.0 Z\" fill=\"#ffffff\" stroke=\"{{ink}}\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M78.0 103.0 Q98.0 96.0 116.0 105.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M44.0 58.0 L62.0 50.0 M48.0 48.0 L52.0 60.0 M56.0 46.0 L60.0 57.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     }
+    }
+   ]
+  },
   "afro": {
    "category": "hair",
    "name": {
@@ -332,6 +515,9 @@
     {
      "slot": "hair_back",
      "type": "svg",
+     "hidden_by": [
+      "covers_head"
+     ],
      "views": {
       "side": "<path d=\"M144.0 66.0 A13.0 13.0 0.0 0 1 141.4 82.7 A13.0 13.0 0.0 0 1 133.7 97.7 A13.0 13.0 0.0 0 1 121.7 109.7 A13.0 13.0 0.0 0 1 106.7 117.4 A13.0 13.0 0.0 0 1 90.0 120.0 A13.0 13.0 0.0 0 1 73.3 117.4 A13.0 13.0 0.0 0 1 58.3 109.7 A13.0 13.0 0.0 0 1 46.3 97.7 A13.0 13.0 0.0 0 1 38.6 82.7 A13.0 13.0 0.0 0 1 36.0 66.0 A13.0 13.0 0.0 0 1 38.6 49.3 A13.0 13.0 0.0 0 1 46.3 34.3 A13.0 13.0 0.0 0 1 58.3 22.3 A13.0 13.0 0.0 0 1 73.3 14.6 A13.0 13.0 0.0 0 1 90.0 12.0 A13.0 13.0 0.0 0 1 106.7 14.6 A13.0 13.0 0.0 0 1 121.7 22.3 A13.0 13.0 0.0 0 1 133.7 34.3 A13.0 13.0 0.0 0 1 141.4 49.3 A13.0 13.0 0.0 0 1 144.0 66.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
      }
@@ -403,6 +589,9 @@
     {
      "slot": "hair_back",
      "type": "svg",
+     "hidden_by": [
+      "covers_head"
+     ],
      "views": {
       "side": "<path d=\"M54.0 70.0 C54.0 30.0 138.0 28.0 144.0 62.0 L100.0 60.0 L90.0 154.0 Q66.0 162.0 46.0 152.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
      }
@@ -446,6 +635,9 @@
     {
      "slot": "hair_back",
      "type": "svg",
+     "hidden_by": [
+      "covers_head"
+     ],
      "views": {
       "side": "<path d=\"M66.0 46.0 C30.0 38.0 22.0 86.0 34.0 112.0 C38.0 92.0 48.0 78.0 64.0 70.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
      }
@@ -579,6 +771,36 @@
     }
    ]
   },
+  "space_helmet": {
+   "category": "hat",
+   "name": {
+    "pt-BR": "Capacete espacial",
+    "en": "Space helmet"
+   },
+   "colorable": true,
+   "default_color": "#e8443a",
+   "tags": [
+    "covers_top",
+    "covers_head",
+    "kind_astronaut"
+   ],
+   "layers": [
+    {
+     "slot": "hair_back",
+     "type": "svg",
+     "views": {
+      "side": "<circle cx=\"102.0\" cy=\"74.0\" r=\"51.0\" fill=\"#e4f1f7\"/>"
+     }
+    },
+    {
+     "slot": "hat",
+     "type": "svg",
+     "views": {
+      "side": "<circle cx=\"102.0\" cy=\"74.0\" r=\"51.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"13\"/><circle cx=\"102.0\" cy=\"74.0\" r=\"51.0\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"5\"/><path d=\"M122.0 38.0 Q138.0 48.0 140.0 66.0\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"40.0\" y=\"60.0\" width=\"14.0\" height=\"26.0\" rx=\"5.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+     }
+    }
+   ]
+  },
   "top_hat": {
    "category": "hat",
    "name": {
@@ -691,6 +913,161 @@
      "limb": "leg_near",
      "views": {
       "side": "<path d=\"M-9.0 3.0 Q-10.0 -9.0 -2.0 -9.0 Q6.0 -9.0 10.0 -2.0 Q17.0 -1.0 17.0 4.0 L17.0 6.0 L-9.0 6.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-11.0 4.0 L19.0 4.0 Q20.0 10.0 15.0 10.0 L-8.0 10.0 Q-12.0 9.0 -11.0 4.0 Z\" fill=\"{{light}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M0.0 -6.0 L5.0 -3.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M4.0 -8.0 L9.0 -5.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     }
+    }
+   ]
+  },
+  "alien": {
+   "category": "species",
+   "name": {
+    "pt-BR": "Alien",
+    "en": "Alien"
+   },
+   "colorable": true,
+   "default_color": "#4cb86a",
+   "tags": [
+    "kind_alien"
+   ],
+   "layers": [
+    {
+     "slot": "hair_back",
+     "type": "svg",
+     "hidden_by": [
+      "covers_head"
+     ],
+     "views": {
+      "side": "<path d=\"M84.0 26.0 Q74.0 10.0 60.0 5.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M84.0 26.0 Q74.0 10.0 60.0 5.0\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M116.0 26.0 Q126.0 10.0 140.0 5.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M116.0 26.0 Q126.0 10.0 140.0 5.0\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"58.0\" cy=\"4.0\" r=\"7.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"142.0\" cy=\"4.0\" r=\"7.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+     }
+    },
+    {
+     "slot": "head",
+     "type": "svg",
+     "views": {
+      "side": "<path d=\"M100.0 126.0 C66.0 118.0 42.0 90.0 42.0 62.0 C42.0 30.0 68.0 12.0 100.0 12.0 C132.0 12.0 158.0 30.0 158.0 62.0 C158.0 90.0 134.0 118.0 100.0 126.0 Z\" fill=\"{{skin}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+     }
+    }
+   ]
+  },
+  "cat": {
+   "category": "species",
+   "name": {
+    "pt-BR": "Gato",
+    "en": "Cat"
+   },
+   "colorable": true,
+   "default_color": "#f7a8b8",
+   "tags": [
+    "kind_cat"
+   ],
+   "layers": [
+    {
+     "slot": "hair_back",
+     "type": "svg",
+     "hidden_by": [
+      "covers_head"
+     ],
+     "views": {
+      "side": "<path d=\"M60.0 60.0 L58.0 8.0 L96.0 36.0 Z\" fill=\"{{skin}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M106.0 36.0 L140.0 8.0 L142.0 60.0 Z\" fill=\"{{skin}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M67.0 44.0 L65.0 23.0 L80.0 34.0 Z\" fill=\"{{color}}\"/><path d=\"M121.0 34.0 L134.0 23.0 L136.0 44.0 Z\" fill=\"{{color}}\"/>"
+     }
+    },
+    {
+     "slot": "hood_back",
+     "type": "svg",
+     "views": {
+      "side": "<path d=\"M90.0 208.0 C60.0 216.0 44.0 196.0 52.0 172.0 C56.0 160.0 48.0 150.0 40.0 152.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"17\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M90.0 208.0 C60.0 216.0 44.0 196.0 52.0 172.0 C56.0 160.0 48.0 150.0 40.0 152.0\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     }
+    }
+   ]
+  },
+  "pumpkin": {
+   "category": "species",
+   "name": {
+    "pt-BR": "Abóbora",
+    "en": "Pumpkin"
+   },
+   "colorable": true,
+   "default_color": "#ff8a3d",
+   "tags": [
+    "kind_pumpkin"
+   ],
+   "layers": [
+    {
+     "slot": "hair_back",
+     "type": "svg",
+     "hidden_by": [
+      "covers_head"
+     ],
+     "views": {
+      "side": "<path d=\"M100.0 30.0 Q98.0 12.0 110.0 4.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M100.0 30.0 Q98.0 12.0 110.0 4.0\" fill=\"none\" stroke=\"#4cb86a\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     }
+    },
+    {
+     "slot": "head",
+     "type": "svg",
+     "views": {
+      "side": "<ellipse cx=\"100.0\" cy=\"76.0\" rx=\"54.0\" ry=\"46.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M78.0 38.0 Q58.0 76.0 78.0 114.0 M100.0 34.0 V118.0 M122.0 38.0 Q142.0 76.0 122.0 114.0\" fill=\"none\" stroke=\"{{detail}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     }
+    }
+   ]
+  },
+  "rabbit": {
+   "category": "species",
+   "name": {
+    "pt-BR": "Coelho",
+    "en": "Rabbit"
+   },
+   "colorable": true,
+   "default_color": "#f7a8b8",
+   "tags": [
+    "kind_rabbit"
+   ],
+   "layers": [
+    {
+     "slot": "hair_back",
+     "type": "svg",
+     "hidden_by": [
+      "covers_head"
+     ],
+     "views": {
+      "side": "<path d=\"M68.0 52.0 C48.0 28.0 44.0 -3.0 58.0 -5.0 C74.0 -7.0 88.0 16.0 91.0 42.0 Z\" fill=\"{{skin}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M106.0 42.0 C108.0 16.0 122.0 -7.0 137.0 -5.0 C151.0 -3.0 148.0 28.0 129.0 52.0 Z\" fill=\"{{skin}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"66.0\" cy=\"16.0\" rx=\"5.0\" ry=\"14.0\" fill=\"{{color}}\" transform=\"rotate(-14.0 66.0 16.0)\"/><ellipse cx=\"130.0\" cy=\"16.0\" rx=\"5.0\" ry=\"14.0\" fill=\"{{color}}\" transform=\"rotate(18.0 130.0 16.0)\"/>"
+     }
+    },
+    {
+     "slot": "hood_back",
+     "type": "svg",
+     "views": {
+      "side": "<circle cx=\"80.0\" cy=\"206.0\" r=\"12.0\" fill=\"#ffffff\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+     }
+    }
+   ]
+  },
+  "robot": {
+   "category": "species",
+   "name": {
+    "pt-BR": "Robô",
+    "en": "Robot"
+   },
+   "colorable": true,
+   "default_color": "#e8443a",
+   "tags": [
+    "kind_robot"
+   ],
+   "layers": [
+    {
+     "slot": "hair_back",
+     "type": "svg",
+     "hidden_by": [
+      "covers_head"
+     ],
+     "views": {
+      "side": "<path d=\"M100.0 34.0 V10.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"100.0\" cy=\"6.0\" r=\"8.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"44.0\" y=\"60.0\" width=\"16.0\" height=\"30.0\" rx=\"4.0\" fill=\"{{detail}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+     }
+    },
+    {
+     "slot": "head",
+     "type": "svg",
+     "views": {
+      "side": "<rect x=\"54.0\" y=\"28.0\" width=\"94.0\" height=\"94.0\" rx=\"16.0\" fill=\"{{skin}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"65.0\" cy=\"39.0\" r=\"2.6\" fill=\"{{ink}}\"/><circle cx=\"65.0\" cy=\"111.0\" r=\"2.6\" fill=\"{{ink}}\"/>"
      }
     }
    ]
@@ -865,6 +1242,93 @@
       "from": 1.7,
       "to": 1.84,
       "extra_width": 1
+     }
+    }
+   ]
+  },
+  "ribs": {
+   "category": "top",
+   "name": {
+    "pt-BR": "Costelas",
+    "en": "Ribs"
+   },
+   "colorable": false,
+   "tags": [
+    "kind_skeleton"
+   ],
+   "layers": [
+    {
+     "slot": "top",
+     "type": "svg",
+     "views": {
+      "side": "<rect x=\"83.0\" y=\"132.0\" width=\"34.0\" height=\"88.0\" rx=\"10.0\" fill=\"{{ink}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100.0 136.0 V216.0\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M88.0 146.0 H113.0 M87.0 158.0 H114.0 M88.0 170.0 H113.0 M90.0 182.0 H111.0\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M88.0 206.0 Q100.0 218.0 112.0 206.0\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     }
+    }
+   ]
+  },
+  "robot_body": {
+   "category": "top",
+   "name": {
+    "pt-BR": "Lataria",
+    "en": "Robot body"
+   },
+   "colorable": true,
+   "default_color": "#4f7fb5",
+   "tags": [
+    "kind_robot"
+   ],
+   "layers": [
+    {
+     "slot": "top",
+     "type": "svg",
+     "views": {
+      "side": "<rect x=\"78.0\" y=\"132.0\" width=\"44.0\" height=\"88.0\" rx=\"8.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"94.0\" y=\"146.0\" width=\"22.0\" height=\"20.0\" rx=\"3.0\" fill=\"{{ink}}\"/><circle cx=\"100.0\" cy=\"156.0\" r=\"3.4\" fill=\"#4cb86a\"/><circle cx=\"110.0\" cy=\"156.0\" r=\"3.4\" fill=\"#ffd23f\"/><path d=\"M92.0 178.0 H114.0 M92.0 188.0 H114.0 M92.0 198.0 H114.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     }
+    }
+   ]
+  },
+  "space_suit": {
+   "category": "top",
+   "name": {
+    "pt-BR": "Traje espacial",
+    "en": "Space suit"
+   },
+   "colorable": true,
+   "default_color": "#ffffff",
+   "tags": [
+    "long_sleeves",
+    "kind_astronaut"
+   ],
+   "layers": [
+    {
+     "slot": "arm_far_garment",
+     "type": "sleeve",
+     "limb": "arm_far",
+     "length": 1.75,
+     "width": 15,
+     "cuff": {
+      "from": 1.45,
+      "to": 1.75,
+      "extra_width": 4
+     }
+    },
+    {
+     "slot": "top",
+     "type": "svg",
+     "views": {
+      "side": "<rect x=\"62.0\" y=\"136.0\" width=\"22.0\" height=\"62.0\" rx=\"8.0\" fill=\"#9aa0a6\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"79.0\" y=\"130.0\" width=\"42.0\" height=\"92.0\" rx=\"13.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"93.0\" y=\"148.0\" width=\"22.0\" height=\"17.0\" rx=\"3.0\" fill=\"#3f6fa8\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"99.0\" cy=\"156.0\" r=\"2.6\" fill=\"#ffd23f\"/><circle cx=\"108.0\" cy=\"156.0\" r=\"2.6\" fill=\"#e8443a\"/>"
+     }
+    },
+    {
+     "slot": "arm_near_garment",
+     "type": "sleeve",
+     "limb": "arm_near",
+     "length": 1.75,
+     "width": 15,
+     "cuff": {
+      "from": 1.45,
+      "to": 1.75,
+      "extra_width": 4
      }
     }
    ]
@@ -2375,6 +2839,18 @@
    "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
   },
   {
+   "asset": "alien_face",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
    "asset": "angry",
    "file": "side.svg",
    "authors": [
@@ -2385,6 +2861,18 @@
    ],
    "urls": [],
    "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+  },
+  {
+   "asset": "cat_face",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
   },
   {
    "asset": "happy",
@@ -2423,6 +2911,54 @@
    "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
   },
   {
+   "asset": "pumpkin_face",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "rabbit_face",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "robot_face",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "skull",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
    "asset": "sleepy",
    "file": "side.svg",
    "authors": [
@@ -2457,6 +2993,18 @@
    ],
    "urls": [],
    "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+  },
+  {
+   "asset": "zombie",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
   },
   {
    "asset": "afro",
@@ -2651,6 +3199,30 @@
    "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
   },
   {
+   "asset": "space_helmet",
+   "file": "side_back.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "space_helmet",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
    "asset": "top_hat",
    "file": "side.svg",
    "authors": [
@@ -2711,6 +3283,126 @@
    "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
   },
   {
+   "asset": "alien",
+   "file": "side_antenna.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "alien",
+   "file": "side_head.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "cat",
+   "file": "side_ears.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "cat",
+   "file": "side_tail.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "pumpkin",
+   "file": "side_stem.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "pumpkin",
+   "file": "side_head.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "rabbit",
+   "file": "side_ears.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "rabbit",
+   "file": "side_tail.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "robot",
+   "file": "side_antenna.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "robot",
+   "file": "side_head.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
    "asset": "dress",
    "file": "side.svg",
    "authors": [
@@ -2769,6 +3461,42 @@
    ],
    "urls": [],
    "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+  },
+  {
+   "asset": "ribs",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "robot_body",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "space_suit",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
   },
   {
    "asset": "tank",

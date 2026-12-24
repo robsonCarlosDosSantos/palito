@@ -1,0 +1,35 @@
+{
+  "id": "rabbit_face",
+  "category": "face",
+  "name": {
+    "pt-BR": "Coelho",
+    "en": "Rabbit"
+  },
+  "colorable": true,
+  "default_color": "#e85d9e",
+  "tags": [
+    "kind_rabbit"
+  ],
+  "layers": [
+    {
+      "slot": "face",
+      "type": "svg",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}

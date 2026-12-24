@@ -1,0 +1,35 @@
+{
+  "id": "robot_face",
+  "category": "face",
+  "name": {
+    "pt-BR": "Robô",
+    "en": "Robot"
+  },
+  "colorable": true,
+  "default_color": "#7fe3ff",
+  "tags": [
+    "kind_robot"
+  ],
+  "layers": [
+    {
+      "slot": "face",
+      "type": "svg",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}

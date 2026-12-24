@@ -4,13 +4,13 @@ extends Resource
 ## Personagem: só escolhas (ids e cores). Mesmo formato de character.json (docs/ARCHITECTURE.md).
 
 const FORMAT := "palito.character/1"
-const SINGLE_CATEGORIES: Array[String] = ["hair", "hat", "face", "top", "bottom", "shoes"]
+const SINGLE_CATEGORIES: Array[String] = ["species", "hair", "hat", "face", "top", "bottom", "shoes"]
 const REQUIRED: Array[String] = ["face", "shoes"]
 
 @export var name: String = ""
 @export var body: String = "default"
 @export var skin: Color = Color.WHITE
-## {hair: {id, color} | null, hat, face, top, bottom, shoes, accessories: [{id, color?}]}
+## {species?: {id, color}, hair: {id, color} | null, hat, face, top, bottom, shoes, accessories: [{id, color?}]}
 @export var parts: Dictionary = {}
 
 
@@ -49,6 +49,8 @@ func to_dict() -> Dictionary:
 	var p := {}
 	for c in SINGLE_CATEGORIES:
 		p[c] = _clean_part(parts.get(c))
+	if p.species == null:
+		p.erase("species")  # opcional: quem não usa continua com o mesmo JSON
 	var acc: Array = []
 	for a in parts.get("accessories", []):
 		acc.append(_clean_part(a))
@@ -132,6 +134,26 @@ static func assets_of(catalog: Dictionary, category: String) -> PackedStringArra
 	return out
 
 
+## Etiqueta kind_* da peça ("" se não tem): as que têm a mesma formam um conjunto.
+static func kind_of(catalog: Dictionary, id: String) -> String:
+	for tag: String in PalitoRenderer.find_asset(catalog, id).get("tags", []):
+		if tag.begins_with("kind_"):
+			return tag
+	return ""
+
+
+## Tons de pele: os de gente e os dos conjuntos em uso.
+func skin_palette(catalog: Dictionary) -> Array:
+	var out: Array = (catalog.palettes.skin as Array).duplicate()
+	for c in SINGLE_CATEGORIES:
+		var part: Variant = parts.get(c)
+		if part is Dictionary:
+			for color: String in catalog.palettes.get(kind_of(catalog, part.id), []):
+				if not color in out:
+					out.append(color)
+	return out
+
+
 ## Equipa a peça (ou remove, com id vazio), mantendo a cor atual se houver. Obrigatórias não somem.
 func set_part(catalog: Dictionary, category: String, id: String) -> void:
 	if id == "":
@@ -192,13 +214,14 @@ func set_accessory_color(id: String, color: String) -> void:
 			a.color = color.to_lower()
 
 
-## Personagem sorteado com as peças e paletas do catálogo.
+## Personagem sorteado com as peças e paletas do catálogo. Um em cada quatro é de um conjunto kind_*
+## (robô, gato…); os demais não usam peças de conjunto.
 static func random(catalog: Dictionary, rng: RandomNumberGenerator) -> PalitoCharacterData:
 	var cols: Array = catalog.get("palettes", {}).get("general", ["#1d1d22"])
 	var skins: Array = (catalog.get("palettes", {}).get("skin", ["#ffffff"]) as Array).slice(0, 5)
 	var pick := func(a: Array) -> Variant: return a[rng.randi() % a.size()]
 	var part := func(category: String) -> Variant:
-		var ids := Array(assets_of(catalog, category))
+		var ids := Array(assets_of(catalog, category)).filter(func(id: String) -> bool: return kind_of(catalog, id) == "")
 		if ids.is_empty():
 			return null
 		var id: String = pick.call(ids)
@@ -215,6 +238,21 @@ static func random(catalog: Dictionary, rng: RandomNumberGenerator) -> PalitoCha
 		"shoes": part.call("shoes"),
 		"accessories": [],
 	}
+	if rng.randf() < 0.25:
+		var kinds := {}
+		for id: String in catalog.assets:
+			kinds[kind_of(catalog, id)] = true
+		kinds.erase("")
+		var kind: String = pick.call(kinds.keys())
+		d.skin = Color.html(pick.call(catalog.palettes.get(kind, skins)))
+		d.parts["hat"] = null
+		for c in SINGLE_CATEGORIES:
+			for id in assets_of(catalog, c):
+				if kind_of(catalog, id) == kind:
+					d.parts[c] = null
+					d.set_part(catalog, c, id)
+					if c == "species":
+						d.parts["hair"] = null
 	for id in assets_of(catalog, "accessory"):
 		if rng.randf() < 0.22:
 			d.toggle_accessory(catalog, id)

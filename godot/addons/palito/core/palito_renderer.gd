@@ -9,7 +9,7 @@ const FACE_T := "translate(121 0) scale(.72 1) translate(-100 0)"
 const DEFAULT_WAIST := "M83 202 H117 V219 H83 Z"
 const ARM_W := 7.0
 const LEG_W := 8.0
-const CATEGORY_ORDER: Array[String] = ["hair", "hat", "face", "top", "bottom", "shoes"]
+const CATEGORY_ORDER: Array[String] = ["species", "hair", "hat", "face", "top", "bottom", "shoes"]
 
 ## [slot, transform] em ordem crescente de z. transform: "" | "head" | "face".
 const SLOTS: Array = [

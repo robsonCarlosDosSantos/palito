@@ -24,6 +24,7 @@ import {
   setAccessoryColor,
   setColor,
   setPart,
+  skinPalette,
   toCharacterJson,
   toggleAccessory,
   type SingleCategory,
@@ -42,9 +43,20 @@ import {
 } from "./pixels.ts";
 import type { Store, Tab } from "./store.ts";
 
-const TABS: Tab[] = ["hair", "hat", "face", "top", "bottom", "shoes", "accessory", "skin"];
+const TABS: Tab[] = [
+  "species",
+  "hair",
+  "hat",
+  "face",
+  "top",
+  "bottom",
+  "shoes",
+  "accessory",
+  "skin",
+];
 /** Recorte da miniatura de cada aba (viewBox). */
 const THUMB_VB: Record<Tab, string> = {
+  species: "10 -44 180 270",
   hair: "28 -44 150 180",
   hat: "28 -44 150 180",
   face: "40 20 120 110",
@@ -414,7 +426,7 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
       const p = ch.parts[tab];
       current = p && cat.assets[p.id]?.colorable ? p.color : undefined;
     }
-    const palette = tab === "skin" ? (cat.palettes.skin ?? []) : (cat.palettes.general ?? []);
+    const palette = tab === "skin" ? skinPalette(cat, ch) : (cat.palettes.general ?? []);
     $("collab").textContent = tab === "skin" ? t("panel.skin") : t("panel.color");
     $("collab").hidden = current === undefined;
     $("sw").innerHTML =

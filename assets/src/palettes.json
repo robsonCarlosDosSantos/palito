@@ -24,5 +24,43 @@
     "#e85d9e",
     "#8a5a3b",
     "#6b4430"
+  ],
+  "kind_cat": [
+    "#ff9f4a",
+    "#9aa0a6",
+    "#ffffff",
+    "#4a4a55"
+  ],
+  "kind_rabbit": [
+    "#e7e3da",
+    "#ffffff",
+    "#c9a27e",
+    "#9aa0a6"
+  ],
+  "kind_robot": [
+    "#b9c4d0",
+    "#ffd23f",
+    "#7fc6c0",
+    "#d98f7a"
+  ],
+  "kind_alien": [
+    "#a5dc86",
+    "#8fb8f0",
+    "#c9a5ec",
+    "#f0a0c0"
+  ],
+  "kind_pumpkin": [
+    "#6b4430",
+    "#4cb86a",
+    "#1d1d22"
+  ],
+  "kind_skeleton": [
+    "#f4efe0",
+    "#ffffff"
+  ],
+  "kind_zombie": [
+    "#a8c98f",
+    "#9db8a8",
+    "#b5b0c8"
   ]
 }

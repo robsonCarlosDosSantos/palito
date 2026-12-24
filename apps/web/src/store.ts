@@ -4,7 +4,8 @@ import { clone } from "./character.ts";
 import type { Lang } from "./i18n.ts";
 import type { Look } from "./pixels.ts";
 
-export type Tab = "hair" | "hat" | "face" | "top" | "bottom" | "shoes" | "accessory" | "skin";
+export type Tab =
+  "species" | "hair" | "hat" | "face" | "top" | "bottom" | "shoes" | "accessory" | "skin";
 
 export interface SavedCharacter {
   id: string;

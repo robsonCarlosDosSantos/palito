@@ -1,0 +1,56 @@
+{
+  "id": "alien",
+  "category": "species",
+  "name": {
+    "pt-BR": "Alien",
+    "en": "Alien"
+  },
+  "colorable": true,
+  "default_color": "#4cb86a",
+  "tags": [
+    "kind_alien"
+  ],
+  "layers": [
+    {
+      "slot": "hair_back",
+      "type": "svg",
+      "hidden_by": [
+        "covers_head"
+      ],
+      "views": {
+        "side": "side_antenna.svg"
+      }
+    },
+    {
+      "slot": "head",
+      "type": "svg",
+      "views": {
+        "side": "side_head.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side_antenna.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    },
+    {
+      "file": "side_head.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}

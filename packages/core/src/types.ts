@@ -3,7 +3,8 @@
 export type Angles = [number, number];
 export type LimbName = "arm_near" | "arm_far" | "leg_near" | "leg_far";
 export type View = "side" | "front";
-export type Category = "hair" | "hat" | "face" | "top" | "bottom" | "shoes" | "accessory";
+export type Category =
+  "species" | "hair" | "hat" | "face" | "top" | "bottom" | "shoes" | "accessory";
 export type Interpolation = "linear" | "smooth" | "step";
 
 export interface Pose {
@@ -107,6 +108,8 @@ export interface Character {
   body: string;
   skin: string;
   parts: {
+    /** Tipo de personagem: cabeça, orelhas, rabo. Ausente = pessoa. */
+    species?: CharacterPart | null;
     hair?: CharacterPart | null;
     hat?: CharacterPart | null;
     face: CharacterPart;

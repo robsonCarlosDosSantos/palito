@@ -6,7 +6,7 @@ import { renderSvg, sampleFrame, type Catalog, type Character } from "@palito/co
 import { buildCatalog, SRC } from "../build-catalog.ts";
 import { makeTemplates, TEMPLATES } from "../make-templates.ts";
 
-const CATEGORIES = ["hair", "hat", "face", "top", "bottom", "shoes", "accessory"];
+const CATEGORIES = ["species", "hair", "hat", "face", "top", "bottom", "shoes", "accessory"];
 const tmp = mkdtempSync(join(tmpdir(), "palito-tpl-"));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
@@ -43,6 +43,7 @@ describe("templates de peça", () => {
       body: "default",
       skin: "#f2c9a0",
       parts: {
+        species: { id: "new_species" },
         hair: { id: "new_hair" },
         hat: { id: "new_hat" },
         face: { id: "new_face" },

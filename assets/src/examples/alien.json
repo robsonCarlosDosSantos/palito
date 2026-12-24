@@ -1,0 +1,30 @@
+{
+  "format": "palito.character/1",
+  "name": "Alien",
+  "body": "default",
+  "skin": "#a5dc86",
+  "parts": {
+    "species": {
+      "id": "alien",
+      "color": "#4cb86a"
+    },
+    "hair": null,
+    "hat": null,
+    "face": {
+      "id": "alien_face"
+    },
+    "top": {
+      "id": "jacket",
+      "color": "#6b5bd2"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#3d4150"
+    },
+    "shoes": {
+      "id": "boots",
+      "color": "#1d1d22"
+    },
+    "accessories": []
+  }
+}

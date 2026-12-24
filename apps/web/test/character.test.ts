@@ -9,9 +9,12 @@ import { buildCatalog } from "../../../tools/build-catalog.ts";
 import {
   decodeShare,
   encodeShare,
+  kindOf,
   randomCharacter,
   setColor,
+  SINGLE_CATEGORIES,
   setPart,
+  skinPalette,
   toCharacterJson,
   toggleAccessory,
 } from "../src/character.ts";
@@ -56,11 +59,31 @@ describe("exportação do character.json", () => {
   it("sorteio sempre gera personagens válidos e desenháveis", () => {
     let seed = 1;
     const rnd = (): number => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    const seen = new Set<string>();
     for (let i = 0; i < 200; i++) {
       const ch = toCharacterJson(randomCharacter(cat, rnd));
+      const kinds = SINGLE_CATEGORIES.map((c) => ch.parts[c] && kindOf(cat, ch.parts[c].id));
+      const used = new Set(kinds.filter((k) => !!k));
+      expect(used.size).toBeLessThan(2); // nunca mistura conjuntos
+      for (const k of used) seen.add(k!);
       expect(v.character(ch).errors).toEqual([]);
       expect(() => renderSvg(cat, ch, sampleFrame(cat.animations.side!.run!, 3))).not.toThrow();
     }
+    expect(seen.size).toBe(8);
+  });
+
+  it("tipo: entra, muda a cor, sai e não deixa rastro no JSON", () => {
+    const leo = load("leo.json");
+    let ch = setPart(cat, leo, "species", "cat");
+    ch = setColor(ch, "species", "#e8443a");
+    expect(toCharacterJson(ch).parts.species).toEqual({ id: "cat", color: "#e8443a" });
+    expect(v.character(toCharacterJson(ch)).errors).toEqual([]);
+    expect(skinPalette(cat, ch)).toEqual([
+      ...new Set([...cat.palettes.skin!, ...cat.palettes.kind_cat!]),
+    ]);
+    expect(skinPalette(cat, leo)).toEqual(cat.palettes.skin);
+    ch = setPart(cat, ch, "species", null);
+    expect(toCharacterJson(ch)).toEqual(toCharacterJson(leo));
   });
 });
 
