@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://palitodemostage"]
+[gd_scene format=3 uid="uid://bsjxb0gvj3dqm"]
 
 [ext_resource type="Script" path="res://scenes/stage_demo.gd" id="1_stage"]
 
