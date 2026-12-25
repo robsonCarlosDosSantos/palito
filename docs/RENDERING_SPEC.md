@@ -54,7 +54,7 @@ dk(h)   = shade(h, -.20)                                # tom "de trás"
 - `skin' = dk(skin)`
 - `detail'` depende do tipo de camada (regra herdada do protótipo, mantida para os testes de comparação passarem):
   - em `sleeve` e `legwear`: `dk(det(color))`;
-  - em `svg` e `foot`: `det(dk(color))`.
+  - em `svg`, `foot` e `held_item`: `det(dk(color))`.
 
 Nos demais slots, `color`, `det(color)` e `skin`.
 
@@ -101,6 +101,7 @@ Os slots são desenhados em ordem crescente de `z`. Cada slot vira `<g id="<slot
 | 54 | `bottom` | camadas | — |
 | 60 | `top` | camadas | — |
 | 70 | `body_accessory` | camadas | — |
+| 78 | `held_item` | camadas (`held_item`); atrás do braço, para a mão cobrir o cabo | — |
 | 80 | `arm_near` | **corpo:** `tube(armNear, ARM_W, skin)` | — |
 | 82 | `arm_near_garment` | camadas | — |
 | 90 | `head` | **corpo:** `<circle cx="100" cy="76" r="44" fill="skin" stroke="#1d1d22" stroke-width="4"/>`, depois as camadas de `species` | cabeça |
@@ -112,14 +113,14 @@ Os slots são desenhados em ordem crescente de `z`. Cada slot vira `<g id="<slot
 
 - Transform da cabeça: `rotate(fmt(tilt) 100 120)`.
 - "cabeça + FACE_T": `rotate(fmt(tilt) 100 120) translate(121 0) scale(.72 1) translate(-100 0)`.
-- Dentro de um slot, as camadas vêm na ordem das categorias: `species`, `hair`, `hat`, `face`, `top`, `bottom`, `shoes`, `accessory`. Entre acessórios, vale a ordem do array `parts.accessories`. Dentro de uma peça, vale a ordem de `layers`.
+- Dentro de um slot, as camadas vêm na ordem das categorias: `species`, `hair`, `hat`, `face`, `top`, `bottom`, `shoes`, `item`, `accessory`. Entre acessórios, vale a ordem do array `parts.accessories`. Dentro de uma peça, vale a ordem de `layers`.
 - O rect do tronco é **sempre** desenhado no slot `torso`. A blusa (slot `top`) cobre o tronco por cima.
 
 ### Peças e cores
 
 - A peça é achada por `id` ou por um de seus `aliases`. Id desconhecido é **erro** (`peça desconhecida: "<id>"`); valide o personagem antes de renderizar.
 - Cor da peça: `part.color`, senão `default_color`, senão `INK`.
-- Camada `svg`/`foot` sem fragmento para a vista pedida não desenha nada.
+- Camada `svg`/`foot`/`held_item` sem fragmento para a vista pedida não desenha nada.
 
 ### Visibilidade
 
@@ -166,6 +167,12 @@ if cuff: s += tube(cut(L, cuff.from, cuff.to), width + cuff.extra_width, detail)
 ```
 
 **`bare_foot`** (`limb`): `tube([e, (e.x + 8, e.y + 2)], 8, skin_do_slot)`.
+
+**`held_item`** (`limb`, fragmento local): `e` = ponta do membro; `[a1, a2]` = ângulos do membro na pose.
+
+```
+<g transform="translate(fmt(e.x) fmt(e.y)) rotate(fmt(90 - (a1 + a2)))"> fragmento </g>
+```
 
 ## 7. Montagem de um personagem
 

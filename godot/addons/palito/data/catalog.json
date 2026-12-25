@@ -1,7 +1,7 @@
 {
  "format": "palito.catalog/1",
  "version": "0.1.0",
- "hash": "sha256-b52a357a030a0463c54a25fbc7d4f4aa2307170fe977425469515f5109673728",
+ "hash": "sha256-1881fe371976d23f9d25a685e9e1bb8780834f5ddffc7ee9f55192749788d966",
  "renderer": 1,
  "bodies": {
   "default": {
@@ -843,6 +843,126 @@
     }
    ]
   },
+  "axe": {
+   "category": "item",
+   "name": {
+    "pt-BR": "Machado",
+    "en": "Axe"
+   },
+   "colorable": true,
+   "default_color": "#a0a6ae",
+   "layers": [
+    {
+     "slot": "held_item",
+     "type": "held_item",
+     "limb": "arm_near",
+     "views": {
+      "side": "<g transform=\"rotate(3.0)\"><path d=\"M0.0 -56.0 V14.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"11\" stroke-linecap=\"round\"/><path d=\"M0.0 -56.0 V14.0\" fill=\"none\" stroke=\"#b07a4a\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M-6.0 -53.0 L5.0 -53.0 Q11.0 -56.0 16.0 -62.0 Q26.0 -45.0 16.0 -28.0 Q11.0 -35.0 5.0 -37.0 L-6.0 -37.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M16.0 -54.0 Q20.0 -45.0 16.0 -36.0\" fill=\"none\" stroke=\"{{detail}}\" stroke-width=\"3\" stroke-linecap=\"round\"/></g>"
+     }
+    }
+   ]
+  },
+  "bat": {
+   "category": "item",
+   "name": {
+    "pt-BR": "Taco",
+    "en": "Bat"
+   },
+   "colorable": true,
+   "default_color": "#d9a066",
+   "layers": [
+    {
+     "slot": "held_item",
+     "type": "held_item",
+     "limb": "arm_near",
+     "views": {
+      "side": "<g transform=\"rotate(14.0)\"><path d=\"M-3.0 12.0 L-7.0 -56.0 Q-7.0 -67.0 0.0 -67.0 Q7.0 -67.0 7.0 -56.0 L3.0 12.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-5.0 -50.0 L6.0 -46.0 M-5.0 -42.0 L5.0 -38.0\" fill=\"none\" stroke=\"{{detail}}\" stroke-width=\"3\" stroke-linecap=\"round\"/><rect x=\"-7.0\" y=\"10.0\" width=\"14.0\" height=\"6.0\" rx=\"3.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></g>"
+     }
+    }
+   ]
+  },
+  "blaster": {
+   "category": "item",
+   "name": {
+    "pt-BR": "Pistola laser",
+    "en": "Blaster"
+   },
+   "colorable": true,
+   "default_color": "#4cb86a",
+   "tags": [
+    "ranged"
+   ],
+   "layers": [
+    {
+     "slot": "held_item",
+     "type": "held_item",
+     "limb": "arm_near",
+     "views": {
+      "side": "<path d=\"M-6.0 -4.0 H8.0 L3.0 15.0 H-8.0 Z\" fill=\"{{detail}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-9.0 -16.0 H14.0 Q19.0 -16.0 19.0 -10.0 Q19.0 -4.0 14.0 -4.0 H-9.0 Q-12.0 -10.0 -9.0 -16.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"19.0\" y=\"-13.0\" width=\"7.0\" height=\"6.0\" rx=\"2.0\" fill=\"#ffd23f\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M4.0 -13.0 V-7.0 M10.0 -13.0 V-7.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linecap=\"round\"/>"
+     }
+    }
+   ]
+  },
+  "hammer": {
+   "category": "item",
+   "name": {
+    "pt-BR": "Martelo",
+    "en": "Hammer"
+   },
+   "colorable": true,
+   "default_color": "#e8443a",
+   "layers": [
+    {
+     "slot": "held_item",
+     "type": "held_item",
+     "limb": "arm_near",
+     "views": {
+      "side": "<g transform=\"rotate(5.0)\"><path d=\"M0.0 -44.0 V14.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"11\" stroke-linecap=\"round\"/><path d=\"M0.0 -44.0 V14.0\" fill=\"none\" stroke=\"#b07a4a\" stroke-width=\"4\" stroke-linecap=\"round\"/><rect x=\"-19.0\" y=\"-59.0\" width=\"38.0\" height=\"23.0\" rx=\"5.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-9.0 -57.0 V-38.0 M9.0 -57.0 V-38.0\" fill=\"none\" stroke=\"{{detail}}\" stroke-width=\"4\"/></g>"
+     }
+    }
+   ]
+  },
+  "sword": {
+   "category": "item",
+   "name": {
+    "pt-BR": "Espada",
+    "en": "Sword"
+   },
+   "colorable": true,
+   "default_color": "#3f6fa8",
+   "layers": [
+    {
+     "slot": "held_item",
+     "type": "held_item",
+     "limb": "arm_near",
+     "views": {
+      "side": "<g transform=\"rotate(16.0)\"><path d=\"M-5.0 -14.0 V-60.0 L0.0 -68.0 L5.0 -60.0 V-14.0 Z\" fill=\"#dfe6ee\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M0.0 -18.0 V-58.0\" fill=\"none\" stroke=\"#a0a6ae\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M0.0 -10.0 V11.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"11\" stroke-linecap=\"round\"/><path d=\"M0.0 -10.0 V11.0\" fill=\"none\" stroke=\"{{detail}}\" stroke-width=\"4\" stroke-linecap=\"round\"/><rect x=\"-13.0\" y=\"-17.0\" width=\"26.0\" height=\"8.0\" rx=\"4.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"0.0\" cy=\"14.0\" r=\"5.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></g>"
+     }
+    }
+   ]
+  },
+  "wand": {
+   "category": "item",
+   "name": {
+    "pt-BR": "Varinha",
+    "en": "Wand"
+   },
+   "colorable": true,
+   "default_color": "#6b5bd2",
+   "tags": [
+    "ranged"
+   ],
+   "layers": [
+    {
+     "slot": "held_item",
+     "type": "held_item",
+     "limb": "arm_near",
+     "views": {
+      "side": "<path d=\"M-10.0 0.0 H13.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M-10.0 0.0 H13.0\" fill=\"none\" stroke=\"{{color}}\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M17.0 -11.0 L20.0 -4.0 L27.5 -3.5 L22.0 1.5 L23.5 9.0 L17.0 5.5 L10.5 9.0 L12.0 1.5 L6.5 -3.5 L14.0 -4.0 Z\" fill=\"#ffd23f\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linejoin=\"round\"/>"
+     }
+    }
+   ]
+  },
   "barefoot": {
    "category": "shoes",
    "name": {
@@ -1386,6 +1506,202 @@
  },
  "animations": {
   "side": {
+   "attack_sword": {
+    "format": "palito.animation/1",
+    "id": "attack_sword",
+    "view": "side",
+    "name_pt": "Golpeando",
+    "loop": false,
+    "duration": 0.48,
+    "frames": 8,
+    "interpolation": "smooth",
+    "keys": [
+     {
+      "t": 0,
+      "bob": 2,
+      "tilt": 3,
+      "lean": -1,
+      "shadow": 1,
+      "arm_near": [
+       50,
+       60
+      ],
+      "arm_far": [
+       10,
+       60
+      ],
+      "leg_near": [
+       18,
+       -6
+      ],
+      "leg_far": [
+       -18,
+       4
+      ]
+     },
+     {
+      "t": 0.125,
+      "bob": 0,
+      "tilt": 0,
+      "lean": -5,
+      "shadow": 1,
+      "arm_near": [
+       84,
+       42
+      ],
+      "arm_far": [
+       30,
+       60
+      ],
+      "leg_near": [
+       18,
+       -6
+      ],
+      "leg_far": [
+       -18,
+       4
+      ]
+     },
+     {
+      "t": 0.25,
+      "bob": -1,
+      "tilt": -2,
+      "lean": -7,
+      "shadow": 1,
+      "arm_near": [
+       92,
+       40
+      ],
+      "arm_far": [
+       40,
+       55
+      ],
+      "leg_near": [
+       18,
+       -6
+      ],
+      "leg_far": [
+       -18,
+       4
+      ]
+     },
+     {
+      "t": 0.375,
+      "bob": 1,
+      "tilt": 2,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+       78,
+       15
+      ],
+      "arm_far": [
+       0,
+       60
+      ],
+      "leg_near": [
+       24,
+       -12
+      ],
+      "leg_far": [
+       -18,
+       4
+      ]
+     },
+     {
+      "t": 0.5,
+      "bob": 4,
+      "tilt": 5,
+      "lean": 2,
+      "shadow": 1,
+      "arm_near": [
+       20,
+       30
+      ],
+      "arm_far": [
+       -20,
+       50
+      ],
+      "leg_near": [
+       28,
+       -20
+      ],
+      "leg_far": [
+       -24,
+       2
+      ]
+     },
+     {
+      "t": 0.625,
+      "bob": 5,
+      "tilt": 6,
+      "lean": 4,
+      "shadow": 1,
+      "arm_near": [
+       0,
+       18
+      ],
+      "arm_far": [
+       -30,
+       45
+      ],
+      "leg_near": [
+       28,
+       -20
+      ],
+      "leg_far": [
+       -24,
+       2
+      ]
+     },
+     {
+      "t": 0.75,
+      "bob": 4,
+      "tilt": 5,
+      "lean": 3,
+      "shadow": 1,
+      "arm_near": [
+       4,
+       20
+      ],
+      "arm_far": [
+       -24,
+       45
+      ],
+      "leg_near": [
+       26,
+       -16
+      ],
+      "leg_far": [
+       -22,
+       2
+      ]
+     },
+     {
+      "t": 0.875,
+      "bob": 2,
+      "tilt": 3,
+      "lean": 1,
+      "shadow": 1,
+      "arm_near": [
+       15,
+       35
+      ],
+      "arm_far": [
+       -5,
+       50
+      ],
+      "leg_near": [
+       18,
+       -6
+      ],
+      "leg_far": [
+       -18,
+       4
+      ]
+     }
+    ]
+   },
    "idle": {
     "format": "palito.animation/1",
     "id": "idle",
@@ -2359,6 +2675,156 @@
      }
     ]
    },
+   "shoot": {
+    "format": "palito.animation/1",
+    "id": "shoot",
+    "view": "side",
+    "name_pt": "Atirando",
+    "loop": false,
+    "duration": 0.36,
+    "frames": 6,
+    "interpolation": "smooth",
+    "keys": [
+     {
+      "t": 0,
+      "bob": 2,
+      "tilt": 3,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+       45,
+       45
+      ],
+      "arm_far": [
+       30,
+       75
+      ],
+      "leg_near": [
+       18,
+       -6
+      ],
+      "leg_far": [
+       -18,
+       4
+      ]
+     },
+     {
+      "t": 0.16666666666666666,
+      "bob": 2,
+      "tilt": 2,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+       60,
+       35
+      ],
+      "arm_far": [
+       40,
+       70
+      ],
+      "leg_near": [
+       18,
+       -6
+      ],
+      "leg_far": [
+       -18,
+       4
+      ]
+     },
+     {
+      "t": 0.3333333333333333,
+      "bob": 1,
+      "tilt": -2,
+      "lean": -4,
+      "shadow": 1,
+      "arm_near": [
+       78,
+       40
+      ],
+      "arm_far": [
+       45,
+       75
+      ],
+      "leg_near": [
+       18,
+       -6
+      ],
+      "leg_far": [
+       -18,
+       4
+      ]
+     },
+     {
+      "t": 0.5,
+      "bob": 2,
+      "tilt": 0,
+      "lean": -2,
+      "shadow": 1,
+      "arm_near": [
+       68,
+       38
+      ],
+      "arm_far": [
+       42,
+       72
+      ],
+      "leg_near": [
+       18,
+       -6
+      ],
+      "leg_far": [
+       -18,
+       4
+      ]
+     },
+     {
+      "t": 0.6666666666666666,
+      "bob": 2,
+      "tilt": 2,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+       60,
+       35
+      ],
+      "arm_far": [
+       40,
+       70
+      ],
+      "leg_near": [
+       18,
+       -6
+      ],
+      "leg_far": [
+       -18,
+       4
+      ]
+     },
+     {
+      "t": 0.8333333333333334,
+      "bob": 2,
+      "tilt": 3,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+       50,
+       42
+      ],
+      "arm_far": [
+       34,
+       74
+      ],
+      "leg_near": [
+       18,
+       -6
+      ],
+      "leg_far": [
+       -18,
+       4
+      ]
+     }
+    ]
+   },
    "walk": {
     "format": "palito.animation/1",
     "id": "walk",
@@ -3245,6 +3711,78 @@
    ],
    "urls": [],
    "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+  },
+  {
+   "asset": "axe",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "bat",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "blaster",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "hammer",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "sword",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "wand",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
   },
   {
    "asset": "barefoot",

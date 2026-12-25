@@ -14,8 +14,8 @@ test("carrega uma peça, valida e mostra a grade de animações", async ({ page 
   await page.locator("#a-files").setInputFiles([tpl("top/def.json"), tpl("top/side.svg")]);
   await expect(page.locator("#a-ok")).toHaveText("Tudo certo: a peça passa no build do catálogo.");
   await expect(page.locator("#a-name")).toContainText("new_top");
-  // 9 animações; as de 3 e 4 quadros ocupam menos células
-  await expect(page.locator("#a-grid svg")).toHaveCount(59);
+  // 11 animações; as de 3 e 4 quadros ocupam menos células
+  await expect(page.locator("#a-grid svg")).toHaveCount(73);
   await expect(page.locator("#a-solo path").first()).toBeAttached();
   await page.locator("#a-chars").getByRole("button", { name: "Kai" }).click();
   await expect(page.locator("#a-chars").getByRole("button", { name: "Kai" })).toHaveAttribute(

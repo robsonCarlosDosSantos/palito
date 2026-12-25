@@ -1,0 +1,196 @@
+{
+ "format": "palito.animation/1",
+ "id": "attack_sword",
+ "view": "side",
+ "name_pt": "Golpeando",
+ "loop": false,
+ "duration": 0.48,
+ "frames": 8,
+ "interpolation": "smooth",
+ "keys": [
+  {
+   "t": 0.0,
+   "bob": 2,
+   "tilt": 3,
+   "lean": -1,
+   "shadow": 1,
+   "arm_near": [
+    50,
+    60
+   ],
+   "arm_far": [
+    10,
+    60
+   ],
+   "leg_near": [
+    18,
+    -6
+   ],
+   "leg_far": [
+    -18,
+    4
+   ]
+  },
+  {
+   "t": 0.125,
+   "bob": 0,
+   "tilt": 0,
+   "lean": -5,
+   "shadow": 1,
+   "arm_near": [
+    84,
+    42
+   ],
+   "arm_far": [
+    30,
+    60
+   ],
+   "leg_near": [
+    18,
+    -6
+   ],
+   "leg_far": [
+    -18,
+    4
+   ]
+  },
+  {
+   "t": 0.25,
+   "bob": -1,
+   "tilt": -2,
+   "lean": -7,
+   "shadow": 1,
+   "arm_near": [
+    92,
+    40
+   ],
+   "arm_far": [
+    40,
+    55
+   ],
+   "leg_near": [
+    18,
+    -6
+   ],
+   "leg_far": [
+    -18,
+    4
+   ]
+  },
+  {
+   "t": 0.375,
+   "bob": 1,
+   "tilt": 2,
+   "lean": 0,
+   "shadow": 1,
+   "arm_near": [
+    78,
+    15
+   ],
+   "arm_far": [
+    0,
+    60
+   ],
+   "leg_near": [
+    24,
+    -12
+   ],
+   "leg_far": [
+    -18,
+    4
+   ]
+  },
+  {
+   "t": 0.5,
+   "bob": 4,
+   "tilt": 5,
+   "lean": 2,
+   "shadow": 1,
+   "arm_near": [
+    20,
+    30
+   ],
+   "arm_far": [
+    -20,
+    50
+   ],
+   "leg_near": [
+    28,
+    -20
+   ],
+   "leg_far": [
+    -24,
+    2
+   ]
+  },
+  {
+   "t": 0.625,
+   "bob": 5,
+   "tilt": 6,
+   "lean": 4,
+   "shadow": 1,
+   "arm_near": [
+    0,
+    18
+   ],
+   "arm_far": [
+    -30,
+    45
+   ],
+   "leg_near": [
+    28,
+    -20
+   ],
+   "leg_far": [
+    -24,
+    2
+   ]
+  },
+  {
+   "t": 0.75,
+   "bob": 4,
+   "tilt": 5,
+   "lean": 3,
+   "shadow": 1,
+   "arm_near": [
+    4,
+    20
+   ],
+   "arm_far": [
+    -24,
+    45
+   ],
+   "leg_near": [
+    26,
+    -16
+   ],
+   "leg_far": [
+    -22,
+    2
+   ]
+  },
+  {
+   "t": 0.875,
+   "bob": 2,
+   "tilt": 3,
+   "lean": 1,
+   "shadow": 1,
+   "arm_near": [
+    15,
+    35
+   ],
+   "arm_far": [
+    -5,
+    50
+   ],
+   "leg_near": [
+    18,
+    -6
+   ],
+   "leg_far": [
+    -18,
+    4
+   ]
+  }
+ ]
+}

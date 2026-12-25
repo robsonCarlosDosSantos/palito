@@ -48,6 +48,7 @@ export const SLOTS: readonly { slot: string; z: number; transform: SlotTransform
   { slot: "bottom", z: 54, transform: null },
   { slot: "top", z: 60, transform: null },
   { slot: "body_accessory", z: 70, transform: null },
+  { slot: "held_item", z: 78, transform: null },
   { slot: "arm_near", z: 80, transform: null },
   { slot: "arm_near_garment", z: 82, transform: null },
   { slot: "head", z: 90, transform: "head" },
@@ -75,6 +76,7 @@ const CATEGORY_ORDER: readonly Exclude<Category, "accessory">[] = [
   "top",
   "bottom",
   "shoes",
+  "item",
 ];
 
 export interface RenderOptions {
@@ -95,7 +97,7 @@ export interface EquippedPart {
   color: string;
 }
 
-/** Peças equipadas na ordem de desenho: species, hair, hat, face, top, bottom, shoes, depois os acessórios. */
+/** Peças equipadas na ordem de desenho: species, hair, hat, face, top, bottom, shoes, item, depois os acessórios. */
 export function equippedParts(cat: Catalog, ch: Character): EquippedPart[] {
   const picks: CharacterPart[] = [];
   for (const c of CATEGORY_ORDER) {
@@ -145,7 +147,7 @@ function fillTokens(fragment: string, k: SlotColors): string {
 
 type Limbs = Record<LimbName, [Vec, Vec, Vec]>;
 
-function renderLayer(layer: Layer, view: View, k: SlotColors, limbs: Limbs): string {
+function renderLayer(layer: Layer, view: View, k: SlotColors, limbs: Limbs, pose: Pose): string {
   switch (layer.type) {
     case "svg": {
       const frag = layer.views[view];
@@ -187,6 +189,13 @@ function renderLayer(layer: Layer, view: View, k: SlotColors, limbs: Limbs): str
     case "bare_foot": {
       const e = limbs[layer.limb][2];
       return tube([e, [e[0] + 8, e[1] + 2]], 8, k.skin);
+    }
+    case "held_item": {
+      const frag = layer.views[view];
+      if (!frag) return "";
+      const e = limbs[layer.limb][2];
+      const [a1, a2] = pose[layer.limb];
+      return `<g transform="translate(${fmt(e[0])} ${fmt(e[1])}) rotate(${fmt(90 - (a1 + a2))})">${fillTokens(frag, k)}</g>`;
     }
   }
 }
@@ -246,7 +255,7 @@ export function renderSlots(
       if (hidden(layer.hidden_by)) continue;
       add(
         layer.slot,
-        renderLayer(layer, view, slotColors(layer.slot, layer.type, p.color, skin), limbs),
+        renderLayer(layer, view, slotColors(layer.slot, layer.type, p.color, skin), limbs, pose),
       );
     }
   }

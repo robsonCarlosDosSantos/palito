@@ -4,7 +4,7 @@ export type Angles = [number, number];
 export type LimbName = "arm_near" | "arm_far" | "leg_near" | "leg_far";
 export type View = "side" | "front";
 export type Category =
-  "species" | "hair" | "hat" | "face" | "top" | "bottom" | "shoes" | "accessory";
+  "species" | "hair" | "hat" | "face" | "top" | "bottom" | "shoes" | "item" | "accessory";
 export type Interpolation = "linear" | "smooth" | "step";
 
 export interface Pose {
@@ -57,7 +57,8 @@ export type Layer =
       waist?: string;
     })
   | (LayerCommon & { type: "foot"; limb: LimbName; views: Partial<Record<View, string>> })
-  | (LayerCommon & { type: "bare_foot"; limb: LimbName });
+  | (LayerCommon & { type: "bare_foot"; limb: LimbName })
+  | (LayerCommon & { type: "held_item"; limb: LimbName; views: Partial<Record<View, string>> });
 
 export interface CatalogAsset {
   category: Category;
@@ -116,6 +117,8 @@ export interface Character {
     top?: CharacterPart | null;
     bottom?: CharacterPart | null;
     shoes: CharacterPart;
+    /** Item na mão. Ausente = mãos livres. */
+    item?: CharacterPart | null;
     accessories?: CharacterPart[];
   };
 }

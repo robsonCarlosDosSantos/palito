@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -80 110 110" width="330" height="330">
+  <!-- Guia: o build descarta este grupo. Pode apagar, travar ou esconder no editor. -->
+  <g id="guide" opacity=".45">
+    <path d="M-32 0 H0" fill="none" stroke="{{ink}}" stroke-width="15" stroke-linecap="round"/><path d="M-32 0 H0" fill="none" stroke="#9fb4d0" stroke-width="7" stroke-linecap="round"/><path d="M-30 0 H80 M0 -80 V30" fill="none" stroke="#e8443a" stroke-width=".5" stroke-dasharray="2 2"/>
+  </g>
+  <!-- Desenhe aqui. Só este grupo vai para o catálogo. Troque o exemplo pelo seu desenho. -->
+  <g id="art">
+    <path d="M0 14 V-50" fill="none" stroke="{{ink}}" stroke-width="11" stroke-linecap="round"/>
+    <path d="M0 14 V-50" fill="none" stroke="{{detail}}" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="0" cy="-48" r="13" fill="{{color}}" stroke="{{ink}}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

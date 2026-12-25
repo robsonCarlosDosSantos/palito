@@ -4,6 +4,8 @@ import { fmt } from "@palito/core";
 
 export const ARTBOARD_VIEWBOX = "-10 -40 220 356";
 export const FOOT_VIEWBOX = "-20 -30 50 50";
+/** Itens: origem no punho, +x ao longo do antebraço. */
+export const ITEM_VIEWBOX = "-30 -80 110 110";
 export const COLOR_TOKENS = ["{{color}}", "{{detail}}", "{{ink}}", "{{skin}}", "{{light}}"];
 
 export interface SvgIssue {

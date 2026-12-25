@@ -1,0 +1,34 @@
+{
+ "id": "new_item",
+ "category": "item",
+ "name": {
+  "pt-BR": "Novo item",
+  "en": "New item"
+ },
+ "colorable": true,
+ "default_color": "#e8443a",
+ "layers": [
+  {
+   "slot": "held_item",
+   "type": "held_item",
+   "limb": "arm_near",
+   "views": {
+    "side": "side.svg"
+   }
+  }
+ ],
+ "credits": [
+  {
+   "file": "side.svg",
+   "authors": [
+    "Seu nome"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [
+    "https://github.com/seu-usuario"
+   ]
+  }
+ ]
+}

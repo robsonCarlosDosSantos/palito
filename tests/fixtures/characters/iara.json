@@ -1,0 +1,38 @@
+{
+  "format": "palito.character/1",
+  "name": "Iara",
+  "body": "default",
+  "skin": "#e0a878",
+  "parts": {
+    "hair": {
+      "id": "ponytail",
+      "color": "#3b2a20"
+    },
+    "hat": null,
+    "face": {
+      "id": "smirk"
+    },
+    "top": {
+      "id": "tank",
+      "color": "#4cb86a"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#6b4430"
+    },
+    "shoes": {
+      "id": "boots",
+      "color": "#8a5a3b"
+    },
+    "item": {
+      "id": "sword",
+      "color": "#e8443a"
+    },
+    "accessories": [
+      {
+        "id": "scarf",
+        "color": "#e8443a"
+      }
+    ]
+  }
+}

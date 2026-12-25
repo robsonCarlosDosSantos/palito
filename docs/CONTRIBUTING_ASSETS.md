@@ -2,7 +2,7 @@
 
 ## Passo a passo
 
-1. **Escolha a categoria e o tipo** (`ASSET_FORMAT.md`). Chapéu, cabelo, rosto e acessório geralmente são `svg`. Blusa e calça combinam `svg` com `sleeve`/`legwear`. Sapato é `foot`.
+1. **Escolha a categoria e o tipo** (`ASSET_FORMAT.md`). Chapéu, cabelo, rosto e acessório geralmente são `svg`. Blusa e calça combinam `svg` com `sleeve`/`legwear`. Sapato é `foot`. Item na mão é `held_item`.
 2. **Copie o template:** `tools/templates/<category>/` para `assets/src/parts/<category>/<novo_id>/` (ou use "Baixar template" no modo de autoria da ferramenta web). Renomeie a pasta e o `id` no `def.json` juntos: eles precisam ser iguais. O `<g id="art">` de cada template já tem um desenho de exemplo; troque pelo seu.
 3. **Desenhe** no Inkscape ou no Figma, dentro de `<g id="art">`, usando o corpo-fantasma de `<g id="guide">` como referência:
    - contorno de 4 em `{{ink}}`, com pontas e junções arredondadas;

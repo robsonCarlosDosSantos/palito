@@ -4,13 +4,13 @@ extends Resource
 ## Personagem: só escolhas (ids e cores). Mesmo formato de character.json (docs/ARCHITECTURE.md).
 
 const FORMAT := "palito.character/1"
-const SINGLE_CATEGORIES: Array[String] = ["species", "hair", "hat", "face", "top", "bottom", "shoes"]
+const SINGLE_CATEGORIES: Array[String] = ["species", "hair", "hat", "face", "top", "bottom", "shoes", "item"]
 const REQUIRED: Array[String] = ["face", "shoes"]
 
 @export var name: String = ""
 @export var body: String = "default"
 @export var skin: Color = Color.WHITE
-## {species?: {id, color}, hair: {id, color} | null, hat, face, top, bottom, shoes, accessories: [{id, color?}]}
+## {species?: {id, color}, hair: {id, color} | null, hat, face, top, bottom, shoes, item?, accessories: [{id, color?}]}
 @export var parts: Dictionary = {}
 
 
@@ -49,8 +49,9 @@ func to_dict() -> Dictionary:
 	var p := {}
 	for c in SINGLE_CATEGORIES:
 		p[c] = _clean_part(parts.get(c))
-	if p.species == null:
-		p.erase("species")  # opcional: quem não usa continua com o mesmo JSON
+	for c: String in ["species", "item"]:
+		if p[c] == null:
+			p.erase(c)  # opcionais: quem não usa continua com o mesmo JSON
 	var acc: Array = []
 	for a in parts.get("accessories", []):
 		acc.append(_clean_part(a))
@@ -258,6 +259,8 @@ static func random(catalog: Dictionary, rng: RandomNumberGenerator) -> PalitoCha
 			d.toggle_accessory(catalog, id)
 	var acc_color: String = pick.call(cols)
 	d.set_all_accessory_colors(acc_color)
+	if rng.randf() < 0.2:
+		d.parts["item"] = part.call("item")
 	return d
 
 

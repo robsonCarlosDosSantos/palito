@@ -24,6 +24,7 @@
         "top": { "$ref": "#/$defs/optional_part" },
         "bottom": { "$ref": "#/$defs/optional_part" },
         "shoes": { "$ref": "#/$defs/part" },
+        "item": { "$ref": "#/$defs/optional_part" },
         "accessories": {
           "type": "array",
           "items": { "$ref": "#/$defs/part" }

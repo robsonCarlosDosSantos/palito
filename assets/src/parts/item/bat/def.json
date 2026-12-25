@@ -1,0 +1,33 @@
+{
+  "id": "bat",
+  "category": "item",
+  "name": {
+    "pt-BR": "Taco",
+    "en": "Bat"
+  },
+  "colorable": true,
+  "default_color": "#d9a066",
+  "layers": [
+    {
+      "slot": "held_item",
+      "type": "held_item",
+      "limb": "arm_near",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}

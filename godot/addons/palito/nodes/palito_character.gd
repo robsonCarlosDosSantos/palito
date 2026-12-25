@@ -113,3 +113,28 @@ func cell_size() -> Vector2:
 		return Vector2.ZERO
 	var meta: Dictionary = sprite_frames.get_meta("palito")
 	return Vector2(float(meta.cell[0]), float(meta.cell[1]))
+
+
+## Animação de ataque que combina com o item na mão: "shoot" para os de longe (etiqueta ranged),
+## "attack_sword" para os de perto e "punch" sem item.
+func attack_animation() -> StringName:
+	var item: Variant = character.parts.get("item") if character else null
+	if not item is Dictionary:
+		return &"punch"
+	var tags: Array = PalitoRenderer.find_asset(Palito.catalog, str(item.id)).get("tags", [])
+	return &"shoot" if "ranged" in tags else &"attack_sword"
+
+
+## A mão da frente no quadro atual, no espaço deste nó: leva um ponto do desenho do item (origem no punho,
+## +x ao longo do antebraço) para cá. A ponta de uma pistola: to_global(hand_transform() * Vector2(30, -10)).
+func hand_transform() -> Transform2D:
+	var anims: Dictionary = Palito.catalog.get("animations", {}).get("side", {})
+	if character == null or not anims.has(String(animation)):
+		return Transform2D()
+	var pose := PalitoAnim.sample_frame(anims[String(animation)], frame)
+	var hand: PackedFloat64Array = PalitoRenderer.pose_limbs(Palito.catalog, character.to_dict(), pose).arm_near[2]
+	var pivot := Vector2(100, 300)
+	var body := Transform2D(deg_to_rad(pose.lean), pivot) * Transform2D(0.0, Vector2(0, pose.bob) - pivot)
+	var item := Transform2D(deg_to_rad(90.0 - (pose.arm_near[0] + pose.arm_near[1])), Vector2(hand[0], hand[1]))
+	var units := Transform2D(0.0, Vector2.ONE * (target_height / 356.0), 0.0, Vector2.ZERO)
+	return units * Transform2D(0.0, -Vector2(100, 296)) * body * item

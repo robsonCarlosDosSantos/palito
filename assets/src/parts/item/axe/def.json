@@ -1,0 +1,33 @@
+{
+  "id": "axe",
+  "category": "item",
+  "name": {
+    "pt-BR": "Machado",
+    "en": "Axe"
+  },
+  "colorable": true,
+  "default_color": "#a0a6ae",
+  "layers": [
+    {
+      "slot": "held_item",
+      "type": "held_item",
+      "limb": "arm_near",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}

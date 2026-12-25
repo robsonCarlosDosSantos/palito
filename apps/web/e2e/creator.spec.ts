@@ -77,6 +77,22 @@ test("tipo de personagem: elenco pronto e montagem livre", async ({ page }) => {
   expect(JSON.parse(await page.locator("#out").inputValue()).parts).not.toHaveProperty("species");
 });
 
+test("item na mão: escolher, golpear e tirar", async ({ page }) => {
+  await page.getByRole("tab", { name: "Na mão" }).click();
+  await page.locator(".opt", { hasText: "Espada" }).click();
+  await page.getByRole("button", { name: "Golpeando" }).click();
+  await expect(page.getByRole("button", { name: "Golpeando" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("button", { name: "Copiar character.json" }).click();
+  const json = JSON.parse(await page.locator("#out").inputValue());
+  expect(json.parts.item).toEqual({ id: "sword", color: "#3f6fa8" });
+  await page.locator(".opt", { hasText: "Nenhum" }).click();
+  await page.getByRole("button", { name: "Copiar character.json" }).click();
+  expect(JSON.parse(await page.locator("#out").inputValue()).parts).not.toHaveProperty("item");
+});
+
 test("desfazer e refazer", async ({ page }) => {
   await page.getByRole("tab", { name: "Rosto" }).click();
   await page.locator(".opt", { hasText: "Bravo" }).click();
