@@ -117,9 +117,33 @@ export function setAccessoryColor(ch: Character, id: string, color: string): Cha
   return next;
 }
 
+const COLOR_SET_SINGLES = ["hat", "top", "bottom", "shoes", "item"] as const;
+
+/** Pinta roupas, chapéu, item e acessórios com um conjunto pronto; o resto do personagem fica. */
+export function applyColorSet(cat: Catalog, ch: Character, id: string): Character {
+  const set = cat.color_sets?.[id];
+  if (!set) throw new Error(`conjunto de cores desconhecido: ${id}`);
+  const next = clone(ch);
+  const paint = (part: CharacterPart | null | undefined, color: string): void => {
+    if (part && findAsset(cat, part.id)?.colorable) part.color = color;
+  };
+  for (const c of COLOR_SET_SINGLES) paint(next.parts[c], set.colors[c]);
+  for (const a of next.parts.accessories ?? []) paint(a, set.colors.accessory);
+  return next;
+}
+
+/** O personagem já está com as cores do conjunto? Sem nada para pintar, nunca está. */
+export function hasColorSet(cat: Catalog, ch: Character, id: string): boolean {
+  const parts = [...COLOR_SET_SINGLES.map((c) => ch.parts[c]), ...(ch.parts.accessories ?? [])];
+  return (
+    parts.some((p) => p && findAsset(cat, p.id)?.colorable) &&
+    canonicalJson(applyColorSet(cat, ch, id)) === canonicalJson(ch)
+  );
+}
+
 /**
  * Sorteia um personagem com as peças e paletas do catálogo. `rnd` retorna [0, 1).
- * Um em cada quatro é de um conjunto `kind_*` (robô, gato…); os demais não usam peças de conjunto.
+ * Metade usa um conjunto de cores pronto. Um em cada quatro é de um conjunto `kind_*` (robô, gato…); os demais não usam peças de conjunto.
  */
 export function randomCharacter(cat: Catalog, rnd: () => number = Math.random): Character {
   const pick = <T>(a: readonly T[]): T => a[Math.floor(rnd() * a.length)]!;
@@ -149,7 +173,8 @@ export function randomCharacter(cat: Catalog, rnd: () => number = Math.random): 
       accessories: [],
     },
   };
-  if (rnd() < 0.25) {
+  const special = rnd() < 0.25;
+  if (special) {
     const kinds = Object.keys(cat.assets).map((id) => kindOf(cat, id));
     const kind = pick([...new Set(kinds)].filter((k) => k !== undefined).sort());
     ch.skin = pick(cat.palettes[kind] ?? skins);
@@ -169,6 +194,8 @@ export function randomCharacter(cat: Catalog, rnd: () => number = Math.random): 
   for (const a of next.parts.accessories ?? []) if (a.color) a.color = accColor;
   if (rnd() < 0.2) next.parts.item = part("item", plain("item"));
   if (rnd() < 0.3) next.body = pick(bodiesOf(cat).slice(1));
+  const sets = Object.keys(cat.color_sets ?? {});
+  if (!special && sets.length && rnd() < 0.5) next = applyColorSet(cat, next, pick(sets));
   return next;
 }
 

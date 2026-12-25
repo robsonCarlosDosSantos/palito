@@ -81,6 +81,9 @@ export function buildCatalog(src: string = SRC): BuildResult {
     if (b) bodies[f.replace(/\.json$/, "")] = b;
   }
   const palettes = (readJson(join(src, "palettes.json")) ?? {}) as Catalog["palettes"];
+  const color_sets = (readJson(join(src, "color_sets.json")) ?? {}) as NonNullable<
+    Catalog["color_sets"]
+  >;
 
   // Peças
   const assets: Record<string, CatalogAsset> = {};
@@ -169,6 +172,7 @@ export function buildCatalog(src: string = SRC): BuildResult {
     renderer: RENDERER_VERSION,
     bodies,
     palettes,
+    color_sets,
     assets,
     animations,
     credits,

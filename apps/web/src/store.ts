@@ -15,6 +15,7 @@ export type Tab =
   | "shoes"
   | "item"
   | "accessory"
+  | "colors"
   | "skin";
 
 export interface SavedCharacter {

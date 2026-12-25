@@ -98,7 +98,7 @@ func _ready() -> void:
 - `static func from_json(text: String) -> PalitoCharacterData`, `from_dict(d)`, `to_json() -> String`, `to_dict() -> Dictionary`.
 - `canonical_json() -> String`: chaves ordenadas e cores em `#rrggbb` minúsculo. É a base da chave de cache.
 - `validate(catalog) -> PackedStringArray`: lista de erros (id inexistente, categoria errada, cor inválida).
-- Edição, com as mesmas regras da ferramenta web (`apps/web/src/character.ts`): `set_part(catalog, category, id)` (id vazio remove; `face` e `shoes` não saem; trocar de peça mantém a cor), `set_color(category, color)` (`"skin"` para a pele), `toggle_accessory(catalog, id)` (lista em ordem de id; acessório novo herda a cor de outro), `set_accessory_color`, `has_accessory`, `static assets_of(catalog, category)` e `static random(catalog, rng)`.
+- Edição, com as mesmas regras da ferramenta web (`apps/web/src/character.ts`): `set_part(catalog, category, id)` (id vazio remove; `face` e `shoes` não saem; trocar de peça mantém a cor), `set_color(category, color)` (`"skin"` para a pele), `toggle_accessory(catalog, id)` (lista em ordem de id; acessório novo herda a cor de outro), `set_accessory_color`, `has_accessory`, `static assets_of(catalog, category)`, `apply_color_set(catalog, id)`, `has_color_set(catalog, id)`, `static color_sets_of(catalog)` (`ASSET_FORMAT.md` §Conjuntos de cores) e `static random(catalog, rng)`.
 
 ### `PalitoCharacter` (nó)
 

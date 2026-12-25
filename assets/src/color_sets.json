@@ -1,0 +1,142 @@
+{
+  "forest": {
+    "name": {
+      "pt-BR": "Floresta",
+      "en": "Forest"
+    },
+    "colors": {
+      "hat": "#256b4d",
+      "top": "#4cb86a",
+      "bottom": "#6b4430",
+      "shoes": "#8a5a3b",
+      "item": "#d9a066",
+      "accessory": "#ffd23f"
+    }
+  },
+  "ocean": {
+    "name": {
+      "pt-BR": "Oceano",
+      "en": "Ocean"
+    },
+    "colors": {
+      "hat": "#8fcbf0",
+      "top": "#2f8f9d",
+      "bottom": "#27406b",
+      "shoes": "#ffffff",
+      "item": "#8fcbf0",
+      "accessory": "#ff8a3d"
+    }
+  },
+  "fire": {
+    "name": {
+      "pt-BR": "Fogo",
+      "en": "Fire"
+    },
+    "colors": {
+      "hat": "#ff8a3d",
+      "top": "#e8443a",
+      "bottom": "#5a2a2c",
+      "shoes": "#1d1d22",
+      "item": "#ff8a3d",
+      "accessory": "#ffd23f"
+    }
+  },
+  "ice": {
+    "name": {
+      "pt-BR": "Gelo",
+      "en": "Ice"
+    },
+    "colors": {
+      "hat": "#ffffff",
+      "top": "#cfe6f5",
+      "bottom": "#4f7fb5",
+      "shoes": "#8fcbf0",
+      "item": "#8fcbf0",
+      "accessory": "#6b5bd2"
+    }
+  },
+  "candy": {
+    "name": {
+      "pt-BR": "Doce",
+      "en": "Candy"
+    },
+    "colors": {
+      "hat": "#e85d9e",
+      "top": "#f5a3cb",
+      "bottom": "#7fcfc0",
+      "shoes": "#ffffff",
+      "item": "#e85d9e",
+      "accessory": "#ffd23f"
+    }
+  },
+  "desert": {
+    "name": {
+      "pt-BR": "Deserto",
+      "en": "Desert"
+    },
+    "colors": {
+      "hat": "#c98e62",
+      "top": "#e3b778",
+      "bottom": "#8a5a3b",
+      "shoes": "#6b4430",
+      "item": "#a0a6ae",
+      "accessory": "#e8443a"
+    }
+  },
+  "night": {
+    "name": {
+      "pt-BR": "Noite",
+      "en": "Night"
+    },
+    "colors": {
+      "hat": "#6b5bd2",
+      "top": "#3b3560",
+      "bottom": "#2f3140",
+      "shoes": "#4a4a55",
+      "item": "#b39cf0",
+      "accessory": "#9aa0a6"
+    }
+  },
+  "royal": {
+    "name": {
+      "pt-BR": "Realeza",
+      "en": "Royal"
+    },
+    "colors": {
+      "hat": "#ffd23f",
+      "top": "#6b5bd2",
+      "bottom": "#3b2a66",
+      "shoes": "#8a5a3b",
+      "item": "#ffd23f",
+      "accessory": "#ffd23f"
+    }
+  },
+  "team_red": {
+    "name": {
+      "pt-BR": "Time vermelho",
+      "en": "Red team"
+    },
+    "colors": {
+      "hat": "#e8443a",
+      "top": "#e8443a",
+      "bottom": "#ffffff",
+      "shoes": "#1d1d22",
+      "item": "#e8443a",
+      "accessory": "#e8443a"
+    }
+  },
+  "team_blue": {
+    "name": {
+      "pt-BR": "Time azul",
+      "en": "Blue team"
+    },
+    "colors": {
+      "hat": "#3f6fa8",
+      "top": "#3f6fa8",
+      "bottom": "#ffffff",
+      "shoes": "#1d1d22",
+      "item": "#3f6fa8",
+      "accessory": "#3f6fa8"
+    }
+  }
+}

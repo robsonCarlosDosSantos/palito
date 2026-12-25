@@ -89,6 +89,23 @@ test("tipo de corpo: trocar e exportar", async ({ page }) => {
   expect(JSON.parse(await page.locator("#out").inputValue()).body).toBe("child");
 });
 
+test("conjunto de cores: pinta de uma vez e desfaz", async ({ page }) => {
+  const json = async (): Promise<{ skin: string; parts: { shoes: { color: string } } }> => {
+    await page.getByRole("button", { name: "Copiar character.json" }).click();
+    return JSON.parse(await page.locator("#out").inputValue());
+  };
+  const before = await json();
+  await page.getByRole("tab", { name: "Cores" }).click();
+  const team = page.locator(".opt", { hasText: "Time azul" });
+  await team.click();
+  await expect(team).toHaveAttribute("aria-pressed", "true");
+  const after = await json();
+  expect(after.parts.shoes.color).toBe("#1d1d22");
+  expect(after.skin).toBe(before.skin);
+  await page.getByRole("button", { name: "Desfazer" }).click();
+  expect(await json()).toEqual(before);
+});
+
 test("item na mão: escolher, golpear e tirar", async ({ page }) => {
   await page.getByRole("tab", { name: "Na mão" }).click();
   await page.locator(".opt", { hasText: "Espada" }).click();
