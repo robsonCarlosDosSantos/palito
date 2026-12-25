@@ -18,14 +18,16 @@
         "covers_head"
       ],
       "views": {
-        "side": "side_antenna.svg"
+        "side": "side_antenna.svg",
+        "front": "front_antenna.svg"
       }
     },
     {
       "slot": "head",
       "type": "svg",
       "views": {
-        "side": "side_head.svg"
+        "side": "side_head.svg",
+        "front": "front_head.svg"
       }
     }
   ],
@@ -43,6 +45,28 @@
     },
     {
       "file": "side_head.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    },
+    {
+      "file": "front_head.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    },
+    {
+      "file": "front_antenna.svg",
       "authors": [
         "Projeto Palito"
       ],

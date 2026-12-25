@@ -1,0 +1,196 @@
+{
+  "format": "palito.animation/1",
+  "id": "talk",
+  "view": "front",
+  "name_pt": "Falando",
+  "loop": true,
+  "duration": 1.6,
+  "frames": 8,
+  "interpolation": "smooth",
+  "keys": [
+    {
+      "t": 0.0,
+      "bob": 0.0,
+      "tilt": 0.0,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+        17,
+        -8
+      ],
+      "arm_far": [
+        -28.0,
+        -92.0
+      ],
+      "leg_near": [
+        3,
+        -2
+      ],
+      "leg_far": [
+        -3,
+        2
+      ]
+    },
+    {
+      "t": 0.125,
+      "bob": 1.2,
+      "tilt": 2.47,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+        17,
+        -8
+      ],
+      "arm_far": [
+        -25.88,
+        -108.0
+      ],
+      "leg_near": [
+        3,
+        -2
+      ],
+      "leg_far": [
+        -3,
+        2
+      ]
+    },
+    {
+      "t": 0.25,
+      "bob": 0.0,
+      "tilt": 3.5,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+        17,
+        -8
+      ],
+      "arm_far": [
+        -25.0,
+        -92.0
+      ],
+      "leg_near": [
+        3,
+        -2
+      ],
+      "leg_far": [
+        -3,
+        2
+      ]
+    },
+    {
+      "t": 0.375,
+      "bob": -1.2,
+      "tilt": 2.47,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+        17,
+        -8
+      ],
+      "arm_far": [
+        -25.88,
+        -76.0
+      ],
+      "leg_near": [
+        3,
+        -2
+      ],
+      "leg_far": [
+        -3,
+        2
+      ]
+    },
+    {
+      "t": 0.5,
+      "bob": 0.0,
+      "tilt": 0.0,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+        17,
+        -8
+      ],
+      "arm_far": [
+        -28.0,
+        -92.0
+      ],
+      "leg_near": [
+        3,
+        -2
+      ],
+      "leg_far": [
+        -3,
+        2
+      ]
+    },
+    {
+      "t": 0.625,
+      "bob": 1.2,
+      "tilt": -2.47,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+        17,
+        -8
+      ],
+      "arm_far": [
+        -30.12,
+        -108.0
+      ],
+      "leg_near": [
+        3,
+        -2
+      ],
+      "leg_far": [
+        -3,
+        2
+      ]
+    },
+    {
+      "t": 0.75,
+      "bob": 0.0,
+      "tilt": -3.5,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+        17,
+        -8
+      ],
+      "arm_far": [
+        -31.0,
+        -92.0
+      ],
+      "leg_near": [
+        3,
+        -2
+      ],
+      "leg_far": [
+        -3,
+        2
+      ]
+    },
+    {
+      "t": 0.875,
+      "bob": -1.2,
+      "tilt": -2.47,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+        17,
+        -8
+      ],
+      "arm_far": [
+        -30.12,
+        -76.0
+      ],
+      "leg_near": [
+        3,
+        -2
+      ],
+      "leg_far": [
+        -3,
+        2
+      ]
+    }
+  ]
+}

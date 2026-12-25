@@ -18,6 +18,7 @@ import {
   type Catalog,
   type Character,
   type Pose,
+  type View,
 } from "@palito/core";
 import {
   assetsOf,
@@ -93,8 +94,11 @@ const ANIM_ORDER = [
   "punch",
   "attack_sword",
   "shoot",
+  "talk",
   "wave",
+  "cheer",
 ];
+const VIEWS: View[] = ["side", "front"];
 const STAGE_FPS = 30;
 const SPEEDS = [0.25, 0.5, 1, 1.5, 2];
 
@@ -135,8 +139,8 @@ function slugify(name: string | undefined): string {
   return s || "personagem";
 }
 
-export function orderedAnimations(cat: Catalog): Animation[] {
-  const all = cat.animations.side ?? {};
+export function orderedAnimations(cat: Catalog, view: View = "side"): Animation[] {
+  const all = cat.animations[view] ?? {};
   const ids = Object.keys(all).sort((a, b) => {
     const ia = ANIM_ORDER.indexOf(a);
     const ib = ANIM_ORDER.indexOf(b);
@@ -160,10 +164,9 @@ export interface AppOptions {
 
 export function mountApp(root: HTMLElement, opts: AppOptions): void {
   const { catalog: cat, examples, store } = opts;
-  const anims = orderedAnimations(cat);
-  const restPose: Pose = anims[0]
-    ? sampleFrame(anims[0], 0)
-    : sampleFrame(cat.animations.side!.idle!, 0);
+  const byView = { side: orderedAnimations(cat), front: orderedAnimations(cat, "front") };
+  const viewAnims = (): Animation[] => byView[store.state.view];
+  const restPose = (): Pose => sampleFrame(viewAnims()[0]!, 0);
 
   root.innerHTML = `
   <header class="band"><div class="wrap">
@@ -173,6 +176,8 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   <main class="wrap studio">
     <section class="stagecol">
       <div class="stagebox"><svg id="stage" viewBox="-10 -40 220 356" role="img"></svg><canvas id="pixels" role="img"></canvas></div>
+      <div class="row" id="views" role="group"></div>
+      <p class="muted" id="viewtip"></p>
       <div class="row" id="anims" role="group"></div>
       <div class="row" id="looks" role="group"></div>
       <p class="muted" id="looktip"></p>
@@ -251,6 +256,7 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
     stage.setAttribute("aria-label", t("stage.label"));
     pixels.setAttribute("aria-label", t("stage.label"));
     $("looks").setAttribute("aria-label", t("look.label"));
+    $("views").setAttribute("aria-label", t("view.label"));
     $("anims").setAttribute("aria-label", t("anim.label"));
     $("prev").setAttribute("aria-label", t("play.prev"));
     $("next").setAttribute("aria-label", t("play.next"));
@@ -270,7 +276,8 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   let last = performance.now();
   let lastDraw = 0;
 
-  const currentAnim = (): Animation => anims.find((a) => a.id === store.state.anim) ?? anims[0]!;
+  const currentAnim = (): Animation =>
+    viewAnims().find((a) => a.id === store.state.anim) ?? viewAnims()[0]!;
   const currentIndex = (): number => {
     const a = currentAnim();
     return store.state.playing
@@ -284,12 +291,12 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   function updateArt(): void {
     const colors = lookColors(store.state.look);
     if (colors === null) return;
-    const { character } = store.state;
+    const { character, view } = store.state;
     const id = currentAnim().id;
-    const key = JSON.stringify([character, id, colors]);
+    const key = JSON.stringify([character, id, colors, view]);
     if (key === artKey) return;
     artKey = key;
-    pixelSheet(cat, character, [id], ART_HEIGHT, colors)
+    pixelSheet(cat, character, [id], ART_HEIGHT, colors, view)
       .then((s) => {
         if (key !== artKey) return; // outra mudança chegou antes
         art = s;
@@ -325,7 +332,7 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   }
 
   function drawStage(): void {
-    const { character, playing, onion, look } = store.state;
+    const { character, playing, onion, look, view } = store.state;
     const a = currentAnim();
     const n = frameCount(a);
     const i = currentIndex();
@@ -340,9 +347,11 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
     }
     try {
       let svg = ghosts
-        .map((k) => `<g opacity=".25">${renderCharacter(cat, character, sampleFrame(a, k))}</g>`)
+        .map(
+          (k) => `<g opacity=".25">${renderCharacter(cat, character, sampleFrame(a, k), view)}</g>`,
+        )
         .join("");
-      svg += renderCharacter(cat, character, playing ? sample(a, tNorm) : sampleFrame(a, i));
+      svg += renderCharacter(cat, character, playing ? sample(a, tNorm) : sampleFrame(a, i), view);
       stage.innerHTML = svg;
     } catch (e) {
       stage.innerHTML = "";
@@ -364,8 +373,13 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   }
 
   function drawPlayer(): void {
-    const { playing, speed, onion, look } = store.state;
-    $("anims").innerHTML = anims
+    const { playing, speed, onion, look, view } = store.state;
+    $("views").innerHTML = VIEWS.map(
+      (v) =>
+        `<button data-view="${v}" aria-pressed="${v === view}">${esc(t(`view.${v}`))}</button>`,
+    ).join("");
+    $("viewtip").textContent = view === "front" ? t("view.tip") : "";
+    $("anims").innerHTML = viewAnims()
       .map(
         (a) =>
           `<button data-anim="${a.id}" aria-pressed="${a.id === currentAnim().id}">${esc(animName(a))}</button>`,
@@ -389,7 +403,7 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   // ---------- painel ----------
   const thumb = (ch: Character, vb: string): string => {
     try {
-      return `<svg viewBox="${vb}" aria-hidden="true">${renderCharacter(cat, ch, restPose)}</svg>`;
+      return `<svg viewBox="${vb}" aria-hidden="true">${renderCharacter(cat, ch, restPose(), store.state.view)}</svg>`;
     } catch {
       return `<svg viewBox="${vb}" aria-hidden="true"></svg>`;
     }
@@ -558,17 +572,17 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   }
 
   async function exportPng(): Promise<void> {
-    const { character: ch, look } = store.state;
+    const { character: ch, look, view } = store.state;
     const height = Number($<HTMLSelectElement>("sheeth").value);
-    const ids = anims.map((a) => a.id);
+    const ids = viewAnims().map((a) => a.id);
     const colors = lookColors(look);
     let out: PixelSheet;
     if (colors === null) {
-      const sheet = renderSheet(cat, ch, { height, animations: ids });
+      const sheet = renderSheet(cat, ch, { height, animations: ids, view });
       out = { pages: [], meta: sheet.meta };
       for (const p of sheet.pages) out.pages.push(await rasterize(p.svg, p.size[0], p.size[1]));
-    } else out = await pixelSheet(cat, ch, ids, height, colors);
-    const base = `${slugify(ch.name)}${colors === null ? "" : "_pixel"}_sheet`;
+    } else out = await pixelSheet(cat, ch, ids, height, colors, view);
+    const base = `${slugify(ch.name)}${view === "front" ? "_front" : ""}${colors === null ? "" : "_pixel"}_sheet`;
     for (const [i, canvas] of out.pages.entries()) {
       const blob = await new Promise<Blob>((res) => canvas.toBlob((b) => res(b!), "image/png"));
       const file = out.pages.length > 1 ? `${base}_${i}.png` : `${base}.png`;
@@ -595,7 +609,9 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
         break;
       case "svg": {
         const a = currentAnim();
-        const svg = renderSvg(cat, ch, sampleFrame(a, currentIndex()), "side", { ids: true });
+        const svg = renderSvg(cat, ch, sampleFrame(a, currentIndex()), store.state.view, {
+          ids: true,
+        });
         $<HTMLTextAreaElement>("out").value = svg;
         download(`${base}_${a.id}_${currentIndex()}.svg`, svg, "image/svg+xml");
         flash(
@@ -632,6 +648,14 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
       tNorm = 0;
       store.set({ anim: b.dataset.anim!, frame: 0 });
     }
+  });
+  $("views").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-view]");
+    if (!b || b.dataset.view === store.state.view) return;
+    const view = b.dataset.view as View;
+    const keep = byView[view].some((a) => a.id === store.state.anim);
+    tNorm = 0;
+    store.set({ view, frame: 0, anim: keep ? store.state.anim : "idle" });
   });
   $("looks").addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>("[data-look]");
@@ -750,7 +774,13 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   store.subscribe((s) => {
     const p = prevState;
     prevState = s;
-    if (p.character !== s.character || p.tab !== s.tab || p.accTarget !== s.accTarget) drawPanel();
+    if (
+      p.view !== s.view ||
+      p.character !== s.character ||
+      p.tab !== s.tab ||
+      p.accTarget !== s.accTarget
+    )
+      drawPanel();
     if (p.cast !== s.cast || p.lang !== s.lang) drawCast();
     if (p.look !== s.look) syncSheetHeight();
     drawPlayer();
@@ -766,21 +796,21 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
     catalog: cat,
     stages,
     store,
-    animations: anims,
+    animations: byView.side,
     download: (name, data, type) => download(name, data, type),
   });
 
   mountProps(root.querySelector<HTMLElement>("#objetos")!, {
     catalog: cat,
     store,
-    animations: anims,
+    animations: byView.side,
     download: (name, data, type) => download(name, data, type),
   });
 
   mountCreatures(root.querySelector<HTMLElement>("#criaturas")!, {
     catalog: cat,
     store,
-    animations: anims,
+    animations: byView.side,
     download: (name, data, type) => download(name, data, type),
   });
 
@@ -788,6 +818,6 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
     catalog: cat,
     examples,
     store,
-    animations: anims,
+    animations: byView.side,
   });
 }

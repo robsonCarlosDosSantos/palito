@@ -92,7 +92,7 @@ O visual em **pixel art** (`PIXEL_ART.md`) é um passo a mais depois do raster, 
 | Roupas procedurais ao longo dos ossos | Animação nova não exige redesenhar peças (o oposto do LPC). |
 | Duas implementações (TS e GDScript) em vez de compilar uma para a outra | O algoritmo é pequeno (~400 linhas). Os testes de paridade custam menos que uma camada de transpilação. |
 | Cores por tokens de texto | O ThorVG não suporta `var()`, e trocar texto é trivial e determinístico. |
-| Vista lateral primeiro | Foco do jogo. A vista frontal do protótipo vira tarefa da Fase 5. |
+| Vista lateral primeiro | Foco do jogo. A vista frontal (Fase 5) serve só para diálogos e cutscenes. |
 
 ## Fora do escopo (por enquanto)
 

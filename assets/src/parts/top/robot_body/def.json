@@ -15,13 +15,25 @@
       "slot": "top",
       "type": "svg",
       "views": {
-        "side": "side.svg"
+        "side": "side.svg",
+        "front": "front.svg"
       }
     }
   ],
   "credits": [
     {
       "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    },
+    {
+      "file": "front.svg",
       "authors": [
         "Projeto Palito"
       ],

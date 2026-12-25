@@ -72,7 +72,7 @@ Palito.clear_cache() -> void
 {
   "height": 96,                      # altura alvo da prancheta em px (personagem ≈ 85% disso)
   "animations": ["idle", "walk", "run", "jump_up", "jump_fall", "land", "punch"],
-  "view": "side",
+  "view": "side",                    # "front" para diálogos e cutscenes
   "use_cache": true,
   "threaded": true,                  # false: tudo na thread atual (útil em ferramentas e no benchmark)
   "pixel_size": 0,                   # 0 = vetor; N = pixel art, cada pixel da arte com N px de tela
@@ -80,7 +80,7 @@ Palito.clear_cache() -> void
 }
 ```
 
-Sem `animations`, o baker usa as animações de jogo que existirem no catálogo: `idle`, `walk`, `run`, `jump_up`, `jump_fall`, `land`, `punch`, `attack_sword`, `shoot`, `wave` (as linhas da folha seguem essa ordem). O filtro de textura é do nó (`texture_filter`), não do baking. Um personagem inválido (`validate` com erros) não gera folha: `bake` devolve `null` e registra o erro.
+Sem `animations`, o baker usa as animações de jogo que existirem no catálogo: `idle`, `walk`, `run`, `jump_up`, `jump_fall`, `land`, `punch`, `attack_sword`, `shoot`, `wave`, `talk`, `cheer` (as linhas da folha seguem essa ordem). O filtro de textura é do nó (`texture_filter`), não do baking. Um personagem inválido (`validate` com erros) não gera folha: `bake` devolve `null` e registra o erro.
 
 ```gdscript
 # Uso típico
@@ -105,6 +105,7 @@ func _ready() -> void:
 - `extends AnimatedSprite2D`, `@tool`.
 - `@export var character: PalitoCharacterData`: ao mudar, refaz o baking (com cache).
 - `@export var target_height := 96`.
+- `@export var view := "side"`: `"front"` põe o personagem de frente, com as animações `idle`, `talk`, `wave` e `cheer`. Trocar refaz o baking (com cache); se a animação atual não existe na outra vista, volta para `start_animation`.
 - `@export var animations: PackedStringArray`.
 - `@export var use_cache := true`: com `false`, não grava no cache em disco (pré-visualizações que mudam a cada clique).
 - `@export var start_animation := &"idle"`: tocada quando o baking termina (a animação que já estava tocando continua, se existir).
@@ -214,6 +215,16 @@ func _on_frame_changed() -> void:               # sinal frame_changed do sprite
 ```
 
 `attack_sword` acerta no quadro 4, `shoot` dispara no 2 e `punch` acerta no 2. O `punch` é um ciclo: termine o ataque no sinal `animation_looped`. A demo tem o exemplo inteiro: `player.gd` (golpe, tiro e soco), `bolt.gd` (o tiro) e `enemy.gd` (`defeat()`).
+
+### Diálogos e cutscenes (vista frontal)
+
+```gdscript
+npc.view = "front"          # no Inspetor ou em código
+await npc.baked
+npc.play(&"talk")           # idle, talk, wave ou cheer
+```
+
+Na demo, `scenes/villager.gd` é uma moradora de frente: acena de longe e fala, com um balão, quando o jogador chega perto. Para virar o próprio jogador durante uma conversa, troque `view` e devolva para `"side"` no fim. As duas folhas ficam no cache, então só a primeira troca custa o baking.
 
 ## Personalização dentro do jogo (demo)
 

@@ -1,0 +1,196 @@
+{
+  "format": "palito.animation/1",
+  "id": "cheer",
+  "view": "front",
+  "name_pt": "Comemorando",
+  "loop": true,
+  "duration": 0.8,
+  "frames": 8,
+  "interpolation": "smooth",
+  "keys": [
+    {
+      "t": 0.0,
+      "bob": 0.0,
+      "tilt": 0.0,
+      "lean": 0,
+      "shadow": 1.0,
+      "arm_near": [
+        132,
+        24.0
+      ],
+      "arm_far": [
+        -132,
+        -24.0
+      ],
+      "leg_near": [
+        3,
+        -2
+      ],
+      "leg_far": [
+        -3,
+        2
+      ]
+    },
+    {
+      "t": 0.125,
+      "bob": -4.24,
+      "tilt": 2.83,
+      "lean": 0,
+      "shadow": 0.93,
+      "arm_near": [
+        132,
+        31.07
+      ],
+      "arm_far": [
+        -132,
+        -16.93
+      ],
+      "leg_near": [
+        3,
+        -2
+      ],
+      "leg_far": [
+        -3,
+        2
+      ]
+    },
+    {
+      "t": 0.25,
+      "bob": -6.0,
+      "tilt": 4.0,
+      "lean": 0,
+      "shadow": 0.9,
+      "arm_near": [
+        132,
+        34.0
+      ],
+      "arm_far": [
+        -132,
+        -14.0
+      ],
+      "leg_near": [
+        3,
+        -2
+      ],
+      "leg_far": [
+        -3,
+        2
+      ]
+    },
+    {
+      "t": 0.375,
+      "bob": -4.24,
+      "tilt": 2.83,
+      "lean": 0,
+      "shadow": 0.93,
+      "arm_near": [
+        132,
+        31.07
+      ],
+      "arm_far": [
+        -132,
+        -16.93
+      ],
+      "leg_near": [
+        3,
+        -2
+      ],
+      "leg_far": [
+        -3,
+        2
+      ]
+    },
+    {
+      "t": 0.5,
+      "bob": 0.0,
+      "tilt": 0.0,
+      "lean": 0,
+      "shadow": 1.0,
+      "arm_near": [
+        132,
+        24.0
+      ],
+      "arm_far": [
+        -132,
+        -24.0
+      ],
+      "leg_near": [
+        3,
+        -2
+      ],
+      "leg_far": [
+        -3,
+        2
+      ]
+    },
+    {
+      "t": 0.625,
+      "bob": -4.24,
+      "tilt": -2.83,
+      "lean": 0,
+      "shadow": 0.93,
+      "arm_near": [
+        132,
+        16.93
+      ],
+      "arm_far": [
+        -132,
+        -31.07
+      ],
+      "leg_near": [
+        3,
+        -2
+      ],
+      "leg_far": [
+        -3,
+        2
+      ]
+    },
+    {
+      "t": 0.75,
+      "bob": -6.0,
+      "tilt": -4.0,
+      "lean": 0,
+      "shadow": 0.9,
+      "arm_near": [
+        132,
+        14.0
+      ],
+      "arm_far": [
+        -132,
+        -34.0
+      ],
+      "leg_near": [
+        3,
+        -2
+      ],
+      "leg_far": [
+        -3,
+        2
+      ]
+    },
+    {
+      "t": 0.875,
+      "bob": -4.24,
+      "tilt": -2.83,
+      "lean": 0,
+      "shadow": 0.93,
+      "arm_near": [
+        132,
+        16.93
+      ],
+      "arm_far": [
+        -132,
+        -31.07
+      ],
+      "leg_near": [
+        3,
+        -2
+      ],
+      "leg_far": [
+        -3,
+        2
+      ]
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 export type Angles = [number, number];
 export type LimbName = "arm_near" | "arm_far" | "leg_near" | "leg_far";
+/** "side" é a do jogo; "front", a de diálogos e cutscenes. */
 export type View = "side" | "front";
 export type Category =
   "species" | "hair" | "hat" | "face" | "top" | "bottom" | "shoes" | "item" | "accessory";

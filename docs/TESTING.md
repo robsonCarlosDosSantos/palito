@@ -28,7 +28,7 @@
 ## Fixtures e goldens
 
 - `tests/fixtures/characters/*.json`: os 8 personagens de exemplo do protótipo (Léo, Bia, Ozo, Rei Tito, Duda, Zé, Nina, Kai) convertidos para o formato novo, mais 8 de outros tipos (Robô, Gata, Coelho, Esqueleto, Alien, Zumbi, Astronauta, Abóbora) e 2 com item na mão (Iara, espada; Tom, pistola). Eles cobrem todas as peças ao menos uma vez, menos os outros quatro itens, que usam a mesma camada.
-- Para cada personagem, animação e quadro em `{0, 2, 4, 6}` que exista na animação (as de 3 ou 4 quadros têm menos), gere `tests/golden/<char>/<anim>_<frame>.svg` com `ids: true`.
+- Para cada personagem, animação e quadro em `{0, 2, 4, 6}` que exista na animação (as de 3 ou 4 quadros têm menos), gere `tests/golden/<char>/<anim>_<frame>.svg` com `ids: true`. Da vista frontal, só o quadro 1 de cada animação: `front-<anim>_1.svg`.
 - `golden:check` renderiza de novo e compara **texto exato**. `golden:update` reescreve e lista os arquivos alterados. Revise o diff visual antes de commitar: o script gera `tests/golden/_diff.html`, com antes e depois lado a lado.
 
 ## Paridade TS × GDScript

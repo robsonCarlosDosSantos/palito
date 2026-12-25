@@ -11,6 +11,8 @@ export interface BodyShape {
   bones: Body["bones"];
   shoulder: Vec;
   hip: Vec;
+  /** Na vista frontal, quanto o ombro e o quadril ficam longe do centro. */
+  spread: readonly [number, number];
   /** Escala do tronco a partir do quadril. */
   torso: readonly [number, number];
   /** Quanto a cabeça desce em relação ao corpo padrão. */
@@ -35,6 +37,7 @@ export function bodyShape(cat: Catalog, ch: Pick<Character, "body">): BodyShape 
     bones: body.bones,
     shoulder: fitPoint(body, [100, 144]),
     hip: [100, body.hip ?? HIP_Y],
+    spread: [17 * (body.torso?.[0] ?? 1), 10 * (body.torso?.[0] ?? 1)],
     torso: body.torso ?? [1, 1],
     headY: fitPoint(body, [100, NECK_Y])[1] - NECK_Y + (body.head ?? 0),
     limbWidth: body.limb_width ?? [0, 0],

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -40 220 356" width="220" height="356">
+  <g id="art">
+    <g fill="#ffffff" fill-opacity=".25" stroke="{{ink}}" stroke-width="3.5"><circle cx="84" cy="80" r="12"/>
+    <circle cx="116" cy="80" r="12"/>
+    <path d="M96 79 Q100 75 104 79" fill="none"/>
+    <path d="M72 78 L60 74 M128 78 L140 74" fill="none"/>
+    </g>
+  </g>
+</svg>

@@ -40,6 +40,7 @@ const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const FIXTURES = join(ROOT, "tests/fixtures/characters");
 const GOLDEN = join(ROOT, "tests/golden");
 export const GOLDEN_FRAMES = [0, 2, 4, 6];
+export const GOLDEN_FRONT_FRAME = 1;
 /** Cenários dos goldens: cada hora de cada tema, com estas sementes. */
 export const GOLDEN_STAGE_SEEDS = [1, 42];
 
@@ -122,6 +123,14 @@ export function goldenEntries(cat: Catalog): { file: string; svg: string }[] {
     .sort()) {
     const name = f.replace(/\.json$/, "");
     const ch = JSON.parse(readFileSync(join(FIXTURES, f), "utf8")) as Character;
+    // de frente, um quadro por animação: front-<animação>_<quadro>.svg
+    for (const [animId, anim] of Object.entries(cat.animations.front ?? {}).sort()) {
+      const i = GOLDEN_FRONT_FRAME;
+      out.push({
+        file: `${name}/front-${animId}_${i}.svg`,
+        svg: renderSvg(cat, ch, sampleFrame(anim, i), "front", { ids: true }) + "\n",
+      });
+    }
     for (const [animId, anim] of Object.entries(cat.animations.side ?? {}).sort()) {
       for (const i of GOLDEN_FRAMES.filter((f) => f < frameCount(anim))) {
         out.push({

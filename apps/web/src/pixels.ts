@@ -6,6 +6,7 @@ import {
   renderSheet,
   type Catalog,
   type Character,
+  type View,
   type PixelColors,
   type PixelLayer,
   type Sheet,
@@ -98,8 +99,9 @@ export async function pixelSheet(
   animations: string[],
   height: number,
   colors: PixelColors,
+  view: View = "side",
 ): Promise<PixelSheet> {
-  const sheet = renderSheet(cat, ch, { height, animations, snap: true });
+  const sheet = renderSheet(cat, ch, { height, animations, view, snap: true });
   const pages: HTMLCanvasElement[] = [];
   for (const p of sheet.pages) pages.push(await pixelCanvas(p.svg, p.size[0], p.size[1], colors));
   // o pé cai num pixel inteiro, como no addon

@@ -23,11 +23,12 @@ export function leaks(body: string, parts: Partial<Character["parts"]>): string[
     parts: { face: { id: "happy" }, shoes: { id: "sneakers" }, ...parts },
   };
   const out: string[] = [];
-  for (const anim of Object.values(cat.animations.side!)) {
+  const all = [...Object.values(cat.animations.side!), ...Object.values(cat.animations.front!)];
+  for (const anim of all) {
     const n = frameCount(anim);
     let svg = "";
     for (let i = 0; i < n; i++)
-      svg += `<g transform="translate(${i * W + PAD + 10} ${PAD + 40})">${renderCharacter(cat, ch, sampleFrame(anim, i))}</g>`;
+      svg += `<g transform="translate(${i * W + PAD + 10} ${PAD + 40})">${renderCharacter(cat, ch, sampleFrame(anim, i), anim.view)}</g>`;
     const img = new Resvg(
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n * W} ${H}" width="${n * W}" height="${H}">${svg}</svg>`,
     ).render();
@@ -43,7 +44,7 @@ export function leaks(body: string, parts: Partial<Character["parts"]>): string[
             break;
           }
         }
-      if (outside) out.push(`${anim.id}[${i}]`);
+      if (outside) out.push(`${anim.view === "front" ? "front/" : ""}${anim.id}[${i}]`);
     }
   }
   return out;

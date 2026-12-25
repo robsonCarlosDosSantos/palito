@@ -193,7 +193,9 @@
           "properties": {
             "layers": {
               "items": {
-                "properties": { "slot": { "enum": ["body_accessory", "eyewear", "face_overlay"] } }
+                "properties": {
+                  "slot": { "enum": ["hood_back", "body_accessory", "eyewear", "face_overlay"] }
+                }
               }
             }
           }

@@ -27,6 +27,8 @@ Os outros corpos (`child`, `stocky`) mudam só estes números, em `assets/src/bo
 | `child` | 26 + 24 | 26 + 28 | 240 | 0,9 × 0,78 | 52 |
 | `stocky` | 34 + 32 (mais grosso) | 40 + 42 (mais grossa) | 212 | 1,4 × 1 | 5 |
 
+Na **vista `front`**, os ossos são os mesmos, mas os braços saem de x = 100 ± 17 e as pernas de x = 100 ± 10 (vezes a largura do tronco). `*_far` é o lado esquerdo de quem olha, e nada é escurecido.
+
 ### Ângulos
 
 Cada membro recebe `[a1, a2]` em **graus**:
@@ -109,6 +111,19 @@ Os arquivos em `assets/src/animations/side/` foram **amostrados do protótipo** 
 | `wave` | Acenando | 0,63 | emote |
 
 Nota sobre o pulo: no protótipo, `jump` inclui o deslocamento vertical (`bob` até −30) para pré-visualização. No jogo, o salto físico é do `CharacterBody2D`. Por isso o jogo usa `jump_up` (subindo, 4 quadros em ciclo), `jump_fall` (caindo, 4 quadros em ciclo) e `land` (3 quadros, sem loop, de um agachamento leve até a pose de `idle`). As três têm `bob = 0` no ar; `land` só abaixa o quadril (`bob` 5 → 0) com os pés no chão. Nenhuma tem sombra no ar (`shadow: 0`), já que o corpo sobe com a física e a sombra ficaria no lugar errado.
+
+## Animações da vista frontal
+
+Em `assets/src/animations/front/`, para diálogos e cutscenes. Ângulo positivo abre o braço direito; negativo, o esquerdo.
+
+| id | Nome | Duração (s) | Uso |
+|---|---|---|---|
+| `idle` | Parado | 3,14 | ouvindo |
+| `talk` | Falando | 1,60 | gesticula com a mão livre |
+| `wave` | Acenando | 0,63 | cumprimento, com a mão livre |
+| `cheer` | Comemorando | 0,80 | os dois braços para cima |
+
+O item fica sempre em `arm_near`, então gestos de uma mão só usam `arm_far`. As mãos levantadas são desenhadas atrás da cabeça: abra os braços para que apareçam.
 
 ## Itens na mão
 

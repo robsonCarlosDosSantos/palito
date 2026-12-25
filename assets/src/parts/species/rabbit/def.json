@@ -25,7 +25,8 @@
       "slot": "hood_back",
       "type": "svg",
       "views": {
-        "side": "side_tail.svg"
+        "side": "side_tail.svg",
+        "front": "front_tail.svg"
       }
     }
   ],
@@ -43,6 +44,17 @@
     },
     {
       "file": "side_tail.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    },
+    {
+      "file": "front_tail.svg",
       "authors": [
         "Projeto Palito"
       ],
