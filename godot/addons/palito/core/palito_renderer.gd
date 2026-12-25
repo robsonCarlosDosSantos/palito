@@ -161,6 +161,12 @@ static func _render_layer(layer: Dictionary, view: String, k: Dictionary, limbs:
 			if view == "front":
 				pts[1] = PalitoMath.pt(e[0] + (-7.0 if layer.limb == "leg_far" else 7.0), e[1] + 3.0)
 			return PalitoMath.tube(pts, 8.0 + extra, k.skin)
+		"chain":
+			var chain: Dictionary = layer.shape.get(view, layer.shape.get("side", {}))
+			if chain.is_empty():
+				return ""
+			var torso: Dictionary = shape if layer.slot == "hood_back" else {}
+			return PalitoChain.render(chain, pose.get("sway", [0.0, 0.0, 0.0]), layer.get("flex", 1.0), k.color, k.detail, torso)
 		"held_item":
 			var frag: String = layer.views.get(_art_view(layer.views, view), "")
 			if frag == "":

@@ -1,7 +1,7 @@
 {
  "format": "palito.catalog/1",
  "version": "0.1.0",
- "hash": "sha256-93f79ea9572d5c957e18b6afd54da07419283fc3fa38a06f3b54ca973720bacb",
+ "hash": "sha256-64ab8bf6ee8c41af8366640b44f923b6c4112f09768bb99626ebea94584bc69f",
  "renderer": 1,
  "bodies": {
   "child": {
@@ -340,6 +340,75 @@
      "views": {
       "side": "<ellipse cx=\"127.0\" cy=\"95.0\" rx=\"8.0\" ry=\"4.5\" fill=\"#f08a9a\" opacity=\".55\"/>",
       "front": "<ellipse cx=\"73.0\" cy=\"95.0\" rx=\"7.0\" ry=\"4.5\" fill=\"#f08a9a\" opacity=\".55\"/><ellipse cx=\"127.0\" cy=\"95.0\" rx=\"7.0\" ry=\"4.5\" fill=\"#f08a9a\" opacity=\".55\"/>"
+     }
+    }
+   ]
+  },
+  "cape": {
+   "category": "accessory",
+   "name": {
+    "pt-BR": "Capa",
+    "en": "Cape"
+   },
+   "colorable": true,
+   "default_color": "#e8443a",
+   "layers": [
+    {
+     "slot": "hood_back",
+     "type": "chain",
+     "shape": {
+      "side": {
+       "root": [
+        89,
+        140
+       ],
+       "lengths": [
+        34,
+        34,
+        34
+       ],
+       "widths": [
+        22,
+        38,
+        48,
+        54
+       ]
+      },
+      "front": {
+       "root": [
+        100,
+        138
+       ],
+       "lengths": [
+        38,
+        38,
+        38
+       ],
+       "widths": [
+        46,
+        72,
+        84,
+        92
+       ]
+      }
+     }
+    },
+    {
+     "slot": "body_accessory",
+     "type": "svg",
+     "views": {
+      "side": "<path d=\"M85.0 137.0 Q99.0 143.0 113.0 137.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"15\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M85.0 137.0 Q99.0 143.0 113.0 137.0\" fill=\"none\" stroke=\"{{color}}\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"109.0\" cy=\"140.0\" r=\"6.0\" fill=\"#ffd23f\" stroke=\"{{ink}}\" stroke-width=\"3.5\"/>",
+      "front": "<path d=\"M82.0 138.0 Q100.0 146.0 118.0 138.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"15\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M82.0 138.0 Q100.0 146.0 118.0 138.0\" fill=\"none\" stroke=\"{{color}}\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"100.0\" cy=\"143.0\" r=\"6.0\" fill=\"#ffd23f\" stroke=\"{{ink}}\" stroke-width=\"3.5\"/>"
+     },
+     "fits": {
+      "child": {
+       "side": "<path d=\"M86.5 181.5 Q99.1 186.2 111.7 181.5\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"15\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M86.5 181.5 Q99.1 186.2 111.7 181.5\" fill=\"none\" stroke=\"{{color}}\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"108.1\" cy=\"183.8\" r=\"6.0\" fill=\"#ffd23f\" stroke=\"{{ink}}\" stroke-width=\"3.5\"/>",
+       "front": "<path d=\"M83.8 182.3 Q100.0 188.5 116.2 182.3\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"15\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M83.8 182.3 Q100.0 188.5 116.2 182.3\" fill=\"none\" stroke=\"{{color}}\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"100.0\" cy=\"186.2\" r=\"6.0\" fill=\"#ffd23f\" stroke=\"{{ink}}\" stroke-width=\"3.5\"/>"
+      },
+      "stocky": {
+       "side": "<path d=\"M79.0 137.0 Q98.6 143.0 118.2 137.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"15\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M79.0 137.0 Q98.6 143.0 118.2 137.0\" fill=\"none\" stroke=\"{{color}}\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"112.6\" cy=\"140.0\" r=\"6.0\" fill=\"#ffd23f\" stroke=\"{{ink}}\" stroke-width=\"3.5\"/>",
+       "front": "<path d=\"M74.8 138.0 Q100.0 146.0 125.2 138.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"15\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M74.8 138.0 Q100.0 146.0 125.2 138.0\" fill=\"none\" stroke=\"{{color}}\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"100.0\" cy=\"143.0\" r=\"6.0\" fill=\"#ffd23f\" stroke=\"{{ink}}\" stroke-width=\"3.5\"/>"
+      }
      }
     }
    ]
@@ -870,6 +939,69 @@
      "views": {
       "side": "<path d=\"M58.0 96.0 C46.0 50.0 76.0 30.0 106.0 30.0 C132.0 30.0 148.0 48.0 144.0 64.0 C128.0 52.0 108.0 50.0 92.0 56.0 C80.0 62.0 74.0 80.0 76.0 96.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>",
       "front": "<path d=\"M56.0 86.0 C52.0 34.0 148.0 34.0 144.0 86.0 C136.0 62.0 116.0 52.0 100.0 46.0 C84.0 52.0 64.0 62.0 56.0 86.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+     }
+    }
+   ]
+  },
+  "loose": {
+   "category": "hair",
+   "name": {
+    "pt-BR": "Solto",
+    "en": "Loose"
+   },
+   "colorable": true,
+   "default_color": "#1d1d22",
+   "layers": [
+    {
+     "slot": "hair_back",
+     "type": "chain",
+     "flex": 0.7,
+     "hidden_by": [
+      "covers_head"
+     ],
+     "shape": {
+      "side": {
+       "root": [
+        82,
+        66
+       ],
+       "lengths": [
+        30,
+        30,
+        30
+       ],
+       "widths": [
+        42,
+        44,
+        42,
+        32
+       ]
+      },
+      "front": {
+       "root": [
+        100,
+        70
+       ],
+       "lengths": [
+        30,
+        30,
+        30
+       ],
+       "widths": [
+        80,
+        96,
+        102,
+        94
+       ]
+      }
+     }
+    },
+    {
+     "slot": "hair_front",
+     "type": "svg",
+     "views": {
+      "side": "<path d=\"M58.0 96.0 C46.0 50.0 76.0 30.0 106.0 30.0 C132.0 30.0 148.0 48.0 144.0 64.0 C128.0 52.0 108.0 50.0 92.0 56.0 C80.0 62.0 74.0 80.0 76.0 96.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>",
+      "front": "<path d=\"M54.0 92.0 C46.0 6.0 154.0 6.0 146.0 92.0 C140.0 66.0 122.0 54.0 100.0 44.0 C78.0 54.0 60.0 66.0 54.0 92.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
      }
     }
    ]
@@ -1937,6 +2069,11 @@
     "duration": 0.8,
     "frames": 8,
     "interpolation": "smooth",
+    "sway": {
+     "angle": 0,
+     "swing": 9,
+     "cycles": 2
+    },
     "keys": [
      {
       "t": 0,
@@ -2133,6 +2270,10 @@
     "duration": 3.14,
     "frames": 8,
     "interpolation": "smooth",
+    "sway": {
+     "angle": 0,
+     "swing": 4
+    },
     "keys": [
      {
       "t": 0,
@@ -2329,6 +2470,10 @@
     "duration": 1.6,
     "frames": 8,
     "interpolation": "smooth",
+    "sway": {
+     "angle": 0,
+     "swing": 5
+    },
     "keys": [
      {
       "t": 0,
@@ -2525,6 +2670,10 @@
     "duration": 0.63,
     "frames": 8,
     "interpolation": "smooth",
+    "sway": {
+     "angle": 0,
+     "swing": 4
+    },
     "keys": [
      {
       "t": 0,
@@ -2723,6 +2872,11 @@
     "duration": 0.48,
     "frames": 8,
     "interpolation": "smooth",
+    "sway": {
+     "angle": 14,
+     "swing": 14,
+     "curl": 3
+    },
     "keys": [
      {
       "t": 0,
@@ -2919,6 +3073,10 @@
     "duration": 3.14,
     "frames": 8,
     "interpolation": "smooth",
+    "sway": {
+     "angle": 8,
+     "swing": 4
+    },
     "keys": [
      {
       "t": 0,
@@ -3115,6 +3273,10 @@
     "duration": 0.63,
     "frames": 8,
     "interpolation": "smooth",
+    "sway": {
+     "angle": 20,
+     "swing": 15
+    },
     "keys": [
      {
       "t": 0,
@@ -3311,6 +3473,11 @@
     "duration": 0.5,
     "frames": 4,
     "interpolation": "smooth",
+    "sway": {
+     "angle": 30,
+     "swing": 8,
+     "curl": 28
+    },
     "keys": [
      {
       "t": 0,
@@ -3366,6 +3533,10 @@
     "duration": 0.4,
     "frames": 4,
     "interpolation": "smooth",
+    "sway": {
+     "angle": 4,
+     "swing": 4
+    },
     "keys": [
      {
       "t": 0,
@@ -3421,6 +3592,11 @@
     "duration": 0.2,
     "frames": 3,
     "interpolation": "smooth",
+    "sway": {
+     "angle": 16,
+     "swing": 10,
+     "curl": 4
+    },
     "keys": [
      {
       "t": 0,
@@ -3500,6 +3676,10 @@
     "duration": 1.05,
     "frames": 8,
     "interpolation": "smooth",
+    "sway": {
+     "angle": 14,
+     "swing": 10
+    },
     "keys": [
      {
       "t": 0,
@@ -3696,6 +3876,12 @@
     "duration": 0.57,
     "frames": 8,
     "interpolation": "smooth",
+    "sway": {
+     "angle": 38,
+     "swing": 10,
+     "curl": 8,
+     "cycles": 2
+    },
     "keys": [
      {
       "t": 0,
@@ -3892,6 +4078,10 @@
     "duration": 0.36,
     "frames": 6,
     "interpolation": "smooth",
+    "sway": {
+     "angle": 10,
+     "swing": 8
+    },
     "keys": [
      {
       "t": 0,
@@ -4042,6 +4232,12 @@
     "duration": 0.9,
     "frames": 8,
     "interpolation": "smooth",
+    "sway": {
+     "angle": 16,
+     "swing": 8,
+     "curl": 3,
+     "cycles": 2
+    },
     "keys": [
      {
       "t": 0,
@@ -4238,6 +4434,10 @@
     "duration": 0.63,
     "frames": 8,
     "interpolation": "smooth",
+    "sway": {
+     "angle": 8,
+     "swing": 4
+    },
     "keys": [
      {
       "t": 0,
@@ -4487,6 +4687,30 @@
    ],
    "urls": [],
    "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+  },
+  {
+   "asset": "cape",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
+  },
+  {
+   "asset": "cape",
+   "file": "front.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
   },
   {
    "asset": "glasses",
@@ -4955,6 +5179,30 @@
    ],
    "urls": [],
    "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+  },
+  {
+   "asset": "loose",
+   "file": "side.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+  },
+  {
+   "asset": "loose",
+   "file": "front.svg",
+   "authors": [
+    "Projeto Palito"
+   ],
+   "licenses": [
+    "CC-BY-4.0"
+   ],
+   "urls": [],
+   "notes": "Desenho original do projeto."
   },
   {
    "asset": "messy",

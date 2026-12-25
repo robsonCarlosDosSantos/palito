@@ -203,6 +203,23 @@ if cuff: s += tube(cut(L, cuff.from, cuff.to), width + cuff.extra_width, detail)
 
 **`bare_foot`** (`limb`): `tube([e, (e.x + 8, e.y + 2)], 8, skin_do_slot)`.
 
+**`chain`** (`shape[view]`: `root`, `lengths` com 2 ou 3 valores, `widths` com um a mais; `flex`, padrão 1): capa e cabelo solto. Implementação: `packages/core/src/chain.ts` e `PalitoChain`. Sem `shape.front`, vale `shape.side`.
+
+```
+# no slot hood_back (capa), antes de tudo, o corpo:
+root' = fit(root);  lengths *= (296 - root'.y) / (296 - root.y);  widths *= torso.x
+
+a[i]   = pose.sway[i] * flex                          # 0 sem sway; + = para trás
+P[0]   = root;  P[i+1] = P[i] + lengths[i] * (-sin a[i], cos a[i])
+m[i]   = média de a[i-1] e a[i] (nas pontas, o único que existe)
+L[i], R[i] = P[i] -/+ widths[i]/2 * (cos m[i], sin m[i])
+hem    = P[n] + 0.2 * widths[n] * (-sin a[n-1], cos a[n-1])
+d      = M L[0] curva(L) Q hem R[n] curva(R de baixo para cima) Z      → path(d, color)
+dobra  = M P[0] curva(P[0..n-1], lerp(P[n-1], P[n], 0.7))              → traço detail, largura 3, ponta redonda
+```
+
+`curva` é Catmull-Rom em Bézier: de `b` a `c`, com vizinhos `a` e `e` (repetidos nas pontas), ` C(b + (c-a)/6) (c - (e-b)/6) (c)`. Todos os números via `fmt`.
+
 **`held_item`** (`limb`, fragmento local): `e` = ponta do membro; `[a1, a2]` = ângulos do membro na pose.
 
 ```

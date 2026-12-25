@@ -17,10 +17,24 @@ export interface Pose {
   arm_far: Angles;
   leg_near: Angles;
   leg_far: Angles;
+  /** Ângulo de cada segmento das camadas `chain` (capa, cabelo solto): 0 = para baixo, + = para trás. */
+  sway?: [number, number, number];
 }
 
-export interface AnimationKey extends Partial<Pose> {
+export interface AnimationKey extends Partial<Omit<Pose, "sway">> {
   t: number;
+}
+
+/** Vento da animação: como a capa e o cabelo solto balançam. */
+export interface Sway {
+  /** Inclinação média, em graus: 0 = para baixo, + = para trás. */
+  angle: number;
+  /** Oscilação da ponta, em graus. */
+  swing: number;
+  /** Quanto cada segmento inclina além do anterior. Padrão: 0. */
+  curl?: number;
+  /** Oscilações por volta da animação. Padrão: 1. */
+  cycles?: number;
 }
 
 export interface Animation {
@@ -32,6 +46,7 @@ export interface Animation {
   duration: number;
   frames?: number;
   interpolation: Interpolation;
+  sway?: Sway;
   keys: AnimationKey[];
 }
 
@@ -39,6 +54,15 @@ export interface Cuff {
   from: number;
   to: number;
   extra_width: number;
+}
+
+/** Pano ou mecha solta, na pose parada: preso em `root` e caindo para baixo. */
+export interface ChainShape {
+  root: [number, number];
+  /** Comprimento de cada um dos 2 ou 3 segmentos. */
+  lengths: number[];
+  /** Largura em cada junta: uma a mais que os segmentos. */
+  widths: number[];
 }
 
 interface LayerCommon {
@@ -63,6 +87,12 @@ export type Layer =
     })
   | (LayerCommon & { type: "foot"; limb: LimbName; views: Partial<Record<View, string>> })
   | (LayerCommon & { type: "bare_foot"; limb: LimbName })
+  | (LayerCommon & {
+      type: "chain";
+      /** Quanto do balanço da animação a camada segue. Padrão: 1. */
+      flex?: number;
+      shape: Partial<Record<View, ChainShape>>;
+    })
   | (LayerCommon & { type: "held_item"; limb: LimbName; views: Partial<Record<View, string>> });
 
 export interface CatalogAsset {

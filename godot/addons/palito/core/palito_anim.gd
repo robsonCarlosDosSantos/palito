@@ -1,9 +1,12 @@
 class_name PalitoAnim
 extends RefCounted
 ## Interpolação e amostragem de animações. Port 1:1 de packages/core/src/anim.ts.
-## Uma pose é um Dictionary: bob, tilt, lean, shadow (float) e arm_near, arm_far, leg_near, leg_far ([a1, a2]).
+## Uma pose é um Dictionary: bob, tilt, lean, shadow (float) e arm_near, arm_far, leg_near, leg_far ([a1, a2]);
+## sway, só nas animações com vento, traz o ângulo de cada segmento das camadas chain.
 
 const DEFAULT_FRAMES := 8
+## Atraso de um segmento da corrente para o seguinte, em ciclos.
+const SWAY_DELAY := 0.15
 const SCALARS: Array[String] = ["bob", "tilt", "lean", "shadow"]
 const LIMBS: Array[String] = ["arm_near", "arm_far", "leg_near", "leg_far"]
 
@@ -104,7 +107,18 @@ static func _at(ks: Array[Dictionary], k: int, loop: bool) -> Dictionary:
 
 
 static func sample(anim: Dictionary, t: float) -> Dictionary:
-	return interpolate(anim.keys, t, anim.interpolation, anim.loop)
+	var pose := interpolate(anim.keys, t, anim.interpolation, anim.loop)
+	if anim.has("sway"):
+		pose.sway = sway_angles(anim.sway, t)
+	return pose
+
+
+## Ângulos dos segmentos: cada um repete o anterior com atraso, um pouco mais forte.
+static func sway_angles(sway: Dictionary, t: float) -> Array[float]:
+	var out: Array[float] = []
+	for i in 3:
+		out.append(sway.angle + sway.get("curl", 0.0) * i + sway.swing * (0.4 + 0.3 * i) * sin(TAU * (sway.get("cycles", 1.0) * t - SWAY_DELAY * i)))
+	return out
 
 
 static func frame_count(anim: Dictionary) -> int:

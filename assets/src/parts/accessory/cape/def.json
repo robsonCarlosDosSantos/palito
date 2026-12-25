@@ -1,0 +1,84 @@
+{
+  "id": "cape",
+  "category": "accessory",
+  "name": {
+    "pt-BR": "Capa",
+    "en": "Cape"
+  },
+  "colorable": true,
+  "default_color": "#e8443a",
+  "layers": [
+    {
+      "slot": "hood_back",
+      "type": "chain",
+      "shape": {
+        "side": {
+          "root": [
+            89,
+            140
+          ],
+          "lengths": [
+            34,
+            34,
+            34
+          ],
+          "widths": [
+            22,
+            38,
+            48,
+            54
+          ]
+        },
+        "front": {
+          "root": [
+            100,
+            138
+          ],
+          "lengths": [
+            38,
+            38,
+            38
+          ],
+          "widths": [
+            46,
+            72,
+            84,
+            92
+          ]
+        }
+      }
+    },
+    {
+      "slot": "body_accessory",
+      "type": "svg",
+      "views": {
+        "side": "side.svg",
+        "front": "front.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    },
+    {
+      "file": "front.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}

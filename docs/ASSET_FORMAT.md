@@ -119,6 +119,7 @@ Atuais: `forest`, `ocean`, `fire`, `ice`, `candy`, `desert`, `night`, `royal`, `
 | `legwear` | perna de calça unida ao cós, com contorno único (só no slot `bottom`) | `limb`, `length`, `width`, `cuff` (como em `sleeve`), `waist` (path; padrão `M83 202 H117 V219 H83 Z`) |
 | `foot` | fragmento repetido na ponta de um membro (sapato) | `limb`, `views.<view>`: arquivo em **coordenadas locais do pé** |
 | `held_item` | item na mão: fragmento na ponta do braço, girado com o antebraço | `limb` (`arm_near`), `views.<view>`: arquivo em **coordenadas locais do punho** |
+| `chain` | capa ou cabelo que balança (só em `hair_back` e `hood_back`) | `shape.<view>`: `{ "root": [x, y], "lengths": [2 ou 3], "widths": [um a mais] }` na pose parada; `flex` (0 = não balança, padrão 1) |
 | `bare_foot` | pezinho procedural na cor da pele | `limb` |
 
 Camadas em slots `*_far*` usam automaticamente o **tom de trás** (cor escurecida). Veja `RENDERING_SPEC.md` §Cores.
@@ -141,6 +142,15 @@ Usada em diálogos e cutscenes (`RENDERING_SPEC.md` §Vista `front`). Sem `views
 - Uma camada pode ter só `front`, sem `side`: ela aparece apenas de frente (é o caso do corpo da mochila, em `hood_back`).
 - Mangas, calças e pés são procedurais: não precisam de nada.
 - O build ajusta a arte frontal aos tipos de corpo, como na lateral (`fits`).
+
+### Peças que balançam (`chain`)
+
+A capa (`cape`) e o cabelo **Solto** (`loose`) não têm desenho para a parte que voa: só medidas em `shape`, e o renderizador desenha o pano conforme o `sway` da animação (`RIG_AND_ANIMATION.md` §Balanço). Para criar outra:
+
+- `root` é onde o pano prende; esconda-o atrás da cabeça ou do tronco.
+- O alcance é limitado pela prancheta: na lateral, a borda esquerda está em x = −10. A capa usa 34 + 34 + 34 a partir de x = 89. `npm test` acusa se algo sair.
+- O que não balança (fecho da capa, franja) vai numa camada `svg` normal, na mesma peça.
+- Na capa, comprimento e largura acompanham o tipo de corpo sozinhos.
 
 ## Fragmentos SVG
 

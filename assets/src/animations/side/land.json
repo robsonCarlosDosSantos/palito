@@ -1,43 +1,84 @@
 {
- "format": "palito.animation/1",
- "id": "land",
- "view": "side",
- "name_pt": "Aterrissando",
- "loop": false,
- "duration": 0.2,
- "frames": 3,
- "interpolation": "smooth",
- "keys": [
-  {
-   "t": 0,
-   "bob": 5,
-   "tilt": 3,
-   "lean": 4,
-   "shadow": 1,
-   "arm_near": [40, 30],
-   "arm_far": [25, 30],
-   "leg_near": [18, -36],
-   "leg_far": [-6, -26]
+  "format": "palito.animation/1",
+  "id": "land",
+  "view": "side",
+  "name_pt": "Aterrissando",
+  "loop": false,
+  "duration": 0.2,
+  "frames": 3,
+  "interpolation": "smooth",
+  "sway": {
+    "angle": 16,
+    "swing": 10,
+    "curl": 4
   },
-  {
-   "t": 0.5,
-   "bob": 1.5,
-   "tilt": 1.5,
-   "lean": 2,
-   "arm_near": [20, 20],
-   "arm_far": [0, 20],
-   "leg_near": [10, -20],
-   "leg_far": [-4, -12]
-  },
-  {
-   "t": 1,
-   "bob": 0,
-   "tilt": 0,
-   "lean": 0,
-   "arm_near": [6, 12],
-   "arm_far": [-6, 12],
-   "leg_near": [4, -2],
-   "leg_far": [-4, 2]
-  }
- ]
+  "keys": [
+    {
+      "t": 0,
+      "bob": 5,
+      "tilt": 3,
+      "lean": 4,
+      "shadow": 1,
+      "arm_near": [
+        40,
+        30
+      ],
+      "arm_far": [
+        25,
+        30
+      ],
+      "leg_near": [
+        18,
+        -36
+      ],
+      "leg_far": [
+        -6,
+        -26
+      ]
+    },
+    {
+      "t": 0.5,
+      "bob": 1.5,
+      "tilt": 1.5,
+      "lean": 2,
+      "arm_near": [
+        20,
+        20
+      ],
+      "arm_far": [
+        0,
+        20
+      ],
+      "leg_near": [
+        10,
+        -20
+      ],
+      "leg_far": [
+        -4,
+        -12
+      ]
+    },
+    {
+      "t": 1,
+      "bob": 0,
+      "tilt": 0,
+      "lean": 0,
+      "arm_near": [
+        6,
+        12
+      ],
+      "arm_far": [
+        -6,
+        12
+      ],
+      "leg_near": [
+        4,
+        -2
+      ],
+      "leg_far": [
+        -4,
+        2
+      ]
+    }
+  ]
 }

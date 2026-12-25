@@ -20,4 +20,9 @@ describe("roupas nos tipos de corpo", () => {
         body,
       ).toEqual([]);
   });
+
+  it("capa e cabelo solto não saem da prancheta em nenhuma animação", () => {
+    const parts = { hair: { id: "loose" }, accessories: [{ id: "cape" }] };
+    for (const body of bodies) expect(leaks(body, parts), body).toEqual([]);
+  });
 });

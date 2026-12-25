@@ -7,6 +7,10 @@
   "duration": 0.63,
   "frames": 8,
   "interpolation": "smooth",
+  "sway": {
+    "angle": 0,
+    "swing": 4
+  },
   "keys": [
     {
       "t": 0.0,

@@ -95,6 +95,27 @@ for i in 0..frames-1:
 
 Interpole cada número independentemente, incluindo os dois valores de cada membro.
 
+### Balanço (`sway`)
+
+Campo opcional da animação que move as camadas `chain` (capa e cabelo solto). Fica na animação, não nas chaves, e quem não tem `chain` não é afetado.
+
+```json
+"sway": { "angle": 38, "swing": 10, "curl": 8, "cycles": 2 }
+```
+
+| Campo | Significado |
+|---|---|
+| `angle` | inclinação média em graus: 0 = caída, + = para trás. Quanto mais rápido o movimento, maior |
+| `swing` | oscilação da ponta em graus |
+| `curl` | quanto cada segmento inclina além do anterior (padrão 0). Em `jump_fall`, faz a capa subir |
+| `cycles` | oscilações por volta, inteiro para o ciclo fechar (padrão 1). `walk` e `run` usam 2, uma por passo |
+
+A amostragem põe em `pose.sway` o ângulo dos três segmentos, cada um 0,15 ciclo atrasado em relação ao anterior:
+
+`sway[i] = angle + curl·i + swing·(0,4 + 0,3·i)·sin(2π(cycles·t − 0,15·i))`
+
+É uma função de `t`, sem física: o mesmo quadro sai sempre igual, e por isso cabe na folha de sprites. Animação nova sem `sway` deixa a capa caída e parada.
+
 ## Animações iniciais (vista lateral)
 
 Os arquivos em `assets/src/animations/side/` foram **amostrados do protótipo** (8 chaves cada), menos `attack_sword` e `shoot`, feitos depois para os itens. Trate-os como a fonte de verdade.

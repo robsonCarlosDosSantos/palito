@@ -21,6 +21,18 @@
       "description": "Quadros amostrados na sprite sheet."
     },
     "interpolation": { "enum": ["linear", "smooth", "step"] },
+    "sway": {
+      "type": "object",
+      "description": "Como a capa e o cabelo solto balançam. Ausente = caídos, parados.",
+      "required": ["angle", "swing"],
+      "additionalProperties": false,
+      "properties": {
+        "angle": { "type": "number", "description": "Graus: 0 = para baixo, + = para trás." },
+        "swing": { "type": "number", "minimum": 0 },
+        "curl": { "type": "number", "default": 0 },
+        "cycles": { "type": "integer", "minimum": 1, "default": 1 }
+      }
+    },
     "keys": {
       "type": "array",
       "minItems": 1,
