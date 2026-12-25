@@ -1,7 +1,7 @@
 // Monta uma peça do catálogo a partir do def.json e dos arquivos da pasta, sem fs: quem chama
 // fornece os arquivos. Usado pelo build (tools/build-catalog.ts) e pelo modo de autoria da web.
 import type { CatalogAsset, Credit, Layer } from "@palito/core";
-import { ARTBOARD_VIEWBOX, FOOT_VIEWBOX, sanitizeSvg } from "./sanitize-svg.ts";
+import { ARTBOARD_VIEWBOX, FOOT_VIEWBOX, ITEM_VIEWBOX, sanitizeSvg } from "./sanitize-svg.ts";
 import type { Validator } from "./schemas.ts";
 
 export const ACCEPTED_LICENSES: readonly string[] = [
@@ -60,7 +60,7 @@ export function buildAsset(input: AssetInput, validateAsset: Validator): AssetRe
   }
 
   const layers = def.layers.map((layer) => {
-    if (layer.type !== "svg" && layer.type !== "foot") return layer;
+    if (layer.type !== "svg" && layer.type !== "foot" && layer.type !== "held_item") return layer;
     const views: Partial<Record<string, string>> = {};
     for (const [view, file] of Object.entries(layer.views)) {
       const text = input.readFile(file!);
@@ -71,7 +71,12 @@ export function buildAsset(input: AssetInput, validateAsset: Validator): AssetRe
       if (!creditFiles.has(file!))
         problems.push(`${where}: "${file}" não tem créditos em "credits"`);
       const r = sanitizeSvg(text, {
-        viewBox: layer.type === "foot" ? FOOT_VIEWBOX : ARTBOARD_VIEWBOX,
+        viewBox:
+          layer.type === "foot"
+            ? FOOT_VIEWBOX
+            : layer.type === "held_item"
+              ? ITEM_VIEWBOX
+              : ARTBOARD_VIEWBOX,
       });
       problems.push(...r.errors.map((e) => `${input.fileLabel(file!)}:${e.line}: ${e.message}`));
       views[view] = r.art;

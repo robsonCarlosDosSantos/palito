@@ -13,6 +13,7 @@ const GHOST = "#9fb4d0";
 const GUIDE_LINE = "#e8443a";
 const ARTBOARD = `viewBox="-10 -40 220 356" width="220" height="356"`;
 const FOOT_BOX = `viewBox="-20 -30 50 50" width="200" height="200"`;
+const ITEM_BOX = `viewBox="-30 -80 110 110" width="330" height="330"`;
 const S = `stroke="{{ink}}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
 
 function ghostBody(cat: Catalog): string {
@@ -80,6 +81,12 @@ function templates(cat: Catalog): Template[] {
     `<path d="M0 0 L8 2" fill="none" stroke="${GHOST}" stroke-width="8" stroke-linecap="round"/>` +
     `<path d="M-20 10 H30" fill="none" stroke="${GUIDE_LINE}" stroke-width=".5" stroke-dasharray="2 2"/>` +
     `<path d="M0 -30 V20 M-20 0 H30" fill="none" stroke="${GUIDE_LINE}" stroke-width=".3" stroke-dasharray="1 2"/>`;
+
+  // Item: origem no punho (0, 0), +x ao longo do antebraço. A mão cobre o cabo.
+  const itemGuide =
+    `<path d="M-32 0 H0" fill="none" stroke="{{ink}}" stroke-width="15" stroke-linecap="round"/>` +
+    `<path d="M-32 0 H0" fill="none" stroke="${GHOST}" stroke-width="7" stroke-linecap="round"/>` +
+    `<path d="M-30 0 H80 M0 -80 V30" fill="none" stroke="${GUIDE_LINE}" stroke-width=".5" stroke-dasharray="2 2"/>`;
 
   return [
     {
@@ -211,6 +218,25 @@ function templates(cat: Catalog): Template[] {
       },
     },
     {
+      category: "item",
+      id: "new_item",
+      name: ["Novo item", "New item"],
+      colorable: true,
+      defaultColor: "#e8443a",
+      layers: [
+        { slot: "held_item", type: "held_item", limb: "arm_near", views: { side: "side.svg" } },
+      ],
+      files: {
+        "side.svg": svgFile(
+          itemGuide,
+          `<path d="M0 14 V-50" fill="none" stroke="{{ink}}" stroke-width="11" stroke-linecap="round"/>
+           <path d="M0 14 V-50" fill="none" stroke="{{detail}}" stroke-width="4" stroke-linecap="round"/>
+           <circle cx="0" cy="-48" r="13" fill="{{color}}" ${S}/>`,
+          ITEM_BOX,
+        ),
+      },
+    },
+    {
       category: "accessory",
       id: "new_accessory",
       name: ["Novo acessório", "New accessory"],
@@ -260,7 +286,7 @@ export function makeTemplates(cat: Catalog): Map<string, string> {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const cat = JSON.parse(readFileSync(join(ROOT, "assets/dist/catalog.json"), "utf8")) as Catalog;
-  for (const c of ["species", "hair", "hat", "face", "top", "bottom", "shoes", "accessory"])
+  for (const c of ["species", "hair", "hat", "face", "top", "bottom", "shoes", "item", "accessory"])
     rmSync(join(TEMPLATES, c), { recursive: true, force: true });
   const files = makeTemplates(cat);
   for (const [rel, text] of files) {

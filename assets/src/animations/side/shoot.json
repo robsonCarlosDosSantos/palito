@@ -1,0 +1,150 @@
+{
+ "format": "palito.animation/1",
+ "id": "shoot",
+ "view": "side",
+ "name_pt": "Atirando",
+ "loop": false,
+ "duration": 0.36,
+ "frames": 6,
+ "interpolation": "smooth",
+ "keys": [
+  {
+   "t": 0.0,
+   "bob": 2,
+   "tilt": 3,
+   "lean": 0,
+   "shadow": 1,
+   "arm_near": [
+    45,
+    45
+   ],
+   "arm_far": [
+    30,
+    75
+   ],
+   "leg_near": [
+    18,
+    -6
+   ],
+   "leg_far": [
+    -18,
+    4
+   ]
+  },
+  {
+   "t": 0.16666666666666666,
+   "bob": 2,
+   "tilt": 2,
+   "lean": 0,
+   "shadow": 1,
+   "arm_near": [
+    60,
+    35
+   ],
+   "arm_far": [
+    40,
+    70
+   ],
+   "leg_near": [
+    18,
+    -6
+   ],
+   "leg_far": [
+    -18,
+    4
+   ]
+  },
+  {
+   "t": 0.3333333333333333,
+   "bob": 1,
+   "tilt": -2,
+   "lean": -4,
+   "shadow": 1,
+   "arm_near": [
+    78,
+    40
+   ],
+   "arm_far": [
+    45,
+    75
+   ],
+   "leg_near": [
+    18,
+    -6
+   ],
+   "leg_far": [
+    -18,
+    4
+   ]
+  },
+  {
+   "t": 0.5,
+   "bob": 2,
+   "tilt": 0,
+   "lean": -2,
+   "shadow": 1,
+   "arm_near": [
+    68,
+    38
+   ],
+   "arm_far": [
+    42,
+    72
+   ],
+   "leg_near": [
+    18,
+    -6
+   ],
+   "leg_far": [
+    -18,
+    4
+   ]
+  },
+  {
+   "t": 0.6666666666666666,
+   "bob": 2,
+   "tilt": 2,
+   "lean": 0,
+   "shadow": 1,
+   "arm_near": [
+    60,
+    35
+   ],
+   "arm_far": [
+    40,
+    70
+   ],
+   "leg_near": [
+    18,
+    -6
+   ],
+   "leg_far": [
+    -18,
+    4
+   ]
+  },
+  {
+   "t": 0.8333333333333334,
+   "bob": 2,
+   "tilt": 3,
+   "lean": 0,
+   "shadow": 1,
+   "arm_near": [
+    50,
+    42
+   ],
+   "arm_far": [
+    34,
+    74
+   ],
+   "leg_near": [
+    18,
+    -6
+   ],
+   "leg_far": [
+    -18,
+    4
+   ]
+  }
+ ]
+}

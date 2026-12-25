@@ -1,0 +1,36 @@
+{
+  "id": "wand",
+  "category": "item",
+  "name": {
+    "pt-BR": "Varinha",
+    "en": "Wand"
+  },
+  "colorable": true,
+  "default_color": "#6b5bd2",
+  "tags": [
+    "ranged"
+  ],
+  "layers": [
+    {
+      "slot": "held_item",
+      "type": "held_item",
+      "limb": "arm_near",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}

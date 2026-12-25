@@ -58,7 +58,7 @@
       "additionalProperties": { "type": "string", "minLength": 1 }
     },
     "category": {
-      "enum": ["species", "hair", "hat", "face", "top", "bottom", "shoes", "accessory"]
+      "enum": ["species", "hair", "hat", "face", "top", "bottom", "shoes", "item", "accessory"]
     },
     "view": { "enum": ["side", "front"] },
     "slot": {
@@ -72,6 +72,7 @@
         "bottom",
         "top",
         "body_accessory",
+        "held_item",
         "arm_near_garment",
         "head",
         "face",
@@ -103,6 +104,7 @@
         { "$ref": "#/$defs/slots_for/top" },
         { "$ref": "#/$defs/slots_for/bottom" },
         { "$ref": "#/$defs/slots_for/shoes" },
+        { "$ref": "#/$defs/slots_for/item" },
         { "$ref": "#/$defs/slots_for/accessory" }
       ]
     },
@@ -177,6 +179,14 @@
           }
         }
       },
+      "item": {
+        "if": { "properties": { "category": { "const": "item" } }, "required": ["category"] },
+        "then": {
+          "properties": {
+            "layers": { "items": { "properties": { "slot": { "enum": ["held_item"] } } } }
+          }
+        }
+      },
       "accessory": {
         "if": { "properties": { "category": { "const": "accessory" } }, "required": ["category"] },
         "then": {
@@ -195,7 +205,7 @@
       "required": ["slot", "type"],
       "properties": {
         "slot": { "$ref": "#/$defs/slot" },
-        "type": { "enum": ["svg", "sleeve", "legwear", "foot", "bare_foot"] },
+        "type": { "enum": ["svg", "sleeve", "legwear", "foot", "bare_foot", "held_item"] },
         "hidden_by": { "$ref": "#/$defs/tag_list" },
         "limb": { "$ref": "#/$defs/limb" },
         "length": { "type": "number", "minimum": 0, "maximum": 2 },
@@ -235,6 +245,14 @@
           "if": { "properties": { "type": { "const": "foot" } }, "required": ["type"] },
           "then": {
             "required": ["limb", "views"],
+            "propertyNames": { "enum": ["slot", "type", "hidden_by", "limb", "views"] }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "held_item" } }, "required": ["type"] },
+          "then": {
+            "required": ["limb", "views"],
+            "properties": { "slot": { "const": "held_item" }, "limb": { "const": "arm_near" } },
             "propertyNames": { "enum": ["slot", "type", "hidden_by", "limb", "views"] }
           }
         },

@@ -1,6 +1,6 @@
 extends CharacterBody2D
 ## Inimigo simples com uma PalitoCreature: patrulha, vira na parede e na beirada, ataca quem encosta de lado e
-## é derrotado com um pulo na cabeça. Copie e adapte ao seu jogo (docs/CREATURES.md).
+## é derrotado com um pulo na cabeça ou por defeat() (golpe ou tiro). Copie e adapte ao seu jogo (docs/CREATURES.md).
 ## O jogador fica no grupo "player" e tem um método hurt(from: Vector2).
 
 const GRAVITY := 1700.0
@@ -25,6 +25,7 @@ func setup(kind: String, creature_seed: int, character_height: int) -> void:
 
 func _ready() -> void:
 	_home = position.x
+	add_to_group("enemies")  # os ataques do jogador procuram este grupo
 	# camada 2 e máscara 1: anda no cenário sem empurrar nem travar o jogador
 	collision_layer = 2
 	collision_mask = 1
@@ -64,14 +65,25 @@ func _physics_process(delta: float) -> void:
 		creature.facing = -creature.facing
 
 
+## O corpo no espaço da cena, para saber se um golpe pegou.
+func hit_rect() -> Rect2:
+	var r := creature.body_rect()
+	return Rect2(global_position + r.position, r.size)
+
+
+func defeat() -> void:
+	if not defeated:
+		defeated = true
+		creature.act("defeat")
+
+
 func _on_touch(who: Node2D) -> void:
 	if defeated or not who.is_in_group("player"):
 		return
 	var middle := global_position.y + creature.body_rect().get_center().y
 	if who.velocity.y > 0.0 and who.global_position.y < middle:
-		defeated = true
 		who.velocity.y = BOUNCE
-		creature.act("defeat")
+		defeat()
 	else:
 		creature.facing = 1 if who.global_position.x > global_position.x else -1
 		creature.act("attack")

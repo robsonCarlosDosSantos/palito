@@ -27,7 +27,7 @@
 
 ## Fixtures e goldens
 
-- `tests/fixtures/characters/*.json`: os 8 personagens de exemplo do protótipo (Léo, Bia, Ozo, Rei Tito, Duda, Zé, Nina, Kai) convertidos para o formato novo, mais 8 de outros tipos (Robô, Gata, Coelho, Esqueleto, Alien, Zumbi, Astronauta, Abóbora). Eles cobrem todas as peças ao menos uma vez.
+- `tests/fixtures/characters/*.json`: os 8 personagens de exemplo do protótipo (Léo, Bia, Ozo, Rei Tito, Duda, Zé, Nina, Kai) convertidos para o formato novo, mais 8 de outros tipos (Robô, Gata, Coelho, Esqueleto, Alien, Zumbi, Astronauta, Abóbora) e 2 com item na mão (Iara, espada; Tom, pistola). Eles cobrem todas as peças ao menos uma vez, menos os outros quatro itens, que usam a mesma camada.
 - Para cada personagem, animação e quadro em `{0, 2, 4, 6}` que exista na animação (as de 3 ou 4 quadros têm menos), gere `tests/golden/<char>/<anim>_<frame>.svg` com `ids: true`.
 - `golden:check` renderiza de novo e compara **texto exato**. `golden:update` reescreve e lista os arquivos alterados. Revise o diff visual antes de commitar: o script gera `tests/golden/_diff.html`, com antes e depois lado a lado.
 
@@ -70,7 +70,7 @@ O teste prova que a conversão para dados não mudou o visual. Depois da Fase 1,
 
 ## Runtime e demo no Godot
 
-- `res://tests/test_runtime.gd` (em `run_all.gd`): `PalitoCharacterData` (ida e volta do JSON, `canonical_json`, `validate`), baker (quadros, regiões, fps, loop, páginas), cache (salvar, ler, chave, limpeza) e `PalitoCharacter` (offset do pé, animação inicial, `facing`). Também carrega os scripts da demo, para que erros de parse apareçam.
+- `res://tests/test_runtime.gd` (em `run_all.gd`): `PalitoCharacterData` (ida e volta do JSON, `canonical_json`, `validate`), baker (quadros, regiões, fps, loop, páginas), cache (salvar, ler, chave, limpeza) e `PalitoCharacter` (offset do pé, animação inicial, `facing`, e `hand_transform`, conferida pela cor do pixel onde a varinha tem que estar). Também carrega os scripts da demo, para que erros de parse apareçam.
 - O runner (`tools/run-godot.ts`) falha se faltar `PALITO_RESULT ok` ou se aparecer `SCRIPT ERROR`, `Parse Error` ou `ERROR:` no log. Um teste que provoca um erro de propósito imprime antes `PALITO_EXPECT_ERROR: <trecho>`.
 - `res://tests/demo_smoke.gd` (manual, com janela): roda a demo com input simulado, confere que idle, walk, run, jump_up, jump_fall e land aparecem e que a troca de personagem funciona, e salva capturas em `user://demo_smoke_<n>.png`. Uso: `godot --path godot/demo -s res://tests/demo_smoke.gd`.
 - `res://tests/customizer_smoke.gd` (manual, com janela): na personalização, troca chapéu, cor, acessório e pele pela UI, salva, confere o JSON salvo e entra na demo com o personagem novo.
@@ -84,7 +84,7 @@ Também mede o tempo e imprime os números para acompanhar o orçamento de `GODO
 - `tools/test/templates.test.ts`: os templates em `tools/templates/` estão atualizados com `npm run templates`, e cada um, copiado como peça, passa no build e renderiza.
 - `apps/web/test/authoring.test.ts`: agrupamento por pasta, mensagens iguais às do build (id × pasta, atributo proibido com arquivo e linha, JSON quebrado), peça vestida nos personagens de teste e no corpo-fantasma, substituição de id existente.
 - `apps/web/test/zip.test.ts`: o zip do "Baixar template" abre no `unzip` do sistema.
-- `apps/web/e2e/authoring.spec.ts`: carregar uma peça, grade com 59 células (9 animações), erro com arquivo e linha, download do template.
+- `apps/web/e2e/authoring.spec.ts`: carregar uma peça, grade com 73 células (11 animações), erro com arquivo e linha, download do template.
 
 ## CI (GitHub Actions)
 

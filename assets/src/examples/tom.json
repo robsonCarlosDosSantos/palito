@@ -1,0 +1,38 @@
+{
+  "format": "palito.character/1",
+  "name": "Tom",
+  "body": "default",
+  "skin": "#f6d7bd",
+  "parts": {
+    "hair": {
+      "id": "messy",
+      "color": "#c8642d"
+    },
+    "hat": null,
+    "face": {
+      "id": "happy"
+    },
+    "top": {
+      "id": "jacket",
+      "color": "#3f6fa8"
+    },
+    "bottom": {
+      "id": "shorts",
+      "color": "#3b4468"
+    },
+    "shoes": {
+      "id": "sneakers",
+      "color": "#ffffff"
+    },
+    "item": {
+      "id": "blaster",
+      "color": "#ff8a3d"
+    },
+    "accessories": [
+      {
+        "id": "glasses",
+        "color": "#1d1d22"
+      }
+    ]
+  }
+}

@@ -53,6 +53,7 @@ const TABS: Tab[] = [
   "top",
   "bottom",
   "shoes",
+  "item",
   "accessory",
   "skin",
 ];
@@ -65,10 +66,23 @@ const THUMB_VB: Record<Tab, string> = {
   top: "40 110 120 170",
   bottom: "40 180 120 136",
   shoes: "50 250 100 66",
+  item: "85 140 110 110",
   accessory: "20 30 160 220",
   skin: "-10 -40 220 356",
 };
-const ANIM_ORDER = ["idle", "walk", "run", "jump", "jump_up", "jump_fall", "land", "punch", "wave"];
+const ANIM_ORDER = [
+  "idle",
+  "walk",
+  "run",
+  "jump",
+  "jump_up",
+  "jump_fall",
+  "land",
+  "punch",
+  "attack_sword",
+  "shoot",
+  "wave",
+];
 const STAGE_FPS = 30;
 const SPEEDS = [0.25, 0.5, 1, 1.5, 2];
 

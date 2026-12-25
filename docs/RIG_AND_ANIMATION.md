@@ -89,7 +89,7 @@ Interpole cada número independentemente, incluindo os dois valores de cada memb
 
 ## Animações iniciais (vista lateral)
 
-Os arquivos em `assets/src/animations/side/` foram **amostrados do protótipo** (8 chaves cada). Trate-os como a fonte de verdade.
+Os arquivos em `assets/src/animations/side/` foram **amostrados do protótipo** (8 chaves cada), menos `attack_sword` e `shoot`, feitos depois para os itens. Trate-os como a fonte de verdade.
 
 | id | Nome | Duração (s) | Uso no jogo |
 |---|---|---|---|
@@ -98,10 +98,16 @@ Os arquivos em `assets/src/animations/side/` foram **amostrados do protótipo** 
 | `run` | Correndo | 0,57 | velocidade alta (`lean` 8) |
 | `jump` | Pulando | 0,63 | no ar (ver nota) |
 | `punch` | Socando | 1,05 | ataque |
+| `attack_sword` | Golpeando | 0,48 | golpe com item de perto (sem loop, 8 quadros; acerta no 4) |
+| `shoot` | Atirando | 0,36 | disparo com item de longe (sem loop, 6 quadros; dispara no 2) |
 | `wave` | Acenando | 0,63 | emote |
 
 Nota sobre o pulo: no protótipo, `jump` inclui o deslocamento vertical (`bob` até −30) para pré-visualização. No jogo, o salto físico é do `CharacterBody2D`. Por isso o jogo usa `jump_up` (subindo, 4 quadros em ciclo), `jump_fall` (caindo, 4 quadros em ciclo) e `land` (3 quadros, sem loop, de um agachamento leve até a pose de `idle`). As três têm `bob = 0` no ar; `land` só abaixa o quadril (`bob` 5 → 0) com os pés no chão. Nenhuma tem sombra no ar (`shadow: 0`), já que o corpo sobe com a física e a sombra ficaria no lugar errado.
 
-## Pontos de encaixe (Fase 5)
+## Itens na mão
 
-Para armas e itens: `anchors.hand_near` = ponta de `arm_near` (o pé `e`), com rotação `a1 + a2`. Peças do tipo `held_item` são desenhadas em coordenadas locais (origem no punho, +x ao longo do antebraço).
+O encaixe é a ponta de `arm_near` (o ponto `e`), girada com o antebraço (`a1 + a2`). A camada `held_item` (`RENDERING_SPEC.md` §6) desenha o item em coordenadas locais: origem no punho e +x ao longo do antebraço. Com o braço esticado para a frente, o desenho fica na posição do arquivo.
+
+O punho chega a x = 166 e a prancheta acaba em 210. Por isso espada, machado, martelo e taco ficam **de través** no punho (para −y), e não na linha do braço. Quem desenhar um item ou uma animação nova roda `npm test`: `tools/test/items.test.ts` rasteriza todos os itens em todas as animações e falha se algo sair da prancheta, porque apareceria no quadro vizinho da folha.
+
+No Godot, `PalitoCharacter.hand_transform()` dá o mesmo encaixe no quadro atual (`GODOT_INTEGRATION.md`).

@@ -54,7 +54,7 @@ Trabalhe **em ordem**. Pegue a primeira tarefa `[ ]` da fase atual, conclua até
 
 ## Fase 5: Expansão
 
-- [ ] **5.1 Pontos de encaixe e itens na mão** (`held_item`), mais animações `attack_sword` e `shoot`.
+- [x] **5.1 Itens na mão** (`ASSET_FORMAT.md` §Itens na mão): categoria opcional `item` e camada `held_item`, que acompanha a mão e o antebraço. Espada, machado, martelo, taco, varinha e pistola laser, animações `attack_sword` e `shoot`, aba "Na mão" na ferramenta web e na personalização, `attack_animation()` e `hand_transform()` em `PalitoCharacter` e ataques na demo (F).
 - [ ] **5.2 Tipos de corpo** (`child`, `stocky`) só com comprimentos de ossos e larguras diferentes.
 - [ ] **5.3 Vista frontal** (do protótipo), para cutscenes e diálogos: `views.front` nas peças e slots próprios.
 - [ ] **5.4 Ossos extras** para capa e cabelo longo com balanço (camadas `chain` com 2–3 segmentos e atraso de fase).

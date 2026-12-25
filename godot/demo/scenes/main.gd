@@ -1,9 +1,9 @@
 extends Node2D
-## Demo de plataforma: chão, plataformas, objetos de cenário (os sólidos têm colisão), inimigos e 5 personagens de exemplo (troca com Tab ou 1–5),
+## Demo de plataforma: chão, plataformas, objetos de cenário (os sólidos têm colisão), inimigos e personagens de exemplo (troca com Tab ou 1–9),
 ## mais os montados na tela de personalização (C), salvos em user://characters/. V troca o visual.
 
 const CHARACTERS: Array[String] = ["res://characters/leo.json", "res://characters/nina.json", "res://characters/kai.json",
-	"res://characters/robo.json", "res://characters/gata.json"]
+	"res://characters/robo.json", "res://characters/gata.json", "res://characters/iara.json", "res://characters/tom.json"]
 const USER_CHARACTERS := "user://characters/"
 ## Visuais da tecla V: nome, pixel_size e pixel_colors (docs/PIXEL_ART.md).
 const LOOKS: Array[Array] = [["vetor", 0, 0], ["pixel art", 2, 0], ["pixel art, 16 cores", 2, 16], ["pixel art, 4 tons", 2, 4]]
@@ -64,6 +64,7 @@ func _setup_input() -> void:
 		"move_right": [KEY_D, KEY_RIGHT],
 		"jump": [KEY_SPACE, KEY_W, KEY_UP],
 		"run": [KEY_SHIFT],
+		"attack": [KEY_F, KEY_J],
 		"switch_character": [KEY_TAB],
 		"customize": [KEY_C],
 		"switch_look": [KEY_V],
@@ -75,7 +76,7 @@ func _setup_input() -> void:
 			var ev := InputEventKey.new()
 			ev.physical_keycode = key
 			InputMap.action_add_event(action, ev)
-	var pad := {"jump": JOY_BUTTON_A, "run": JOY_BUTTON_X, "switch_character": JOY_BUTTON_Y, "customize": JOY_BUTTON_START}
+	var pad := {"jump": JOY_BUTTON_A, "run": JOY_BUTTON_X, "attack": JOY_BUTTON_B, "switch_character": JOY_BUTTON_Y, "customize": JOY_BUTTON_START}
 	for action: String in pad:
 		var jb := InputEventJoypadButton.new()
 		jb.button_index = pad[action]
@@ -183,7 +184,7 @@ func _on_character_ready(char_name: String, ms: float, cached: bool) -> void:
 		print("PALITO_SELFCHECK %s %s %.0f ms, %d animações, catálogo %s" % ["ok" if ok else "fail", char_name, ms, frames.get_animation_names().size() if frames else 0, str(Palito.catalog.get("hash", "?")).left(19)])
 		get_tree().quit(0 if ok else 1)
 		return
-	_hud.text = "%s  (%s em %.0f ms)\n← → / A D andar · Shift correr · Espaço pular (na cabeça dos inimigos!) · Tab ou 1–9 trocar personagem · C personalizar · V visual: %s" % [char_name, "cache" if cached else "gerado", ms, LOOKS[look][0]]
+	_hud.text = "%s  (%s em %.0f ms)\n← → / A D andar · Shift correr · Espaço pular (na cabeça dos inimigos!) · F atacar · Tab ou 1–9 trocar personagem · C personalizar · V visual: %s" % [char_name, "cache" if cached else "gerado", ms, LOOKS[look][0]]
 
 
 func _unhandled_input(event: InputEvent) -> void:

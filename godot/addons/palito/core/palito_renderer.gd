@@ -9,7 +9,7 @@ const FACE_T := "translate(121 0) scale(.72 1) translate(-100 0)"
 const DEFAULT_WAIST := "M83 202 H117 V219 H83 Z"
 const ARM_W := 7.0
 const LEG_W := 8.0
-const CATEGORY_ORDER: Array[String] = ["species", "hair", "hat", "face", "top", "bottom", "shoes"]
+const CATEGORY_ORDER: Array[String] = ["species", "hair", "hat", "face", "top", "bottom", "shoes", "item"]
 
 ## [slot, transform] em ordem crescente de z. transform: "" | "head" | "face".
 const SLOTS: Array = [
@@ -26,6 +26,7 @@ const SLOTS: Array = [
 	["bottom", ""],
 	["top", ""],
 	["body_accessory", ""],
+	["held_item", ""],
 	["arm_near", ""],
 	["arm_near_garment", ""],
 	["head", "head"],
@@ -82,7 +83,7 @@ static func _fill_tokens(fragment: String, k: Dictionary) -> String:
 	return fragment.replace("{{color}}", k.color).replace("{{detail}}", k.detail).replace("{{light}}", k.light).replace("{{skin}}", k.skin).replace("{{ink}}", PalitoMath.INK)
 
 
-static func _render_layer(layer: Dictionary, view: String, k: Dictionary, limbs: Dictionary) -> String:
+static func _render_layer(layer: Dictionary, view: String, k: Dictionary, limbs: Dictionary, pose: Dictionary) -> String:
 	match String(layer.type):
 		"svg":
 			var frag: String = layer.views.get(view, "")
@@ -116,6 +117,13 @@ static func _render_layer(layer: Dictionary, view: String, k: Dictionary, limbs:
 			var e: PackedFloat64Array = limbs[layer.limb][2]
 			var pts: Array[PackedFloat64Array] = [e, PalitoMath.pt(e[0] + 8.0, e[1] + 2.0)]
 			return PalitoMath.tube(pts, 8.0, k.skin)
+		"held_item":
+			var frag: String = layer.views.get(view, "")
+			if frag == "":
+				return ""
+			var e: PackedFloat64Array = limbs[layer.limb][2]
+			var a: Array = pose[layer.limb]
+			return '<g transform="translate(%s %s) rotate(%s)">%s</g>' % [PalitoMath.fmt(e[0]), PalitoMath.fmt(e[1]), PalitoMath.fmt(90.0 - (a[0] + a[1])), _fill_tokens(frag, k)]
 	return ""
 
 
@@ -169,7 +177,7 @@ static func render_slots(cat: Dictionary, ch: Dictionary, pose: Dictionary, view
 			if _hidden(layer.get("hidden_by", []), tags):
 				continue
 			var k := _slot_colors(layer.slot, layer.type, p.color, skin)
-			_add(out, layer.slot, _render_layer(layer, view, k, limbs))
+			_add(out, layer.slot, _render_layer(layer, view, k, limbs, pose))
 	return out
 
 

@@ -1,0 +1,33 @@
+{
+  "id": "hammer",
+  "category": "item",
+  "name": {
+    "pt-BR": "Martelo",
+    "en": "Hammer"
+  },
+  "colorable": true,
+  "default_color": "#e8443a",
+  "layers": [
+    {
+      "slot": "held_item",
+      "type": "held_item",
+      "limb": "arm_near",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}

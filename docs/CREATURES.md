@@ -99,7 +99,7 @@ enemy.position = Vector2(900, 600)  # o chão
 add_child(enemy)
 ```
 
-Ele patrulha 260 px para cada lado (`patrol`), vira na parede e na beirada, ataca quem encosta de lado e é derrotado com um pulo na cabeça. O jogador precisa estar no grupo `player`, na camada de física 1, e ter um método `hurt(from: Vector2)`.
+Ele patrulha 260 px para cada lado (`patrol`), vira na parede e na beirada, ataca quem encosta de lado e é derrotado com um pulo na cabeça. Golpes e tiros do jogador chamam `defeat()`; `hit_rect()` dá o corpo no espaço da cena e o grupo `enemies` acha todos. O jogador precisa estar no grupo `player`, na camada de física 1, e ter um método `hurt(from: Vector2)`.
 
 Demo: `main.tscn` tem um inimigo de cada tipo.
 

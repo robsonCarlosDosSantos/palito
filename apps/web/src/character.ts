@@ -16,6 +16,7 @@ export const SINGLE_CATEGORIES = [
   "top",
   "bottom",
   "shoes",
+  "item",
 ] as const;
 export type SingleCategory = (typeof SINGLE_CATEGORIES)[number];
 /** Categorias obrigatórias (sem opção "nenhum"). */
@@ -157,6 +158,7 @@ export function randomCharacter(cat: Catalog, rnd: () => number = Math.random): 
     if (rnd() < 0.22) next = toggleAccessory(cat, next, id);
   const accColor = pick(cols);
   for (const a of next.parts.accessories ?? []) if (a.color) a.color = accColor;
+  if (rnd() < 0.2) next.parts.item = part("item", plain("item"));
   return next;
 }
 
@@ -178,6 +180,7 @@ export function toCharacterJson(ch: Character): Character {
       top: part(p.top),
       bottom: part(p.bottom),
       shoes: part(p.shoes)!,
+      ...(p.item ? { item: part(p.item) } : {}),
       accessories: (p.accessories ?? []).map((a) => part(a)!),
     },
   };

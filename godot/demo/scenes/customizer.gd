@@ -7,7 +7,7 @@ const SAVE_DIR := "user://characters/"
 const PREVIEW_HEIGHT := 420
 const TABS: Array[Array] = [
 	["species", "Tipo"], ["hair", "Cabelo"], ["hat", "Chapéu"], ["face", "Rosto"], ["top", "Blusa"],
-	["bottom", "Calça"], ["shoes", "Sapatos"], ["accessory", "Extras"], ["skin", "Pele"],
+	["bottom", "Calça"], ["shoes", "Sapatos"], ["item", "Na mão"], ["accessory", "Extras"], ["skin", "Pele"],
 ]
 const INK := Color("#1d1d22")
 const PAPER := Color("#f6f3ec")
@@ -122,13 +122,13 @@ func _build_ui() -> void:
 	left.add_child(stage)
 	_sprite = PalitoCharacter.new()
 	_sprite.target_height = PREVIEW_HEIGHT
-	_sprite.animations = PackedStringArray(["idle", "walk", "run", "wave"])
+	_sprite.animations = PackedStringArray(["idle", "walk", "run", "attack_sword", "shoot"])
 	_sprite.use_cache = false
 	_sprite.position = Vector2(190, 500)
 	stage.add_child(_sprite)
 	var anims := HBoxContainer.new()
 	left.add_child(anims)
-	for a: Array in [["idle", "Parado"], ["walk", "Andando"], ["run", "Correndo"], ["wave", "Acenando"]]:
+	for a: Array in [["idle", "Parado"], ["walk", "Andando"], ["run", "Correndo"], ["attack_sword", "Golpe"], ["shoot", "Tiro"]]:
 		var b := Button.new()
 		b.text = a[1]
 		b.pressed.connect(func() -> void: _sprite.play(a[0]))

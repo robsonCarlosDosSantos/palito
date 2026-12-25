@@ -30,6 +30,7 @@ Cada peça pertence a **uma categoria** e desenha uma ou mais **camadas**. Cada 
 | `top` | 0–1 | `hood_back`, `arm_far_garment`, `top`, `arm_near_garment` |
 | `bottom` | 0–1 | `leg_far_garment`, `bottom` |
 | `shoes` | 1 (`barefoot` conta como peça) | `shoe_far`, `shoe_near` |
+| `item` ("Na mão") | 0–1 | `held_item` |
 | `accessory` | 0–n | `body_accessory`, `eyewear`, `face_overlay` |
 
 ### Tipos de personagem (`species`) e conjuntos
@@ -42,6 +43,10 @@ Peças que combinam levam a mesma tag `kind_*` (ex.: `kind_robot` em `robot`, `r
 - **Pele:** `palettes.json` pode ter uma lista com o nome da tag. Os tons aparecem na aba Pele enquanto uma peça do conjunto estiver em uso.
 
 Conjuntos atuais: `kind_cat`, `kind_rabbit`, `kind_robot`, `kind_alien`, `kind_pumpkin`, `kind_skeleton` e `kind_zombie` (só rosto e roupa) e `kind_astronaut` (traje e capacete).
+
+### Itens na mão (`item`)
+
+Espada, machado, martelo, taco, varinha e pistola laser. O item acompanha a mão em qualquer animação (`RIG_AND_ANIMATION.md` §Itens na mão). A etiqueta `ranged` marca os que atacam de longe: eles combinam com a animação `shoot`; os outros, com `attack_sword`.
 
 ## `def.json`
 
@@ -89,6 +94,7 @@ Conjuntos atuais: `kind_cat`, `kind_rabbit`, `kind_robot`, `kind_alien`, `kind_p
 | `sleeve` | tubo com contorno ao longo de um membro, partindo da raiz | `limb`, `length` (0–2, ver `cut`), `width`, `cuff` (opcional: `{ "from", "to", "extra_width" }`, ver `RENDERING_SPEC.md` §6) |
 | `legwear` | perna de calça unida ao cós, com contorno único (só no slot `bottom`) | `limb`, `length`, `width`, `cuff` (como em `sleeve`), `waist` (path; padrão `M83 202 H117 V219 H83 Z`) |
 | `foot` | fragmento repetido na ponta de um membro (sapato) | `limb`, `views.<view>`: arquivo em **coordenadas locais do pé** |
+| `held_item` | item na mão: fragmento na ponta do braço, girado com o antebraço | `limb` (`arm_near`), `views.<view>`: arquivo em **coordenadas locais do punho** |
 | `bare_foot` | pezinho procedural na cor da pele | `limb` |
 
 Camadas em slots `*_far*` usam automaticamente o **tom de trás** (cor escurecida). Veja `RENDERING_SPEC.md` §Cores.
@@ -107,7 +113,7 @@ Isso significa que **rostos, bochechas e óculos são desenhados de frente**, ce
 
 Cada `.svg` é um arquivo SVG completo, que abre no Inkscape ou no Figma, com:
 
-- `viewBox="-10 -40 220 356"`, o mesmo da prancheta. Exceção: `foot` usa `viewBox="-20 -30 50 50"` com origem no tornozelo, ponta do pé para +x e sola em y ≈ +10.
+- `viewBox="-10 -40 220 356"`, o mesmo da prancheta. Exceção: `foot` usa `viewBox="-20 -30 50 50"` com origem no tornozelo, ponta do pé para +x e sola em y ≈ +10; e `held_item` usa `viewBox="-30 -80 110 110"` com origem no punho e +x ao longo do antebraço.
 - Um grupo `<g id="art">` com o desenho. **Só ele** vai para o catálogo.
 - Opcionalmente, um `<g id="guide">` com o corpo-fantasma do template (`tools/templates/`). O build descarta esse grupo.
 

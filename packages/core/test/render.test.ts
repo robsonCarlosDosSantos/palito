@@ -155,6 +155,40 @@ describe("renderCharacter", () => {
     expect(s.get("shoe_near")).toContain('<g transform="translate(100.0 294.0)">');
   });
 
+  it("held_item vai para a mão, gira com o antebraço e fica atrás do braço", () => {
+    const items: Catalog = {
+      ...cat,
+      assets: {
+        ...cat.assets,
+        stick: {
+          category: "item",
+          colorable: true,
+          default_color: "#e8443a",
+          layers: [
+            {
+              slot: "held_item",
+              type: "held_item",
+              limb: "arm_near",
+              views: { side: '<path d="M0 0" fill="{{color}}"/>' },
+            },
+          ],
+        },
+      },
+    };
+    const rest = sampleFrame(walk, 0);
+    const pose: Pose = { ...rest, arm_near: [90, 0] };
+    const held: Character = { ...ch, parts: { ...ch.parts, item: { id: "stick" } } };
+    const slot = (p: Pose): string => renderSlots(items, held, p).get("held_item")!;
+    expect(slot(pose)).toBe(
+      '<g transform="translate(166.0 144.0) rotate(0.0)"><path d="M0 0" fill="#e8443a"/></g>',
+    );
+    expect(slot({ ...pose, arm_near: [30, 60] })).toContain("rotate(0.0)");
+    expect(slot({ ...pose, arm_near: [0, 0] })).toContain("translate(100.0 210.0) rotate(90.0)");
+    const order = SLOTS.map((s) => s.slot);
+    expect(order.indexOf("held_item")).toBe(order.indexOf("arm_near") - 1);
+    expect(renderSlots(items, ch, pose).has("held_item")).toBe(false);
+  });
+
   it("bare_foot desenha o pezinho na cor da pele do slot", () => {
     const bare = { ...ch, parts: { ...ch.parts, shoes: { id: "barefoot" } } };
     expect(renderSlots(cat, bare, rest).get("shoe_near")).toContain(

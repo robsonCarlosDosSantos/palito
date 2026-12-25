@@ -85,6 +85,16 @@ describe("exportação do character.json", () => {
     ch = setPart(cat, ch, "species", null);
     expect(toCharacterJson(ch)).toEqual(toCharacterJson(leo));
   });
+
+  it("item na mão: entra, muda a cor, sai e não deixa rastro no JSON", () => {
+    const leo = load("leo.json");
+    let ch = setPart(cat, leo, "item", "sword");
+    ch = setColor(ch, "item", "#e8443a");
+    expect(toCharacterJson(ch).parts.item).toEqual({ id: "sword", color: "#e8443a" });
+    expect(v.character(toCharacterJson(ch)).errors).toEqual([]);
+    ch = setPart(cat, ch, "item", null);
+    expect(toCharacterJson(ch)).toEqual(toCharacterJson(leo));
+  });
 });
 
 describe("link de compartilhamento", () => {

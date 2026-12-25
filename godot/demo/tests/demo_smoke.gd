@@ -1,5 +1,5 @@
 extends SceneTree
-## Fumaça da demo: carrega a cena, anda, corre e pula com input simulado e verifica as animações.
+## Fumaça da demo: carrega a cena, anda, corre, pula e ataca com input simulado e verifica as animações.
 ## Com janela (não headless), salva capturas em user://demo_smoke_<n>.png.
 ## Uso: godot --path godot/demo -s res://tests/demo_smoke.gd
 
@@ -21,6 +21,7 @@ func _shot(n: int) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	await process_frame
+	RenderingServer.force_draw()  # janela encoberta não redesenha sozinha
 	var path := OS.get_user_data_dir() + "/demo_smoke_%d.png" % n
 	root.get_texture().get_image().save_png(path)
 	print("captura: " + path)
@@ -70,10 +71,33 @@ func _run() -> void:
 		await process_frame
 	await _wait(20)
 	await _shot(4)
-	var need := ["idle", "walk", "run", "jump_up", "jump_fall", "land"]
+	# ataques: Iara acerta de perto com a espada; Tom, de longe com a pistola
+	var andou := p.position.x - x0
+	var beaten := PackedStringArray()
+	for a: Array in [[5, "slime", 90.0], [6, "flyer", 240.0]]:
+		current_scene._select(a[0])
+		await p.sprite.baked
+		for enemy in get_nodes_in_group("enemies"):
+			if enemy.creature.kind != a[1]:
+				continue
+			enemy.speed = 0.0
+			p.position = enemy.position - Vector2(a[2], 0)
+			p.velocity = Vector2.ZERO
+			p.sprite.facing = 1
+			await _wait(5)
+			Input.action_press("attack")
+			await _wait(1)
+			Input.action_release("attack")
+			await _wait(14)
+			await _shot(a[0])
+			await _wait(25)
+			if not is_instance_valid(enemy) or enemy.defeated:
+				beaten.append(a[1])
+	var need := ["idle", "walk", "run", "jump_up", "jump_fall", "land", "attack_sword", "shoot"]
 	var missing := need.filter(func(a: String) -> bool: return not _seen.has(a))
+	print("derrotados: ", beaten)
 	print("animações vistas: ", _seen.keys())
-	print("andou %.0f px, virou para a esquerda: %s, personagem: %s" % [p.position.x - x0, facing_left, p.sprite.character.name])
-	var ok: bool = missing.is_empty() and p.position.x - x0 > 100.0 and facing_left and p.sprite.character.name == "Nina"
+	print("andou %.0f px, virou para a esquerda: %s, personagem: %s" % [andou, facing_left, p.sprite.character.name])
+	var ok: bool = missing.is_empty() and andou > 100.0 and facing_left and beaten.size() == 2
 	print("PALITO_RESULT " + ("ok" if ok else "fail (faltam %s)" % [missing]))
 	quit(0 if ok else 1)

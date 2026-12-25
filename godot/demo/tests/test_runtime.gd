@@ -68,6 +68,9 @@ func run() -> Dictionary:
 	ed.set_part(cat, "species", "cat")
 	_check(ed.to_dict().parts.species == {"id": "cat", "color": "#f7a8b8"}, "set_part liga o tipo")
 	_check(ed.skin_palette(cat).has("#ff9f4a") and not leo.skin_palette(cat).has("#ff9f4a"), "tons do conjunto só com ele em uso")
+	_check(not ed.to_dict().parts.has("item"), "mãos livres: o JSON não ganha chave nova")
+	ed.set_part(cat, "item", "sword")
+	_check(ed.to_dict().parts.item == {"id": "sword", "color": "#3f6fa8"}, "set_part põe o item na mão")
 	_check(ed.validate(cat).is_empty(), "personagem editado continua válido")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -122,7 +125,7 @@ func run() -> Dictionary:
 	const PREGEN := "user://palito_pregen_test/"
 	PalitoCache.new(PREGEN).clear()
 	var pre: Dictionary = await PalitoPregen.run("res://tests/data/fixtures", [96] as Array[int], PREGEN, PackedStringArray(["idle", "walk"]))
-	_check(pre.errors.is_empty() and pre.baked == 16, "pré-gera as 16 fixtures: %d, erros %s" % [pre.baked, pre.errors])
+	_check(pre.errors.is_empty() and pre.baked == 18, "pré-gera as 18 fixtures: %d, erros %s" % [pre.baked, pre.errors])
 	var before := DirAccess.get_files_at(CACHE_DIR).size()
 	baker.cache.baked_dir = PREGEN
 	var pre_frames := await baker.bake(leo, {"height": 96, "animations": PackedStringArray(["idle", "walk"])})
@@ -162,7 +165,33 @@ func run() -> Dictionary:
 		_check(node.is_playing() and node.animation == &"idle", "toca a animação inicial")
 		node.facing = -1
 		_check(node.scale.x == -1.0, "facing = -1 espelha com scale.x")
+		node.facing = 1
+		_check(node.attack_animation() == &"punch", "sem item, soco")
+		await _hand(node, cat)
 	node.queue_free()
 	baker.cache.clear()
 	PalitoCache.new().cleanup()  # não deixa o cache padrão crescer por causa do teste
 	return {"name": "runtime", "total": _total, "failures": _fails}
+
+
+## hand_transform() tem que cair no desenho: o centro da estrela da varinha é amarelo em qualquer pose.
+func _hand(node: PalitoCharacter, cat: Dictionary) -> void:
+	node.character = node.character.duplicate(true)
+	node.character.set_part(cat, "item", "sword")
+	_check(node.attack_animation() == &"attack_sword", "espada, golpe")
+	node.character.set_part(cat, "item", "wand")
+	_check(node.attack_animation() == &"shoot", "varinha, tiro")
+	node.target_height = 356
+	await node.baked
+	node.pause()
+	var wrong := PackedStringArray()
+	for anim: StringName in [&"idle", &"run", &"attack_sword", &"shoot"]:
+		for i in node.sprite_frames.get_frame_count(anim):
+			node.animation = anim
+			node.frame = i
+			var at := node.hand_transform() * Vector2(17, 0) - node.offset
+			var tex := node.sprite_frames.get_frame_texture(anim, i) as AtlasTexture
+			var c := tex.get_image().get_pixelv(Vector2i(at.floor()))
+			if c.to_html(false) != "ffd23f":
+				wrong.append("%s[%d] %s" % [anim, i, c.to_html()])
+	_check(wrong.is_empty(), "hand_transform acompanha a mão: %s" % ", ".join(wrong))

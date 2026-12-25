@@ -1,0 +1,33 @@
+{
+  "id": "sword",
+  "category": "item",
+  "name": {
+    "pt-BR": "Espada",
+    "en": "Sword"
+  },
+  "colorable": true,
+  "default_color": "#3f6fa8",
+  "layers": [
+    {
+      "slot": "held_item",
+      "type": "held_item",
+      "limb": "arm_near",
+      "views": {
+        "side": "side.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}
