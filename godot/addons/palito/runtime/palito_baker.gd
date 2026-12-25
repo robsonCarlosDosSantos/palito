@@ -72,14 +72,7 @@ func bake(data: PalitoCharacterData, opts: Dictionary = {}) -> SpriteFrames:
 			else:
 				_render_and_raster(data.to_dict(), anims, view, height, box)
 		if o.threaded:
-			var task := WorkerThreadPool.add_task(job, false, "Palito bake")
-			var tree := Engine.get_main_loop() as SceneTree
-			while not WorkerThreadPool.is_task_completed(task):
-				if tree:
-					await tree.process_frame
-				else:
-					OS.delay_msec(1)
-			WorkerThreadPool.wait_for_task_completion(task)
+			await PalitoTask.run(job, "Palito bake")
 		else:
 			job.call()
 		if box.get("error", OK) != OK:

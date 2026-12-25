@@ -1,5 +1,5 @@
 extends Node2D
-## Demo de plataforma: chão, plataformas, objetos de cenário (os sólidos têm colisão) e 5 personagens de exemplo (troca com Tab ou 1–5),
+## Demo de plataforma: chão, plataformas, objetos de cenário (os sólidos têm colisão), inimigos e 5 personagens de exemplo (troca com Tab ou 1–5),
 ## mais os montados na tela de personalização (C), salvos em user://characters/. V troca o visual.
 
 const CHARACTERS: Array[String] = ["res://characters/leo.json", "res://characters/nina.json", "res://characters/kai.json",
@@ -28,11 +28,19 @@ const PROPS: Array[Array] = [
 	["bench", 5, 1500], ["planter", 3, 1620], ["vending", 4, 1730], ["car", 2, 2030], ["cone", 3, 2230], ["sign", 4, 2290], ["fence", 5, 2470],
 ]
 
+## Inimigos: tipo, semente e posição (docs/CREATURES.md).
+const ENEMIES: Array[Array] = [
+	["slime", 7, Vector2(720, GROUND_Y)], ["monster", 5, Vector2(1420, GROUND_Y)], ["beast", 3, Vector2(1880, GROUND_Y)],
+	["flyer", 4, Vector2(980, GROUND_Y)], ["crawler", 2, Vector2(2380, GROUND_Y)], ["bot", 6, Vector2(1500, 420)],
+]
+const Enemy := preload("res://scenes/enemy.gd")
+
 @onready var player: CharacterBody2D = $Player
 
 var _index := 0
 var _hud: Label
 var _props: Array[PalitoProp] = []
+var _enemies: Array[Enemy] = []
 
 
 func _ready() -> void:
@@ -103,13 +111,25 @@ func _build_level() -> void:
 		move_child(prop, player.get_index())  # atrás do jogador
 		_props.append(prop)
 
+	for e in ENEMIES:
+		var enemy := Enemy.new()
+		enemy.setup(e[0], e[1], player.TARGET_HEIGHT)
+		enemy.position = e[2]
+		add_child(enemy)
+		move_child(enemy, player.get_index())
+		_enemies.append(enemy)
+		enemy.tree_exited.connect(_enemies.erase.bind(enemy))  # derrotado: some da lista
 
-## O mesmo visual no jogador e nos objetos.
+
+## O mesmo visual no jogador, nos objetos e nos inimigos.
 func _set_look() -> void:
 	player.set_look(LOOKS[look][1], LOOKS[look][2])
 	for prop in _props:
 		prop.pixel_size = LOOKS[look][1]
 		prop.pixel_colors = LOOKS[look][2]
+	for enemy in _enemies:
+		enemy.creature.pixel_size = LOOKS[look][1]
+		enemy.creature.pixel_colors = LOOKS[look][2]
 
 
 func _add_block(r: Rect2, color: Color) -> void:
@@ -163,7 +183,7 @@ func _on_character_ready(char_name: String, ms: float, cached: bool) -> void:
 		print("PALITO_SELFCHECK %s %s %.0f ms, %d animações, catálogo %s" % ["ok" if ok else "fail", char_name, ms, frames.get_animation_names().size() if frames else 0, str(Palito.catalog.get("hash", "?")).left(19)])
 		get_tree().quit(0 if ok else 1)
 		return
-	_hud.text = "%s  (%s em %.0f ms)\n← → / A D andar · Shift correr · Espaço pular · Tab ou 1–9 trocar personagem · C personalizar · V visual: %s" % [char_name, "cache" if cached else "gerado", ms, LOOKS[look][0]]
+	_hud.text = "%s  (%s em %.0f ms)\n← → / A D andar · Shift correr · Espaço pular (na cabeça dos inimigos!) · Tab ou 1–9 trocar personagem · C personalizar · V visual: %s" % [char_name, "cache" if cached else "gerado", ms, LOOKS[look][0]]
 
 
 func _unhandled_input(event: InputEvent) -> void:

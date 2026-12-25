@@ -20,9 +20,11 @@ var _buffer := 0.0
 var _was_on_floor := true
 var _landing := false
 var _bake_started := 0
+var _stun := 0.0
 
 
 func _ready() -> void:
+	add_to_group("player")  # os inimigos procuram este grupo
 	sprite = PalitoCharacter.new()
 	sprite.name = "Sprite"
 	sprite.target_height = TARGET_HEIGHT
@@ -63,6 +65,15 @@ func set_look(pixel_size: int, pixel_colors: int) -> void:
 	sprite.pixel_colors = pixel_colors
 
 
+## Um inimigo encostou: é jogado para trás e pisca, sem controle por um instante.
+func hurt(from: Vector2) -> void:
+	velocity = Vector2(420.0 if global_position.x >= from.x else -420.0, -380.0)
+	_stun = 0.35
+	var blink := create_tween().set_loops(4)
+	blink.tween_property(sprite, "modulate:a", 0.3, 0.07)
+	blink.tween_property(sprite, "modulate:a", 1.0, 0.07)
+
+
 func _on_baked() -> void:
 	var ms := (Time.get_ticks_usec() - _bake_started) / 1000.0
 	var cached: bool = sprite._baker.last_stats.get("cached", false) if sprite._baker else false
@@ -87,7 +98,10 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_released("jump") and velocity.y < 0.0:
 		velocity.y *= 0.5  # pulo mais baixo soltando o botão cedo
 
-	if dir != 0.0:
+	_stun -= delta
+	if _stun > 0.0:
+		pass
+	elif dir != 0.0:
 		velocity.x = move_toward(velocity.x, dir * speed, ACCEL * delta)
 		sprite.facing = 1 if dir > 0.0 else -1
 	else:

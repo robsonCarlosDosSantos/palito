@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:palito:schema:creature",
+  "title": "Criatura do Palito (creature.json)",
+  "description": "Só escolhas: o jogo desenha e anima a criatura a partir do tipo e da semente. Ver docs/CREATURES.md.",
+  "type": "object",
+  "required": ["format", "kind", "seed"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "palito.creature/1" },
+    "kind": { "$ref": "urn:palito:schema:asset#/$defs/id" },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 }
+  }
+}

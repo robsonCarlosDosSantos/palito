@@ -153,14 +153,7 @@ static func bake_layers(stage: Dictionary, height: int, use_cache: bool = true, 
 				return
 			images.append(img)
 		box.images = images
-	var task := WorkerThreadPool.add_task(job, false, "Palito stage")
-	var tree := Engine.get_main_loop() as SceneTree
-	while not WorkerThreadPool.is_task_completed(task):
-		if tree:
-			await tree.process_frame
-		else:
-			OS.delay_msec(1)
-	WorkerThreadPool.wait_for_task_completion(task)
+	await PalitoTask.run(job, "Palito stage")
 	if box.has("error"):
 		push_error("Palito: falha ao rasterizar o cenário (erro %s)" % box.error)
 		return empty

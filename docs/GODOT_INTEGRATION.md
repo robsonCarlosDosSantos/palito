@@ -24,10 +24,12 @@ godot/addons/palito/
 │  ├─ palito_pixel.gd           # raster → pixel art (PIXEL_ART.md)
 │  ├─ palito_stage_renderer.gd  # camadas de cenário (STAGES.md)
 │  └─ palito_prop_renderer.gd   # objetos de cenário (PROPS.md)
+│  └─ palito_creature_renderer.gd # criaturas (CREATURES.md); primitivas em palito_draw.gd
 ├─ runtime/
 │  ├─ palito.gd                 # autoload: catálogo + API de alto nível
 │  ├─ palito_baker.gd           # rasterização, cache, SpriteFrames
 │  ├─ palito_cache.gd
+│  ├─ palito_task.gd            # trabalho em thread, comum a todos os nós
 │  └─ palito_character_data.gd  # Resource
 ├─ editor/
 │  └─ palito_pregen.gd          # pré-geração para res://palito_baked/ (usada pelo menu)
@@ -35,6 +37,7 @@ godot/addons/palito/
 │  ├─ palito_character.gd       # class_name PalitoCharacter extends AnimatedSprite2D (@tool)
 │  ├─ palito_stage.gd           # class_name PalitoStage extends Node2D (@tool): fundo em Parallax2D
 │  └─ palito_prop.gd            # class_name PalitoProp extends Node2D (@tool): objeto com colisão
+│  └─ palito_creature.gd        # class_name PalitoCreature extends AnimatedSprite2D (@tool): criatura animada
 └─ data/
    ├─ catalog.json              # gerado por npm run sync:godot. NÃO EDITAR
    ├─ stages.json               # temas de cenário, idem
@@ -123,13 +126,10 @@ func bake(data: PalitoCharacterData, opts: Dictionary) -> SpriteFrames:
     if cached == null:
         var sheet := PalitoRenderer.render_sheet(Palito.catalog, data.to_dict(), anims, opts.view, scale)
         var box := {}                            # lambdas capturam variáveis locais POR VALOR: use um container
-        var task := WorkerThreadPool.add_task(func():
+        await PalitoTask.run(func():
             var img := Image.new()
             box.err = img.load_svg_from_string(sheet.svg, scale)
-            box.img = img)
-        while not WorkerThreadPool.is_task_completed(task):
-            await Engine.get_main_loop().process_frame
-        WorkerThreadPool.wait_for_task_completion(task)
+            box.img = img, "Palito bake")
         assert(box.err == OK)
         cached = {image = box.img, meta = sheet.meta}
         _cache.save(key, cached)                 # Image.save_png + JSON
@@ -229,4 +229,5 @@ Para repetir: `godot --headless --path godot/demo -s res://bench/bench.gd` (sem 
 - Lambdas em GDScript capturam variáveis locais **por valor**. Para tirar resultados de uma thread, use um `Dictionary` ou `Array`.
 - `Image.load_svg_from_string` usa o ThorVG: qualquer coisa fora do subconjunto de `ASSET_FORMAT.md` pode sair errada **sem erro**. O sanitizador do build é a proteção.
 - Para criar `ImageTexture` e mexer em nós, use a thread principal.
+- Trabalho em thread passa sempre por `PalitoTask.run`. Ele espera o que falta quando o jogo fecha; sem isso o Godot travava ou quebrava na saída.
 - Para formatar números, siga `fmt()` da spec. Não use `str(float)`, que gera notação diferente da do TS.

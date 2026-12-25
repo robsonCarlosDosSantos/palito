@@ -136,14 +136,7 @@ static func bake_prop(prop: Dictionary, scale: float, pixel_art: bool = false, c
 			return
 		var img := Image.new()
 		box.image = img if img.load_svg_from_string(r.svg, scale) == OK else null
-	var task := WorkerThreadPool.add_task(job, false, "Palito prop")
-	var tree := Engine.get_main_loop() as SceneTree
-	while not WorkerThreadPool.is_task_completed(task):
-		if tree:
-			await tree.process_frame
-		else:
-			OS.delay_msec(1)
-	WorkerThreadPool.wait_for_task_completion(task)
+	await PalitoTask.run(job, "Palito prop")
 	if box.get("image") == null:
 		push_error("Palito: falha ao rasterizar o objeto %s" % prop.kind)
 		return {}

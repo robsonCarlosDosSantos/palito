@@ -563,16 +563,16 @@ input[type="text"] {
   /* fundo claro fixo: o contorno escuro some no tema escuro */
   background: #eef3fa;
 }
-#p-view {
+.prop-stage {
   position: relative;
 }
-#p-view > * {
+.prop-stage > * {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-#p-view canvas {
+.prop-stage canvas {
   image-rendering: pixelated;
 }
 .prop-solid rect {

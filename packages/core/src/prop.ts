@@ -1,6 +1,7 @@
 // Gerador de objetos de cenário por semente. Contrato: docs/PROPS.md.
 // Puro: sem DOM. Qualquer mudança aqui exige a mesma mudança em palito_prop_renderer.gd e nos goldens.
-import { fmt, INK, LW, num, shade } from "./math.ts";
+import { cord, circ, ell, merge, mix, P, rect, shape, stroke, type Piece } from "./draw.ts";
+import { fmt, INK, shade } from "./math.ts";
 import { StageRng } from "./stage.ts";
 import type { Prop } from "./types.ts";
 
@@ -71,67 +72,6 @@ const PAINT = [
   "#e7e3da",
 ];
 const LEAF = ["#4cb86a", "#3f8a5a", "#8bc34a", "#2f8f9d", "#ff8a3d", "#e85d9e"];
-
-// Primitivas (formato exato do texto em docs/PROPS.md)
-
-function border(sw: number): string {
-  if (sw <= 0) return "";
-  return ` stroke="${INK}" stroke-width="${num(sw)}" stroke-linejoin="round" stroke-linecap="round"`;
-}
-
-function ell(
-  x: number,
-  y: number,
-  rx: number,
-  ry: number,
-  fill: string,
-  sw = LW,
-  alpha = "",
-): string {
-  const o = alpha ? ` opacity="${alpha}"` : "";
-  return `<ellipse cx="${fmt(x)}" cy="${fmt(y)}" rx="${fmt(rx)}" ry="${fmt(ry)}" fill="${fill}"${border(sw)}${o}/>`;
-}
-
-function circ(x: number, y: number, r: number, fill: string, sw = LW, alpha = ""): string {
-  return ell(x, y, r, r, fill, sw, alpha);
-}
-
-function rect(x: number, y: number, w: number, h: number, fill: string, rx = 0, sw = LW): string {
-  return `<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${fill}"${border(sw)}/>`;
-}
-
-function shape(d: string, fill: string, sw = LW, alpha = ""): string {
-  const o = alpha ? ` opacity="${alpha}"` : "";
-  return `<path d="${d}" fill="${fill}"${border(sw)}${o}/>`;
-}
-
-function stroke(d: string, color: string, w: number): string {
-  return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${num(w)}" stroke-linejoin="round" stroke-linecap="round"/>`;
-}
-
-/** Traço colorido com contorno por fora. */
-function cord(d: string, color: string, w: number): string {
-  return stroke(d, INK, w + 2 * LW) + stroke(d, color, w);
-}
-
-/** Texto de um path: P`M${x} 0` passa cada valor por fmt. */
-function P(s: TemplateStringsArray, ...v: number[]): string {
-  return s.reduce((out, text, i) => out + text + (i < v.length ? fmt(v[i]!) : ""), "");
-}
-
-/** Formas unidas com um contorno só por fora: [x, y, rx, ry] é elipse; [path, largura] é traço. */
-type Blob = [number, number, number, number] | [string, number];
-function merge(parts: readonly Blob[], fill: string): string {
-  let s = "";
-  for (const b of parts)
-    s +=
-      b.length === 2
-        ? stroke(b[0], INK, b[1] + 2 * LW)
-        : ell(b[0], b[1], b[2] + LW, b[3] + LW, INK, 0);
-  for (const b of parts)
-    s += b.length === 2 ? stroke(b[0], fill, b[1]) : ell(b[0], b[1], b[2], b[3], fill, 0);
-  return s;
-}
 
 /** Desenho centrado em x = 0. half e top: alcance do traço; sw × sh: caixa de colisão (0 = enfeite). */
 function made(svg: string, half: number, top: number, sw: number, sh: number): PropDrawing {
@@ -668,7 +608,7 @@ function bush(rng: StageRng): PropDrawing {
   const n = rng.int(2, 4);
   const q = rng.int(28, 42);
   const t = rng.int(0, 2);
-  const parts: Blob[] = [];
+  const parts: Piece[] = [];
   let s = "";
   for (let i = 0; i < n; i++) {
     const x = (i - (n - 1) / 2) * q * 1.18;
@@ -920,14 +860,6 @@ export function propProblems(prop: Prop): string[] {
   if (!Number.isInteger(prop.seed) || prop.seed < 0 || prop.seed >= TWO32)
     return [`semente inválida: ${prop.seed}`];
   return [];
-}
-
-/** Espalha os bits (finalizador do MurmurHash3): sementes vizinhas não podem dar objetos parecidos. */
-function mix(n: number): number {
-  let h = n >>> 0;
-  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
-  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
-  return (h ^ (h >>> 16)) >>> 0;
 }
 
 /** Sorteio de um objeto: depende do tipo (posição em PROP_KINDS) e da semente. */

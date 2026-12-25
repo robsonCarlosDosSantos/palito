@@ -1,19 +1,16 @@
 class_name PalitoPropRenderer
-extends RefCounted
+extends PalitoDraw
 ## Gerador de objetos de cenário: port 1:1 de packages/core/src/prop.ts (docs/PROPS.md).
 ## Mudou um, mude o outro e os goldens (tests/golden/props). Atenção: int / int trunca no GDScript;
 ## por isso as medidas são float e as divisões usam 2.0, 7.0…
 
 const PROP_VERSION := 1
-const TWO32 := 4294967296
 ## Tipos de objeto, na ordem de PROP_KINDS do TS: a posição entra no sorteio.
 const KINDS: Array[String] = [
 	"crate", "barrel", "chest", "lamp", "bench", "bin", "hydrant", "mailbox", "cone", "sign", "vending",
 	"car", "planter", "tree", "bush", "rock", "log", "mushroom", "campfire", "tent", "fence",
 ]
 
-const INK := PalitoMath.INK
-const LW := PalitoMath.LW
 const WOOD: Array = ["#8a5a3b", "#a8694a", "#6b4430", "#c98a5a"]
 const STEEL: Array = ["#3d4150", "#4a4e5a", "#6b7280"]
 const PAINT: Array = ["#e8443a", "#ff8a3d", "#ffd23f", "#4cb86a", "#2f8f9d", "#3f6fa8", "#6b5bd2", "#e85d9e", "#e7e3da"]
@@ -32,14 +29,6 @@ static func prop_problems(prop: Dictionary) -> PackedStringArray:
 	if not (n is int or n is float) or float(n) != floorf(float(n)) or n < 0 or n >= TWO32:
 		out.append("semente inválida: %s" % n)
 	return out
-
-
-## Espalha os bits (finalizador do MurmurHash3): sementes vizinhas não podem dar objetos parecidos.
-static func _mix(n: int) -> int:
-	var h := n & 0xffffffff
-	h = ((h ^ (h >> 16)) * 0x85ebca6b) & 0xffffffff
-	h = ((h ^ (h >> 13)) * 0xc2b2ae35) & 0xffffffff
-	return h ^ (h >> 16)
 
 
 ## Sorteio de um objeto: depende do tipo (posição em KINDS) e da semente.
@@ -120,57 +109,7 @@ static func _draw(kind: String, rng: PalitoStageRenderer.Rng, lit: bool) -> Dict
 	return _fence(rng)
 
 
-# ---------- primitivas (mesmo texto do TS) ----------
-
-static func _border(sw: float) -> String:
-	if sw <= 0.0:
-		return ""
-	return ' stroke="%s" stroke-width="%s" stroke-linejoin="round" stroke-linecap="round"' % [INK, PalitoMath.num(sw)]
-
-
-static func _opacity(alpha: String) -> String:
-	return ' opacity="%s"' % alpha if alpha != "" else ""
-
-
-static func _ell(x: float, y: float, rx: float, ry: float, fill: String, sw: float = LW, alpha: String = "") -> String:
-	return '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="%s"%s%s/>' % [PalitoMath.fmt(x), PalitoMath.fmt(y), PalitoMath.fmt(rx), PalitoMath.fmt(ry), fill, _border(sw), _opacity(alpha)]
-
-
-static func _circ(x: float, y: float, r: float, fill: String, sw: float = LW, alpha: String = "") -> String:
-	return _ell(x, y, r, r, fill, sw, alpha)
-
-
-static func _rect(x: float, y: float, w: float, h: float, fill: String, rx: float = 0.0, sw: float = LW) -> String:
-	return '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s"%s/>' % [PalitoMath.fmt(x), PalitoMath.fmt(y), PalitoMath.fmt(w), PalitoMath.fmt(h), PalitoMath.fmt(rx), fill, _border(sw)]
-
-
-static func _shape(d: String, fill: String, sw: float = LW, alpha: String = "") -> String:
-	return '<path d="%s" fill="%s"%s%s/>' % [d, fill, _border(sw), _opacity(alpha)]
-
-
-static func _stroke(d: String, color: String, w: float) -> String:
-	return '<path d="%s" fill="none" stroke="%s" stroke-width="%s" stroke-linejoin="round" stroke-linecap="round"/>' % [d, color, PalitoMath.num(w)]
-
-
-## Traço colorido com contorno por fora.
-static func _cord(d: String, color: String, w: float) -> String:
-	return _stroke(d, INK, w + 2.0 * LW) + _stroke(d, color, w)
-
-
-## Texto de um path: cada %s recebe um valor formatado por fmt.
-static func _p(text: String, values: Array) -> String:
-	return text % values.map(PalitoMath.fmt)
-
-
-## Formas unidas com um contorno só por fora: [x, y, rx, ry] é elipse; [path, largura] é traço.
-static func _merge(parts: Array, fill: String) -> String:
-	var s := ""
-	for b: Array in parts:
-		s += _stroke(b[0], INK, b[1] + 2.0 * LW) if b.size() == 2 else _ell(b[0], b[1], b[2] + LW, b[3] + LW, INK, 0)
-	for b: Array in parts:
-		s += _stroke(b[0], fill, b[1]) if b.size() == 2 else _ell(b[0], b[1], b[2], b[3], fill, 0)
-	return s
-
+# ---------- desenho ----------
 
 ## Desenho centrado em x = 0. half e top: alcance do traço; sw × sh: caixa de colisão (0 = enfeite).
 static func _made(svg: String, half: float, top: float, sw: float, sh: float) -> Dictionary:
