@@ -76,7 +76,7 @@ export function mountProps(root: HTMLElement, opts: PropsOptions): void {
     </div>
     <div class="row" id="p-looks" role="group"></div>
     <p class="muted" id="p-tip"></p>
-    <div class="prop-view"><div id="p-view" role="img"></div></div>
+    <div class="prop-view"><div class="prop-stage" id="p-view" role="img"></div></div>
     <div class="row">
       <button id="p-copy" data-s="copy"></button>
       <button id="p-download" data-s="download"></button>

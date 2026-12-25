@@ -9,7 +9,8 @@ Os objetos ficam no mundo do jogo e o personagem interage com eles. As árvores 
 | Caminho | O que é |
 |---|---|
 | `packages/core/src/prop.ts` | Gerador em TS (implementação de referência). |
-| `godot/addons/palito/core/palito_prop_renderer.gd` | Port 1:1 em GDScript (`PalitoPropRenderer`). |
+| `packages/core/src/draw.ts` | Primitivas de texto SVG, comuns a objetos e criaturas (`CREATURES.md`). |
+| `godot/addons/palito/core/palito_prop_renderer.gd` | Port 1:1 em GDScript (`PalitoPropRenderer`). As primitivas estão em `palito_draw.gd`. |
 | `godot/addons/palito/nodes/palito_prop.gd` | Nó `PalitoProp`. |
 | `schemas/prop.schema.json` | Schema do `prop.json`. |
 

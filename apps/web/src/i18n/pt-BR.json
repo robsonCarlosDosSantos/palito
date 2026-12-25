@@ -28,6 +28,7 @@
   "look.tip": "No Godot: no PalitoCharacter, pixel_size = 2{colors} e target_height = 178. O character.json é o mesmo.",
   "look.sceneTip": "No Godot: pixel_size = 2{colors} no PalitoStage e nos personagens. O stage.json é o mesmo.",
   "look.propTip": "No Godot: pixel_size = 2{colors} no PalitoProp e nos personagens. O prop.json é o mesmo.",
+  "look.creatureTip": "No Godot: pixel_size = 2{colors} no PalitoCreature e nos personagens. O creature.json é o mesmo.",
   "actions.name": "Nome do personagem",
   "actions.save": "Salvar no elenco",
   "actions.saved": "Salvo!",
@@ -129,5 +130,18 @@
   "prop.view": "Prévia: {name} ao lado do personagem",
   "prop.copy": "Copiar prop.json",
   "prop.download": "Baixar prop.json",
-  "prop.copied": "prop.json copiado."
+  "prop.copied": "prop.json copiado.",
+  "creature.nav": "Criaturas",
+  "creature.title": "Criaturas",
+  "creature.hint": "Inimigos e bichos já animados: escolha o tipo e uma semente. A mesma semente sempre gera a mesma criatura, na escala dos personagens. O jogo só precisa do creature.json: o nó PalitoCreature desenha e anima.",
+  "creature.seed": "Semente da criatura",
+  "creature.shuffle": "Sortear criaturas",
+  "creature.body": "Mostrar corpo",
+  "creature.acts": "Animação da criatura",
+  "creature.pause": "Congelar",
+  "creature.play": "Animar",
+  "creature.view": "Prévia: {name} ao lado do personagem",
+  "creature.copy": "Copiar creature.json",
+  "creature.download": "Baixar creature.json",
+  "creature.copied": "creature.json copiado."
 }

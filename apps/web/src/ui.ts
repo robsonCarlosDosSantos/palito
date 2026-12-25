@@ -1,6 +1,7 @@
 // Interface do criador: palco animado, painel de peças, elenco e exportação. TS puro, sem framework.
 import { mountAuthoring } from "./authoring.ts";
 import { stages } from "./catalog.ts";
+import { mountCreatures } from "./creatures.ts";
 import { mountProps } from "./props.ts";
 import { mountStages } from "./stages.ts";
 import {
@@ -141,7 +142,7 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   root.innerHTML = `
   <header class="band"><div class="wrap">
     <div><h1 data-i18n="app.title"></h1><p data-i18n="app.subtitle"></p></div>
-    <nav class="row"><a href="#cenarios" class="ghost" data-i18n="scene.nav"></a><a href="#objetos" class="ghost" data-i18n="prop.nav"></a><a href="#autoria" class="ghost" data-i18n="author.nav"></a><button id="lang" class="ghost"></button></nav>
+    <nav class="row"><a href="#cenarios" class="ghost" data-i18n="scene.nav"></a><a href="#objetos" class="ghost" data-i18n="prop.nav"></a><a href="#criaturas" class="ghost" data-i18n="creature.nav"></a><a href="#autoria" class="ghost" data-i18n="author.nav"></a><button id="lang" class="ghost"></button></nav>
   </div></header>
   <main class="wrap studio">
     <section class="stagecol">
@@ -199,6 +200,7 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   </div></section>
   <section class="scenes" id="cenarios"></section>
   <section class="scenes" id="objetos"></section>
+  <section class="scenes" id="criaturas"></section>
   <section class="authoring" id="autoria"></section>`;
 
   const $ = <T extends HTMLElement = HTMLElement>(id: string): T =>
@@ -707,6 +709,13 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
   });
 
   mountProps(root.querySelector<HTMLElement>("#objetos")!, {
+    catalog: cat,
+    store,
+    animations: anims,
+    download: (name, data, type) => download(name, data, type),
+  });
+
+  mountCreatures(root.querySelector<HTMLElement>("#criaturas")!, {
     catalog: cat,
     store,
     animations: anims,

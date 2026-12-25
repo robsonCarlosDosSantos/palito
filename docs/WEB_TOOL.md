@@ -48,6 +48,12 @@ Ela **não** gera os PNGs finais do jogo, porque o Godot faz o próprio baking. 
 - Prévia do objeto ao lado do personagem atual, na mesma escala e no visual escolhido (vetor ou pixel art). **Mostrar colisão** desenha a caixa dos sólidos.
 - Copiar ou baixar o `prop.json` (`PROPS.md`). A escolha fica no `localStorage` (`palito.prop`).
 
+### Criaturas (`src/creatures.ts`, link "Criaturas" no cabeçalho ou `#criaturas`)
+
+- Grade com os 6 tipos desenhados com a semente atual; semente e **Sortear criaturas**.
+- Prévia animada ao lado do personagem atual, na mesma escala e no visual escolhido, com um botão por animação, **Congelar** e **Mostrar corpo**. Só anima com a prévia na tela; com "reduzir movimento" no sistema, começa congelada.
+- Copiar ou baixar o `creature.json` (`CREATURES.md`). A escolha fica no `localStorage` (`palito.creature`).
+
 ### Autoria de peças (`src/authoring.ts`, link "Autoria de peças" no cabeçalho ou `#autoria`)
 
 - Entrada: arrastar a pasta da peça (ou `def.json` + `.svg`), "Escolher pasta", "Escolher arquivos" ou, onde existe a File System Access API (Chrome, Edge), **"Abrir pasta e acompanhar mudanças"**: a pasta é relida a cada segundo e a tela se atualiza ao salvar no Inkscape ou no Figma. Só `def.json` e `.svg` são lidos; nada é enviado para fora.

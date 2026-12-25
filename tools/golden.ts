@@ -1,5 +1,5 @@
 // Goldens do renderizador TS: tests/golden/<personagem>/<animação>_<quadro>.svg (quadros 0, 2, 4, 6
-// que existam na animação), stages/ (camadas dos cenários), props/ (objetos) e pixel/ (conversão para
+// que existam na animação), stages/ (camadas dos cenários), props/ (objetos), creatures/ (criaturas) e pixel/ (conversão para
 // pixel art).
 // Uso: npm run golden:check   (compara texto ou pixels exatos; sai com 1 se algo mudou)
 //      npm run golden:update  (reescreve, lista os arquivos e gera tests/golden/_diff.html)
@@ -8,6 +8,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
 import {
+  actTime,
+  CREATURE_ACTS,
+  CREATURE_KINDS,
+  drawCreature,
   drawProp,
   fmt,
   frameCount,
@@ -78,6 +82,34 @@ export function propGoldenEntries(): { file: string; svg: string }[] {
     const [w, h] = [cols * cw, Math.ceil(GOLDEN_PROP_SEEDS / cols) * ch + 20];
     return {
       file: `props/${id}.svg`,
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">\n${lines.join("\n")}\n</svg>\n`,
+    };
+  });
+}
+
+/** Criaturas por tipo: as sementes 1 a 16, uma por linha, com um quadro de cada animação por coluna. */
+export const GOLDEN_CREATURE_SEEDS = 16;
+
+/** tests/golden/creatures/<tipo>.svg: cada quadro é uma linha, com o corpo no id do grupo. */
+export function creatureGoldenEntries(): { file: string; svg: string }[] {
+  return CREATURE_KINDS.map(({ id, board }) => {
+    const lines: string[] = [];
+    for (let seed = 1; seed <= GOLDEN_CREATURE_SEEDS; seed++)
+      CREATURE_ACTS.forEach((act, col) => {
+        // um quadro diferente por semente: juntas, elas passam por todos
+        const d = drawCreature(
+          { format: "palito.creature/1", kind: id, seed },
+          act.id,
+          actTime(act, (seed - 1) % act.frames),
+        );
+        const at = `${col * board[2] - board[0]} ${(seed - 1) * board[3] - board[1]}`;
+        lines.push(
+          `<g transform="translate(${at})" id="${d.body.map(fmt).join(" ")}">${d.svg}</g>`,
+        );
+      });
+    const [w, h] = [CREATURE_ACTS.length * board[2], GOLDEN_CREATURE_SEEDS * board[3]];
+    return {
+      file: `creatures/${id}.svg`,
       svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">\n${lines.join("\n")}\n</svg>\n`,
     };
   });
@@ -268,12 +300,15 @@ function main(): void {
     readFileSync(join(ROOT, "assets/dist/stages.json"), "utf8"),
   ) as StageCatalog;
   const entries: Golden[] = [
-    ...[...goldenEntries(cat), ...stageGoldenEntries(stages), ...propGoldenEntries()].map(
-      ({ file, svg }) => ({
-        file,
-        data: Buffer.from(svg),
-      }),
-    ),
+    ...[
+      ...goldenEntries(cat),
+      ...stageGoldenEntries(stages),
+      ...propGoldenEntries(),
+      ...creatureGoldenEntries(),
+    ].map(({ file, svg }) => ({
+      file,
+      data: Buffer.from(svg),
+    })),
     ...pixelGoldenEntries(cat, stages, mode === "--update"),
   ];
   for (const { file, data } of entries) {

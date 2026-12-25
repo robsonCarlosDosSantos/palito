@@ -29,15 +29,17 @@ Cenários seguem o mesmo caminho em paralelo (`STAGES.md`): `assets/src/stages/*
 
 Objetos de cenário (`PROPS.md`) não têm arquivo de arte: `drawProp` (TS) ≡ `PalitoPropRenderer` (GDScript) desenha a partir do tipo e da semente. A web exporta `prop.json` e o nó `PalitoProp` rasteriza e cria a colisão.
 
+Criaturas (`CREATURES.md`) seguem o mesmo caminho, com animação: `drawCreature` (TS) ≡ `PalitoCreatureRenderer` (GDScript). A web exporta `creature.json` e o nó `PalitoCreature` gera a folha de quadros.
+
 O visual em **pixel art** (`PIXEL_ART.md`) é um passo a mais depois do raster, igual nos dois lados: `pixelArt` (TS) ≡ `PalitoPixel` (GDScript). É uma escolha do jogo e não entra nos JSONs.
 
 ## Pacotes e pastas
 
 | Caminho | Responsabilidade | Depende de |
 |---|---|---|
-| `packages/core` | Tipos, matemática do esqueleto, interpolação de animação, `renderCharacter()`, `renderSheet()`, os geradores de cenários (`stage.ts`) e de objetos (`prop.ts`) e a conversão para pixel art (`pixel.ts`). Puro, sem DOM. | nada |
+| `packages/core` | Tipos, matemática do esqueleto, interpolação de animação, `renderCharacter()`, `renderSheet()`, os geradores de cenários (`stage.ts`), de objetos (`prop.ts`) e de criaturas (`creature.ts`) e a conversão para pixel art (`pixel.ts`). Puro, sem DOM. | nada |
 | `packages/validate` | Sanitizador de SVG, validação dos schemas e montagem de uma peça (`buildAsset`). Sem `fs`: o mesmo código roda no build e no navegador. | `core`, `schemas` |
-| `apps/web` | Interface do criador, prévia animada, biblioteca de peças, exportação, cenários, objetos, modo de autoria de peças. | `core`, `validate`, `catalog.json` |
+| `apps/web` | Interface do criador, prévia animada, biblioteca de peças, exportação, cenários, objetos, criaturas, modo de autoria de peças. | `core`, `validate`, `catalog.json` |
 | `assets/src` | Fonte das peças, animações e temas de cenário (`stages/`). Uma pasta por peça. | — |
 | `tools/` | `build-catalog.ts`, `sync-godot.ts`, `golden.ts`, `make-templates.ts`, scripts do Godot. Rodam em Node 22+. `tools/templates/` tem os templates de peça. | `core`, `validate` |
 | `schemas/` | JSON Schema 2020-12: `asset.schema.json`, `animation.schema.json`, `character.schema.json`, `catalog.schema.json`, `stage_theme.schema.json`, `stage.schema.json`, `prop.schema.json`. | — |

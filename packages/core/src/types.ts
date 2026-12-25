@@ -179,3 +179,12 @@ export interface Stage {
   time: string;
   seed: number;
 }
+
+// Criaturas (docs/CREATURES.md)
+
+/** creature.json: só o tipo e a semente. */
+export interface Creature {
+  format: "palito.creature/1";
+  kind: string;
+  seed: number;
+}
