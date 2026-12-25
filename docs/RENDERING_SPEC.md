@@ -165,7 +165,7 @@ Uma camada é pulada se a camada ou a peça tiver `hidden_by` com alguma tag pre
 
 `limb(name)` é o resultado de `limb()` para `arm_near`, `arm_far`, `leg_near` ou `leg_far` com a pose atual.
 
-**`svg`:** cole o fragmento de `views[view]` com os tokens trocados.
+**`svg`:** cole o fragmento de `views[view]` com os tokens trocados. Na vista lateral, com `pose.bob` ≥ 30 (`LOW_BOB`, antes da escala do corpo) e se a camada tiver `views.low`, use esse no lugar do `side`; vale também para `fits`.
 
 **`sleeve`** (`limb`, `length`, `width`, `cuff?`):
 

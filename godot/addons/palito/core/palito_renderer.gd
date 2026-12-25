@@ -110,6 +110,10 @@ static func _fill_tokens(fragment: String, k: Dictionary) -> String:
 	return fragment.replace("{{color}}", k.color).replace("{{detail}}", k.detail).replace("{{light}}", k.light).replace("{{skin}}", k.skin).replace("{{ink}}", PalitoMath.INK)
 
 
+## A partir deste bob o corpo está perto do chão: vale o desenho "low" das peças compridas.
+const LOW_BOB := 30.0
+
+
 ## Desenho da vista. Sem arte de frente, vale a lateral (rostos, itens e quase todos os chapéus).
 static func _art_view(views: Dictionary, view: String) -> String:
 	return "side" if view == "front" and not views.has(view) else view
@@ -121,7 +125,8 @@ static func _render_layer(layer: Dictionary, view: String, k: Dictionary, limbs:
 	var fit: Dictionary = layer.get("fits", {}).get(body, {})
 	match String(layer.type):
 		"svg":
-			var v := _art_view(layer.views, view)
+			var low: bool = view == "side" and pose.bob >= LOW_BOB and layer.views.has("low")
+			var v := "low" if low else _art_view(layer.views, view)
 			var frag: String = fit.get(v, layer.views.get(v, ""))
 			return _fill_tokens(frag, k) if frag != "" else ""
 		"sleeve":

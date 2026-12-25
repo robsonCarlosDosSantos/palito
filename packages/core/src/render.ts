@@ -176,6 +176,9 @@ function fillTokens(fragment: string, k: SlotColors): string {
     .join(INK);
 }
 
+/** A partir deste `bob` o corpo está perto do chão: vale o desenho `low` das peças compridas. */
+const LOW_BOB = 30;
+
 /** Desenho da vista. Sem arte de frente, vale a lateral (rostos, itens e quase todos os chapéus). */
 function artView(views: Partial<Record<View, string>>, view: View): View {
   return views[view] === undefined && view === "front" ? "side" : view;
@@ -196,7 +199,8 @@ function renderLayer(
   const extra = "limb" in layer ? shape.limbWidth[layer.limb.startsWith("arm") ? 0 : 1] : 0;
   switch (layer.type) {
     case "svg": {
-      const v = artView(layer.views, view);
+      const low = view === "side" && pose.bob >= LOW_BOB && layer.views.low !== undefined;
+      const v = low ? "low" : artView(layer.views, view);
       const frag = layer.fits?.[body]?.[v] ?? layer.views[v];
       return frag ? fillTokens(frag, k) : "";
     }
