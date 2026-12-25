@@ -62,6 +62,32 @@
         }
       }
     },
+    "color_sets": {
+      "type": "object",
+      "description": "Conjuntos de cores prontos (assets/src/color_sets.json).",
+      "propertyNames": { "$ref": "urn:palito:schema:asset#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name", "colors"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "$ref": "urn:palito:schema:asset#/$defs/localized_name" },
+          "colors": {
+            "type": "object",
+            "required": ["hat", "top", "bottom", "shoes", "item", "accessory"],
+            "additionalProperties": false,
+            "properties": {
+              "hat": { "$ref": "urn:palito:schema:asset#/$defs/color" },
+              "top": { "$ref": "urn:palito:schema:asset#/$defs/color" },
+              "bottom": { "$ref": "urn:palito:schema:asset#/$defs/color" },
+              "shoes": { "$ref": "urn:palito:schema:asset#/$defs/color" },
+              "item": { "$ref": "urn:palito:schema:asset#/$defs/color" },
+              "accessory": { "$ref": "urn:palito:schema:asset#/$defs/color" }
+            }
+          }
+        }
+      }
+    },
     "slots": {
       "type": "array",
       "description": "Opcional: ordem de desenho, só informativa. A fonte de verdade é docs/RENDERING_SPEC.md §5.",

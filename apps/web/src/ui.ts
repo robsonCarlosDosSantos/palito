@@ -28,7 +28,9 @@ import {
   setColor,
   setPart,
   skinPalette,
+  applyColorSet,
   bodiesOf,
+  hasColorSet,
   setBody,
   toCharacterJson,
   toggleAccessory,
@@ -59,6 +61,7 @@ const TABS: Tab[] = [
   "shoes",
   "item",
   "accessory",
+  "colors",
   "skin",
 ];
 /** Recorte da miniatura de cada aba (viewBox). */
@@ -73,6 +76,7 @@ const THUMB_VB: Record<Tab, string> = {
   shoes: "50 250 100 66",
   item: "85 140 110 110",
   accessory: "20 30 160 220",
+  colors: "-10 -44 220 360",
   skin: "-10 -40 220 356",
 };
 /** O recorte acompanha a parte do corpo: a cabeça ou o quadril. */
@@ -407,7 +411,9 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
         ? t("panel.skin")
         : tab === "accessory"
           ? t("panel.accessories")
-          : t("panel.model");
+          : tab === "colors"
+            ? t("panel.colorSets")
+            : t("panel.model");
 
     const shape = bodyShape(cat, ch);
     const hipY = shape.hip[1] - 212;
@@ -417,6 +423,13 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
         .map(
           (id) =>
             `<button class="opt" data-body="${id}" aria-pressed="${ch.body === id}">${thumb(setBody(ch, id), THUMB_VB.body)}<span>${esc(localName(cat.bodies[id]!.name, id))}</span></button>`,
+        )
+        .join("");
+    } else if (tab === "colors") {
+      opts = Object.entries(cat.color_sets ?? {})
+        .map(
+          ([id, set]) =>
+            `<button class="opt" data-colors="${id}" aria-pressed="${hasColorSet(cat, ch, id)}">${thumb(applyColorSet(cat, ch, id), THUMB_VB.colors)}<span>${esc(localName(set.name, id))}</span></button>`,
         )
         .join("");
     } else if (tab === "accessory") {
@@ -465,7 +478,7 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
     // cores
     let current: string | undefined;
     if (tab === "skin") current = ch.skin;
-    else if (tab === "body") current = undefined;
+    else if (tab === "body" || tab === "colors") current = undefined;
     else if (tab === "accessory") current = colorableAcc.find((a) => a.id === target)?.color;
     else {
       const p = ch.parts[tab];
@@ -654,6 +667,7 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
     if (!b) return;
     const { character: ch, tab } = store.state;
     if (b.dataset.body) store.edit(setBody(ch, b.dataset.body));
+    else if (b.dataset.colors) store.edit(applyColorSet(cat, ch, b.dataset.colors));
     else if (b.dataset.acc) {
       const next = toggleAccessory(cat, ch, b.dataset.acc);
       const added = next.parts.accessories?.find((a) => a.id === b.dataset.acc);
@@ -663,6 +677,7 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
       b.dataset.part !== undefined &&
       tab !== "skin" &&
       tab !== "body" &&
+      tab !== "colors" &&
       tab !== "accessory"
     ) {
       store.edit(setPart(cat, ch, tab, b.dataset.part || null));

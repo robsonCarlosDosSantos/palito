@@ -101,6 +101,14 @@ export interface Credit {
   notes?: string;
 }
 
+/** O que um conjunto de cores pinta; pele, tipo, cabelo e rosto ficam como estão. */
+export type ColorSetCategory = "hat" | "top" | "bottom" | "shoes" | "item" | "accessory";
+
+export interface ColorSet {
+  name: Record<string, string>;
+  colors: Record<ColorSetCategory, string>;
+}
+
 export interface Catalog {
   format: "palito.catalog/1";
   version: string;
@@ -108,6 +116,8 @@ export interface Catalog {
   renderer: number;
   bodies: Record<string, Body>;
   palettes: Record<string, string[]>;
+  /** Conjuntos de cores prontos, na ordem das telas. */
+  color_sets?: Record<string, ColorSet>;
   slots?: string[];
   assets: Record<string, CatalogAsset>;
   animations: Partial<Record<View, Record<string, Animation>>>;

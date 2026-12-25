@@ -7,7 +7,7 @@ const SAVE_DIR := "user://characters/"
 const PREVIEW_HEIGHT := 420
 const TABS: Array[Array] = [
 	["species", "Tipo"], ["body", "Corpo"], ["hair", "Cabelo"], ["hat", "Chapéu"], ["face", "Rosto"], ["top", "Blusa"],
-	["bottom", "Calça"], ["shoes", "Sapatos"], ["item", "Na mão"], ["accessory", "Extras"], ["skin", "Pele"],
+	["bottom", "Calça"], ["shoes", "Sapatos"], ["item", "Na mão"], ["accessory", "Extras"], ["colors", "Cores"], ["skin", "Pele"],
 ]
 const INK := Color("#1d1d22")
 const PAPER := Color("#f6f3ec")
@@ -85,6 +85,10 @@ static func make_theme() -> Theme:
 	th.set_stylebox("tab_hovered", "TabBar", box.call(hover, 2, false))
 	th.set_stylebox("tab_selected", "TabBar", box.call(yellow, 3, false))
 	th.set_stylebox("tab_focus", "TabBar", focus)
+	for state in ["tab_unselected", "tab_hovered", "tab_selected"]:  # as 12 abas cabem numa linha
+		var tab_box := th.get_stylebox(state, "TabBar")
+		tab_box.content_margin_left = 7
+		tab_box.content_margin_right = 7
 	th.set_color("font_selected_color", "TabBar", INK)
 	th.set_color("font_unselected_color", "TabBar", INK)
 	th.set_color("font_color", "LineEdit", INK)
@@ -211,6 +215,10 @@ func _refresh() -> void:
 		_color_label.text = ""
 		for id in PalitoCharacterData.bodies_of(catalog):
 			_add_option(str(catalog.bodies[id].name["pt-BR"]), data.body == id, func() -> void: data.body = id)
+	elif cat == "colors":
+		_color_label.text = ""
+		for id in PalitoCharacterData.color_sets_of(catalog):
+			_add_option(str(catalog.color_sets[id].name["pt-BR"]), data.has_color_set(catalog, id), func() -> void: data.apply_color_set(catalog, id))
 	elif cat == "accessory":
 		for id in PalitoCharacterData.assets_of(catalog, "accessory"):
 			_add_option(_label_of(id), data.has_accessory(id), func() -> void:

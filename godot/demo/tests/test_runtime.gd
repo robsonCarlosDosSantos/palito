@@ -65,6 +65,11 @@ func run() -> Dictionary:
 	ed.set_color("skin", "#8a5a3b")
 	_check(PalitoCharacterData.color_hex(ed.skin) == "#8a5a3b", "cor da pele")
 	_check(not ed.to_dict().parts.has("species"), "sem tipo, o JSON não ganha chave nova")
+	ed.set_part(cat, "top", "ribs")  # sem cor própria: o conjunto não mexe
+	var hair_color: Variant = ed.parts.hair.duplicate() if ed.parts.get("hair") is Dictionary else null
+	ed.apply_color_set(cat, "team_blue")
+	_check(ed.to_dict().parts.shoes.color == cat.color_sets.team_blue.colors.shoes and not ed.to_dict().parts.top.has("color") and ed.parts.get("hair") == hair_color, "apply_color_set pinta só as roupas coloríveis")
+	_check(ed.has_color_set(cat, "team_blue") and not ed.has_color_set(cat, "ocean") and ed.validate(cat).is_empty(), "has_color_set reconhece o conjunto")
 	ed.set_part(cat, "species", "cat")
 	_check(ed.to_dict().parts.species == {"id": "cat", "color": "#f7a8b8"}, "set_part liga o tipo")
 	_check(ed.skin_palette(cat).has("#ff9f4a") and not leo.skin_palette(cat).has("#ff9f4a"), "tons do conjunto só com ele em uso")

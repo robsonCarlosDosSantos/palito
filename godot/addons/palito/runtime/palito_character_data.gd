@@ -189,6 +189,42 @@ func set_color(category: String, color: String) -> void:
 		parts[category]["color"] = color.to_lower()
 
 
+## Ids dos conjuntos de cores prontos, na ordem do catálogo.
+static func color_sets_of(catalog: Dictionary) -> PackedStringArray:
+	return PackedStringArray((catalog.get("color_sets", {}) as Dictionary).keys())
+
+
+## Pinta roupas, chapéu, item e acessórios com um conjunto pronto ("forest", "team_blue"…).
+## A pele, o tipo, o cabelo e o rosto ficam como estão.
+func apply_color_set(catalog: Dictionary, id: String) -> void:
+	var sets: Dictionary = catalog.get("color_sets", {})
+	if not sets.has(id):
+		push_error('Palito: conjunto de cores desconhecido "%s"' % id)
+		return
+	var colors: Dictionary = sets[id].colors
+	for c: String in ["hat", "top", "bottom", "shoes", "item"]:
+		_paint(catalog, parts.get(c), colors[c])
+	for a: Variant in parts.get("accessories", []):
+		_paint(catalog, a, colors.accessory)
+
+
+static func _paint(catalog: Dictionary, part: Variant, color: String) -> void:
+	if part is Dictionary and PalitoRenderer.find_asset(catalog, str(part.id)).get("colorable", false):
+		part["color"] = color
+
+
+## O personagem já está com as cores do conjunto? Sem nada para pintar, nunca está.
+func has_color_set(catalog: Dictionary, id: String) -> bool:
+	var list: Array = (parts.get("accessories", []) as Array).duplicate()
+	for c: String in ["hat", "top", "bottom", "shoes", "item"]:
+		list.append(parts.get(c))
+	if not list.any(func(p: Variant) -> bool: return p is Dictionary and PalitoRenderer.find_asset(catalog, str(p.id)).get("colorable", false)):
+		return false
+	var painted: PalitoCharacterData = from_dict(to_dict())
+	painted.apply_color_set(catalog, id)
+	return painted.canonical_json() == canonical_json()
+
+
 func has_accessory(id: String) -> bool:
 	for a in parts.get("accessories", []):
 		if a.id == id:
@@ -224,7 +260,8 @@ func set_accessory_color(id: String, color: String) -> void:
 			a.color = color.to_lower()
 
 
-## Personagem sorteado com as peças e paletas do catálogo. Um em cada quatro é de um conjunto kind_*
+## Personagem sorteado com as peças e paletas do catálogo. Metade usa um conjunto de
+## cores pronto. Um em cada quatro é de um conjunto kind_*
 ## (robô, gato…); os demais não usam peças de conjunto.
 static func random(catalog: Dictionary, rng: RandomNumberGenerator) -> PalitoCharacterData:
 	var cols: Array = catalog.get("palettes", {}).get("general", ["#1d1d22"])
@@ -248,7 +285,8 @@ static func random(catalog: Dictionary, rng: RandomNumberGenerator) -> PalitoCha
 		"shoes": part.call("shoes"),
 		"accessories": [],
 	}
-	if rng.randf() < 0.25:
+	var special := rng.randf() < 0.25
+	if special:
 		var kinds := {}
 		for id: String in catalog.assets:
 			kinds[kind_of(catalog, id)] = true
@@ -272,6 +310,9 @@ static func random(catalog: Dictionary, rng: RandomNumberGenerator) -> PalitoCha
 		d.parts["item"] = part.call("item")
 	if rng.randf() < 0.3:
 		d.body = pick.call(Array(bodies_of(catalog).slice(1)))
+	var sets := Array(color_sets_of(catalog))
+	if not special and not sets.is_empty() and rng.randf() < 0.5:
+		d.apply_color_set(catalog, pick.call(sets))
 	return d
 
 

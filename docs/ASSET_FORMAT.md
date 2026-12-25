@@ -5,6 +5,7 @@
 ```
 assets/src/
 ├─ palettes.json                 # paletas sugeridas (pele, cores gerais)
+├─ color_sets.json               # conjuntos de cores prontos
 ├─ bodies/default.json           # comprimentos de ossos e pontos fixos
 ├─ animations/side/*.json        # ver RIG_AND_ANIMATION.md
 └─ parts/
@@ -57,6 +58,19 @@ Desenhe as peças **só para o corpo padrão**. O build gera as versões dos out
 - Um desenho com `transform` é esticado inteiro, e o contorno estica junto. Prefira coordenadas diretas nesses slots.
 
 Um corpo novo é um arquivo em `assets/src/bodies/<id>.json`: `bones`, `hip`, `torso`, `head`, `limb_width` e `shadow` (`RIG_AND_ANIMATION.md` §Ossos). Todas as peças passam a servir nele; confira se nada sai da prancheta com `tools/test/bodies.test.ts`.
+
+### Conjuntos de cores (`color_sets.json`)
+
+Cada conjunto tem nome e uma cor para `hat`, `top`, `bottom`, `shoes`, `item` e `accessory`; o build falha se faltar alguma. Aplicar um conjunto só troca a cor das peças coloríveis já equipadas: pele, tipo, cabelo e rosto ficam. O `character.json` guarda as cores, não o nome do conjunto, então o formato não muda e dá para ajustar cada cor depois.
+
+```json
+"team_blue": {
+  "name": { "pt-BR": "Time azul", "en": "Blue team" },
+  "colors": { "hat": "#3f6fa8", "top": "#3f6fa8", "bottom": "#ffffff", "shoes": "#1d1d22", "item": "#3f6fa8", "accessory": "#3f6fa8" }
+}
+```
+
+Atuais: `forest`, `ocean`, `fire`, `ice`, `candy`, `desert`, `night`, `royal`, `team_red` e `team_blue`. A ordem do arquivo é a das telas. Evite calça em `#1d1d22`: é a cor do contorno, e as duas pernas viram uma só.
 
 ## `def.json`
 
@@ -189,6 +203,7 @@ Use **as variantes laterais** (`sfront`, `sback` e `sd` no protótipo; `S_T` e `
   "renderer": 1,
   "bodies": { "default": { … } },
   "palettes": { "skin": ["#ffffff", …], "general": [ … ] },
+  "color_sets": { "forest": { "name": { … }, "colors": { … } }, … },
   "assets": {
     "spiky": { "category": "hair", "colorable": true, "default_color": "#1d1d22", "tags": [],
       "layers": [ { "slot": "hair_front", "type": "svg", "hidden_by": ["covers_top"],

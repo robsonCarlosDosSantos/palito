@@ -7,9 +7,11 @@ import { renderSvg, sampleFrame, type Catalog, type Character } from "@palito/co
 import { createValidators } from "../../../tools/schemas.ts";
 import { buildCatalog } from "../../../tools/build-catalog.ts";
 import {
+  applyColorSet,
   bodiesOf,
   decodeShare,
   encodeShare,
+  hasColorSet,
   kindOf,
   randomCharacter,
   setBody,
@@ -89,6 +91,24 @@ describe("exportação do character.json", () => {
     expect(skinPalette(cat, leo)).toEqual(cat.palettes.skin);
     ch = setPart(cat, ch, "species", null);
     expect(toCharacterJson(ch)).toEqual(toCharacterJson(leo));
+  });
+
+  it("conjuntos de cores: pintam as roupas e deixam pele, cabelo e rosto", () => {
+    const sets = Object.keys(cat.color_sets!);
+    expect(sets.length).toBeGreaterThan(5);
+    for (const f of fixtures) {
+      const ch = load(f);
+      for (const id of sets) {
+        const next = applyColorSet(cat, ch, id);
+        expect(v.character(toCharacterJson(next)).errors).toEqual([]);
+        expect(hasColorSet(cat, next, id)).toBe(f !== "esqueleto.json"); // nada para pintar
+        expect(next.skin).toBe(ch.skin);
+        for (const c of ["species", "hair", "face"] as const)
+          expect(next.parts[c]).toEqual(ch.parts[c]);
+        for (const c of SINGLE_CATEGORIES) expect(next.parts[c]?.id).toBe(ch.parts[c]?.id);
+      }
+    }
+    expect(() => applyColorSet(cat, load("leo.json"), "nope")).toThrow();
   });
 
   it("corpo: troca e volta sem mexer no resto", () => {

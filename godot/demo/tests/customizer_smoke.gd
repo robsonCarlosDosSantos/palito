@@ -73,6 +73,16 @@ func _run() -> void:
 		fails.append("opção Cartola não encontrada")
 	c._colors.get_child(9).pressed.emit()  # 10ª cor da paleta
 	await process_frame
+	_open_tab(c, "colors")
+	await process_frame
+	if not _press(c, "Oceano") or not c.data.has_color_set(PalitoLibrary.catalog(), "ocean"):
+		fails.append("conjunto Oceano não funcionou")
+	await _wait_baked(c)
+	await _shot(4)
+	_open_tab(c, "hat")
+	await process_frame
+	c._colors.get_child(9).pressed.emit()  # o ajuste fino vale por cima do conjunto
+	await process_frame
 	_open_tab(c, "accessory")
 	await process_frame
 	_press(c, "Mochila")
