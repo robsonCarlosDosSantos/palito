@@ -136,6 +136,15 @@ func standing_height() -> float:
 	return (264.0 - head_y) * target_height / 356.0
 
 
+## O mesmo que standing_height(), com o personagem agachado (animação crouch).
+func crouching_height() -> float:
+	if character == null:
+		return standing_height()
+	var drop: float = Palito.catalog.animations.side.crouch["keys"][0].bob
+	drop *= PalitoRenderer.body_shape(Palito.catalog, character.to_dict()).bob
+	return standing_height() - drop * target_height / 356.0
+
+
 ## A mão da frente no quadro atual, no espaço deste nó: leva um ponto do desenho do item (origem no punho,
 ## +x ao longo do antebraço na vista lateral) para cá. A ponta de uma pistola: to_global(hand_transform() * Vector2(30, -10)).
 func hand_transform() -> Transform2D:

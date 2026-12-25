@@ -4,7 +4,7 @@
   "view": "side",
   "name_pt": "Socando",
   "loop": true,
-  "duration": 1.05,
+  "duration": 0.4,
   "frames": 8,
   "interpolation": "smooth",
   "sway": {

@@ -17,6 +17,8 @@
   "anim.jump_up": "Jump (up)",
   "anim.jump_fall": "Jump (fall)",
   "anim.land": "Land",
+  "anim.crouch": "Crouching",
+  "anim.sweep": "Leg sweep",
   "view.label": "View",
   "view.side": "Side",
   "view.front": "Front",

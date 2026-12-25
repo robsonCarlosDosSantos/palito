@@ -336,7 +336,7 @@
         "fits": false,
         "views": {
           "minProperties": 1,
-          "propertyNames": { "$ref": "#/$defs/view" },
+          "propertyNames": { "enum": ["side", "front", "low"] },
           "additionalProperties": { "type": "string", "pattern": "^[a-z0-9_]+\\.svg$" }
         }
       }

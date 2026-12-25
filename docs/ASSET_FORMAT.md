@@ -143,6 +143,10 @@ Usada em diálogos e cutscenes (`RENDERING_SPEC.md` §Vista `front`). Sem `views
 - Mangas, calças e pés são procedurais: não precisam de nada.
 - O build ajusta a arte frontal aos tipos de corpo, como na lateral (`fits`).
 
+### Perto do chão (`views.low`)
+
+Peças que passam do quadril (vestido, saia) atravessariam o chão quando o personagem agacha. A camada `svg` pode trazer um terceiro desenho, `low.svg`, usado só na vista lateral quando `bob` ≥ 30 (`crouch` e `sweep`). Desenhe a barra até y = 230, assentada sobre as coxas, que ficam à frente. Sem `low`, vale o `side`.
+
 ### Peças que balançam (`chain`)
 
 A capa (`cape`) e o cabelo **Solto** (`loose`) não têm desenho para a parte que voa: só medidas em `shape`, e o renderizador desenha o pano conforme o `sway` da animação (`RIG_AND_ANIMATION.md` §Balanço). Para criar outra:

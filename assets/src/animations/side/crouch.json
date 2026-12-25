@@ -1,0 +1,108 @@
+{
+  "format": "palito.animation/1",
+  "id": "crouch",
+  "view": "side",
+  "name_pt": "Agachado",
+  "loop": true,
+  "duration": 1.6,
+  "frames": 4,
+  "interpolation": "smooth",
+  "sway": {
+    "angle": 16,
+    "swing": 4
+  },
+  "keys": [
+    {
+      "t": 0.0,
+      "bob": 50.0,
+      "tilt": -3.0,
+      "lean": 6,
+      "shadow": 1,
+      "arm_near": [
+        20.0,
+        44
+      ],
+      "arm_far": [
+        30.0,
+        40
+      ],
+      "leg_near": [
+        80.5,
+        -133.29
+      ],
+      "leg_far": [
+        47.9,
+        -130.81
+      ]
+    },
+    {
+      "t": 0.25,
+      "bob": 51.2,
+      "tilt": -2.0,
+      "lean": 6,
+      "shadow": 1,
+      "arm_near": [
+        22.0,
+        44
+      ],
+      "arm_far": [
+        28.0,
+        40
+      ],
+      "leg_near": [
+        81.94,
+        -135.08
+      ],
+      "leg_far": [
+        48.15,
+        -132.53
+      ]
+    },
+    {
+      "t": 0.5,
+      "bob": 50.0,
+      "tilt": -3.0,
+      "lean": 6,
+      "shadow": 1,
+      "arm_near": [
+        20.0,
+        44
+      ],
+      "arm_far": [
+        30.0,
+        40
+      ],
+      "leg_near": [
+        80.5,
+        -133.29
+      ],
+      "leg_far": [
+        47.9,
+        -130.81
+      ]
+    },
+    {
+      "t": 0.75,
+      "bob": 48.8,
+      "tilt": -4.0,
+      "lean": 6,
+      "shadow": 1,
+      "arm_near": [
+        18.0,
+        44
+      ],
+      "arm_far": [
+        32.0,
+        40
+      ],
+      "leg_near": [
+        79.08,
+        -131.49
+      ],
+      "leg_far": [
+        47.6,
+        -129.07
+      ]
+    }
+  ]
+}

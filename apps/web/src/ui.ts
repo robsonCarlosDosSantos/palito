@@ -91,6 +91,8 @@ const ANIM_ORDER = [
   "jump_up",
   "jump_fall",
   "land",
+  "crouch",
+  "sweep",
   "punch",
   "attack_sword",
   "shoot",

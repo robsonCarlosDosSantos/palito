@@ -11,10 +11,11 @@ describe("animation.schema.json", () => {
   const dir = "assets/src/animations/side/";
   const files = readdirSync(root + dir).filter((f) => f.endsWith(".json"));
 
-  it("encontra as 11 animações laterais", () => {
+  it("encontra as 13 animações laterais", () => {
     expect(files.sort()).toEqual(
       [
         "attack_sword",
+        "crouch",
         "idle",
         "jump",
         "jump_fall",
@@ -23,6 +24,7 @@ describe("animation.schema.json", () => {
         "punch",
         "run",
         "shoot",
+        "sweep",
         "walk",
         "wave",
       ].map((n) => `${n}.json`),

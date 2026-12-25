@@ -13,7 +13,8 @@
       "type": "svg",
       "views": {
         "side": "side.svg",
-        "front": "front.svg"
+        "front": "front.svg",
+        "low": "low.svg"
       }
     }
   ],
@@ -39,6 +40,17 @@
       ],
       "urls": [],
       "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    },
+    {
+      "file": "low.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Peça assentada no chão, para as poses agachadas."
     }
   ]
 }

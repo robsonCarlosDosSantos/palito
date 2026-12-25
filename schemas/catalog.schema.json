@@ -280,7 +280,7 @@
         "views": {
           "minProperties": 1,
           "propertyNames": {
-            "$ref": "urn:palito:schema:asset#/$defs/view"
+            "enum": ["side", "front", "low"]
           },
           "additionalProperties": {
             "type": "string",

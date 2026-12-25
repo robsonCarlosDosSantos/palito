@@ -118,7 +118,7 @@ A amostragem põe em `pose.sway` o ângulo dos três segmentos, cada um 0,15 cic
 
 ## Animações iniciais (vista lateral)
 
-Os arquivos em `assets/src/animations/side/` foram **amostrados do protótipo** (8 chaves cada), menos `attack_sword` e `shoot`, feitos depois para os itens. Trate-os como a fonte de verdade.
+Os arquivos em `assets/src/animations/side/` foram **amostrados do protótipo** (8 chaves cada), menos `attack_sword`, `shoot`, `crouch` e `sweep`, feitos depois. Trate-os como a fonte de verdade.
 
 | id | Nome | Duração (s) | Uso no jogo |
 |---|---|---|---|
@@ -126,7 +126,9 @@ Os arquivos em `assets/src/animations/side/` foram **amostrados do protótipo** 
 | `walk` | Andando | 0,90 | velocidade baixa |
 | `run` | Correndo | 0,57 | velocidade alta (`lean` 8) |
 | `jump` | Pulando | 0,63 | no ar (ver nota) |
-| `punch` | Socando | 1,05 | ataque |
+| `crouch` | Agachado | 1,60 | tecla para baixo segurada (4 quadros em ciclo, `bob` 50) |
+| `sweep` | Rasteira | 0,40 | ataque agachado (sem loop, 6 quadros; acerta no 2) |
+| `punch` | Socando | 0,4 | ataque |
 | `attack_sword` | Golpeando | 0,48 | golpe com item de perto (sem loop, 8 quadros; acerta no 4) |
 | `shoot` | Atirando | 0,36 | disparo com item de longe (sem loop, 6 quadros; dispara no 2) |
 | `wave` | Acenando | 0,63 | emote |

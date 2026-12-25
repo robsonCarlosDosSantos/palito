@@ -70,11 +70,11 @@ interface LayerCommon {
   hidden_by?: string[];
 }
 
-/** Versões de um desenho preso ao tronco, por corpo (o build gera): vista ou "waist" → texto. */
-export type Fits = Record<string, Partial<Record<View | "waist", string>>>;
+/** Versões de um desenho preso ao tronco, por corpo (o build gera): vista, "low" ou "waist" → texto. */
+export type Fits = Record<string, Partial<Record<View | "low" | "waist", string>>>;
 
 export type Layer =
-  | (LayerCommon & { type: "svg"; views: Partial<Record<View, string>>; fits?: Fits })
+  | (LayerCommon & { type: "svg"; views: Partial<Record<View | "low", string>>; fits?: Fits })
   | (LayerCommon & { type: "sleeve"; limb: LimbName; length: number; width: number; cuff?: Cuff })
   | (LayerCommon & {
       type: "legwear";

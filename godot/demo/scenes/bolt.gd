@@ -6,6 +6,8 @@ const LIFE := 1.0
 
 var direction := 1
 var color := Color("#ffd23f")
+## Quanto a área que acerta inimigos desce abaixo do tiro, em pixels: sem isto ele passa por cima dos inimigos baixos.
+var drop := 0.0
 
 
 func _ready() -> void:
@@ -16,7 +18,14 @@ func _ready() -> void:
 	shape.radius = 7.0
 	col.shape = shape
 	add_child(col)
-	body_entered.connect(_on_body_entered)
+	if drop > 0.0:
+		var below := CollisionShape2D.new()
+		var box := RectangleShape2D.new()
+		box.size = Vector2(14.0, drop + 7.0)
+		below.shape = box
+		below.position.y = box.size.y / 2.0
+		add_child(below)
+	body_shape_entered.connect(_on_body_shape_entered)
 	get_tree().create_timer(LIFE).timeout.connect(queue_free)
 
 
@@ -29,8 +38,11 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, 5.5, color)
 
 
-func _on_body_entered(body: Node2D) -> void:
-	if body.is_in_group("player"):
+## local_shape: 0 é o tiro; 1, a área abaixo dele, que só vale para inimigos (passa por cima de caixotes).
+func _on_body_shape_entered(_rid: RID, body: Node2D, _body_shape: int, local_shape: int) -> void:
+	if body == null or body.is_in_group("player") or is_queued_for_deletion():
+		return
+	if local_shape == 1 and not body.is_in_group("enemies"):
 		return
 	if body.is_in_group("enemies"):
 		body.defeat()
