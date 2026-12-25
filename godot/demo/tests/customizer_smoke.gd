@@ -55,6 +55,11 @@ func _run() -> void:
 		fails.append("pré-visualização não fez o baking")
 	await _shot(0)
 
+	_open_tab(c, "body")
+	await process_frame
+	if not _press(c, "Criança") or c.data.body != "child":
+		fails.append("opção Criança não funcionou")
+	await process_frame
 	_open_tab(c, "species")
 	await process_frame
 	if not _press(c, "Gato"):

@@ -1,9 +1,33 @@
 {
  "format": "palito.catalog/1",
  "version": "0.1.0",
- "hash": "sha256-1881fe371976d23f9d25a685e9e1bb8780834f5ddffc7ee9f55192749788d966",
+ "hash": "sha256-d3782a5560e9c88768629b27ee9ebb94841eb8d0189e6dad20d8cccbb45bbc98",
  "renderer": 1,
  "bodies": {
+  "child": {
+   "id": "child",
+   "name": {
+    "pt-BR": "Criança",
+    "en": "Child"
+   },
+   "bones": {
+    "arm": [
+     26,
+     24
+    ],
+    "leg": [
+     26,
+     28
+    ]
+   },
+   "hip": 240,
+   "torso": [
+    0.9,
+    0.78
+   ],
+   "shadow": 0.85,
+   "head": 8
+  },
   "default": {
    "id": "default",
    "name": {
@@ -20,6 +44,33 @@
      42
     ]
    }
+  },
+  "stocky": {
+   "id": "stocky",
+   "name": {
+    "pt-BR": "Robusto",
+    "en": "Stocky"
+   },
+   "bones": {
+    "arm": [
+     34,
+     32
+    ],
+    "leg": [
+     40,
+     42
+    ]
+   },
+   "torso": [
+    1.4,
+    1
+   ],
+   "limb_width": [
+    4,
+    4
+   ],
+   "shadow": 1.25,
+   "head": 5
   }
  },
  "palettes": {
@@ -103,6 +154,14 @@
      "type": "svg",
      "views": {
       "side": "<rect x=\"58.0\" y=\"146.0\" width=\"28.0\" height=\"62.0\" rx=\"11.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\"/><path d=\"M60.0 166.0 H84.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"104.0,140.0 97.0,168.0 86.0,184.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"104.0,140.0 97.0,168.0 86.0,184.0\" fill=\"none\" stroke=\"{{detail}}\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     },
+     "fits": {
+      "child": {
+       "side": "<rect x=\"62.2\" y=\"188.5\" width=\"25.2\" height=\"48.4\" rx=\"11.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\"/><path d=\"M64.0 204.1 H85.6\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"103.6,183.8 97.3,205.7 87.4,218.2\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"103.6,183.8 97.3,205.7 87.4,218.2\" fill=\"none\" stroke=\"{{detail}}\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      },
+      "stocky": {
+       "side": "<rect x=\"41.2\" y=\"146.0\" width=\"39.2\" height=\"62.0\" rx=\"11.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\"/><path d=\"M44.0 166.0 H77.6\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"105.6,140.0 95.8,168.0 80.4,184.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"105.6,140.0 95.8,168.0 80.4,184.0\" fill=\"none\" stroke=\"{{detail}}\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      }
      }
     }
    ]
@@ -155,6 +214,14 @@
      "type": "svg",
      "views": {
       "side": "<polyline points=\"90.0,136.0 76.0,148.0 68.0,164.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"17\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"90.0,136.0 76.0,148.0 68.0,164.0\" fill=\"none\" stroke=\"{{color}}\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"86.0,134.0 114.0,134.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"86.0,134.0 114.0,134.0\" fill=\"none\" stroke=\"{{color}}\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     },
+     "fits": {
+      "child": {
+       "side": "<polyline points=\"91.0,180.7 78.4,190.1 71.2,202.6\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"17\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"91.0,180.7 78.4,190.1 71.2,202.6\" fill=\"none\" stroke=\"{{color}}\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"87.4,179.2 112.6,179.2\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"87.4,179.2 112.6,179.2\" fill=\"none\" stroke=\"{{color}}\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      },
+      "stocky": {
+       "side": "<polyline points=\"86.0,136.0 66.4,148.0 55.2,164.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"17\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"86.0,136.0 66.4,148.0 55.2,164.0\" fill=\"none\" stroke=\"{{color}}\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"80.4,134.0 119.6,134.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"80.4,134.0 119.6,134.0\" fill=\"none\" stroke=\"{{color}}\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      }
      }
     }
    ]
@@ -181,7 +248,15 @@
      "limb": "leg_near",
      "length": 1.9,
      "width": 15,
-     "waist": "M83 202 H117 V219 H83 Z"
+     "waist": "M83 202 H117 V219 H83 Z",
+     "fits": {
+      "child": {
+       "waist": "M84.7 232.2 H115.3 V245.5 H84.7 Z"
+      },
+      "stocky": {
+       "waist": "M76.2 202.0 H123.8 V219.0 H76.2 Z"
+      }
+     }
     }
    ]
   },
@@ -217,7 +292,15 @@
       "to": 1.32,
       "extra_width": 3
      },
-     "waist": "M83 202 H117 V219 H83 Z"
+     "waist": "M83 202 H117 V219 H83 Z",
+     "fits": {
+      "child": {
+       "waist": "M84.7 232.2 H115.3 V245.5 H84.7 Z"
+      },
+      "stocky": {
+       "waist": "M76.2 202.0 H123.8 V219.0 H76.2 Z"
+      }
+     }
     }
    ]
   },
@@ -235,6 +318,14 @@
      "type": "svg",
      "views": {
       "side": "<path d=\"M85.0 202.0 L115.0 202.0 L134.0 250.0 Q100.0 258.0 68.0 250.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M86.0 210.0 L114.0 210.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     },
+     "fits": {
+      "child": {
+       "side": "<path d=\"M86.5 232.2 L113.5 232.2 L130.6 269.6 Q100.0 275.9 71.2 269.6 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M87.4 238.4 L112.6 238.4\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      },
+      "stocky": {
+       "side": "<path d=\"M79.0 202.0 L121.0 202.0 L147.6 250.0 Q100.0 258.0 55.2 250.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M80.4 210.0 L119.6 210.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      }
      }
     }
    ]
@@ -1095,6 +1186,14 @@
      "type": "svg",
      "views": {
       "side": "<path d=\"M90.0 208.0 C60.0 216.0 44.0 196.0 52.0 172.0 C56.0 160.0 48.0 150.0 40.0 152.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"17\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M90.0 208.0 C60.0 216.0 44.0 196.0 52.0 172.0 C56.0 160.0 48.0 150.0 40.0 152.0\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     },
+     "fits": {
+      "child": {
+       "side": "<path d=\"M91.0 236.9 C64.0 243.1 49.6 227.5 56.8 208.8 C60.4 199.4 53.2 191.6 46.0 193.2\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"17\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M91.0 236.9 C64.0 243.1 49.6 227.5 56.8 208.8 C60.4 199.4 53.2 191.6 46.0 193.2\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      },
+      "stocky": {
+       "side": "<path d=\"M86.0 208.0 C44.0 216.0 21.6 196.0 32.8 172.0 C38.4 160.0 27.2 150.0 16.0 152.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"17\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M86.0 208.0 C44.0 216.0 21.6 196.0 32.8 172.0 C38.4 160.0 27.2 150.0 16.0 152.0\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      }
      }
     }
    ]
@@ -1157,6 +1256,14 @@
      "type": "svg",
      "views": {
       "side": "<circle cx=\"80.0\" cy=\"206.0\" r=\"12.0\" fill=\"#ffffff\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+     },
+     "fits": {
+      "child": {
+       "side": "<circle cx=\"82.0\" cy=\"235.3\" r=\"12.0\" fill=\"#ffffff\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+      },
+      "stocky": {
+       "side": "<circle cx=\"72.0\" cy=\"206.0\" r=\"12.0\" fill=\"#ffffff\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+      }
      }
     }
    ]
@@ -1213,6 +1320,14 @@
      "type": "svg",
      "views": {
       "side": "<path d=\"M90.0 136.0 Q101.0 142.0 110.0 136.0 L114.0 140.0 Q118.0 144.0 118.0 152.0 L118.0 196.0 L136.0 262.0 Q100.0 270.0 64.0 262.0 L82.0 196.0 L82.0 152.0 Q82.0 142.0 87.0 139.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M90.0 136.0 Q101.0 144.0 110.0 136.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M82.0 198.0 Q100.0 204.0 118.0 198.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     },
+     "fits": {
+      "child": {
+       "side": "<path d=\"M91.0 180.7 Q100.9 185.4 109.0 180.7 L112.6 183.8 Q116.2 187.0 116.2 193.2 L116.2 227.5 L132.4 279.0 Q100.0 285.2 67.6 279.0 L83.8 227.5 L83.8 193.2 Q83.8 185.4 88.3 183.1 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M91.0 180.7 Q100.9 187.0 109.0 180.7\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M83.8 229.1 Q100.0 233.8 116.2 229.1\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      },
+      "stocky": {
+       "side": "<path d=\"M86.0 136.0 Q101.4 142.0 114.0 136.0 L119.6 140.0 Q125.2 144.0 125.2 152.0 L125.2 196.0 L150.4 262.0 Q100.0 270.0 49.6 262.0 L74.8 196.0 L74.8 152.0 Q74.8 142.0 81.8 139.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M86.0 136.0 Q101.4 144.0 114.0 136.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M74.8 198.0 Q100.0 204.0 125.2 198.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      }
      }
     },
     {
@@ -1241,6 +1356,14 @@
      "type": "svg",
      "views": {
       "side": "<path d=\"M56.0 110.0 Q64.0 92.0 92.0 112.0 Q88.0 138.0 70.0 138.0 Q56.0 130.0 56.0 110.0 Z\" fill=\"{{detail}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+     },
+     "fits": {
+      "child": {
+       "side": "<path d=\"M60.4 160.4 Q67.6 146.4 92.8 162.0 Q89.2 182.3 73.0 182.3 Q60.4 176.0 60.4 160.4 Z\" fill=\"{{detail}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+      },
+      "stocky": {
+       "side": "<path d=\"M38.4 110.0 Q49.6 92.0 88.8 112.0 Q83.2 138.0 58.0 138.0 Q38.4 130.0 38.4 110.0 Z\" fill=\"{{detail}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+      }
      }
     },
     {
@@ -1260,6 +1383,14 @@
      "type": "svg",
      "views": {
       "side": "<path d=\"M90.0 136.0 Q101.0 142.0 110.0 136.0 L114.0 140.0 Q118.0 144.0 118.0 152.0 L119.0 224.0 Q100.0 228.0 81.0 224.0 L82.0 152.0 Q82.0 142.0 87.0 139.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100.0 194.0 L118.0 194.0 L118.0 214.0 L96.0 214.0 Z\" fill=\"{{detail}}\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M108.0 140.0 L110.0 162.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     },
+     "fits": {
+      "child": {
+       "side": "<path d=\"M91.0 180.7 Q100.9 185.4 109.0 180.7 L112.6 183.8 Q116.2 187.0 116.2 193.2 L117.1 249.4 Q100.0 252.5 82.9 249.4 L83.8 193.2 Q83.8 185.4 88.3 183.1 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100.0 226.0 L116.2 226.0 L116.2 241.6 L96.4 241.6 Z\" fill=\"{{detail}}\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M107.2 183.8 L109.0 201.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      },
+      "stocky": {
+       "side": "<path d=\"M86.0 136.0 Q101.4 142.0 114.0 136.0 L119.6 140.0 Q125.2 144.0 125.2 152.0 L126.6 224.0 Q100.0 228.0 73.4 224.0 L74.8 152.0 Q74.8 142.0 81.8 139.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100.0 194.0 L125.2 194.0 L125.2 214.0 L94.4 214.0 Z\" fill=\"{{detail}}\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M111.2 140.0 L114.0 162.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      }
      }
     },
     {
@@ -1305,6 +1436,14 @@
      "type": "svg",
      "views": {
       "side": "<path d=\"M90.0 136.0 Q101.0 142.0 110.0 136.0 L114.0 140.0 Q118.0 144.0 118.0 152.0 L119.0 224.0 Q100.0 228.0 81.0 224.0 L82.0 152.0 Q82.0 142.0 87.0 139.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M108.0 138.0 L116.0 140.0 L118.0 225.0 L110.0 225.0 Z\" fill=\"#f4f1ea\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M110.0 136.0 L118.0 152.0 L104.0 146.0 Z\" fill=\"{{detail}}\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+     },
+     "fits": {
+      "child": {
+       "side": "<path d=\"M91.0 180.7 Q100.9 185.4 109.0 180.7 L112.6 183.8 Q116.2 187.0 116.2 193.2 L117.1 249.4 Q100.0 252.5 82.9 249.4 L83.8 193.2 Q83.8 185.4 88.3 183.1 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M107.2 182.3 L114.4 183.8 L116.2 250.1 L109.0 250.1 Z\" fill=\"#f4f1ea\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M109.0 180.7 L116.2 193.2 L103.6 188.5 Z\" fill=\"{{detail}}\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+      },
+      "stocky": {
+       "side": "<path d=\"M86.0 136.0 Q101.4 142.0 114.0 136.0 L119.6 140.0 Q125.2 144.0 125.2 152.0 L126.6 224.0 Q100.0 228.0 73.4 224.0 L74.8 152.0 Q74.8 142.0 81.8 139.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M111.2 138.0 L122.4 140.0 L125.2 225.0 L114.0 225.0 Z\" fill=\"#f4f1ea\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M114.0 136.0 L125.2 152.0 L105.6 146.0 Z\" fill=\"{{detail}}\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+      }
      }
     },
     {
@@ -1350,6 +1489,14 @@
      "type": "svg",
      "views": {
       "side": "<path d=\"M90.0 136.0 Q101.0 142.0 110.0 136.0 L114.0 140.0 Q118.0 144.0 118.0 152.0 L119.0 224.0 Q100.0 228.0 81.0 224.0 L82.0 152.0 Q82.0 142.0 87.0 139.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M90.0 136.0 Q101.0 144.0 110.0 136.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     },
+     "fits": {
+      "child": {
+       "side": "<path d=\"M91.0 180.7 Q100.9 185.4 109.0 180.7 L112.6 183.8 Q116.2 187.0 116.2 193.2 L117.1 249.4 Q100.0 252.5 82.9 249.4 L83.8 193.2 Q83.8 185.4 88.3 183.1 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M91.0 180.7 Q100.9 187.0 109.0 180.7\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      },
+      "stocky": {
+       "side": "<path d=\"M86.0 136.0 Q101.4 142.0 114.0 136.0 L119.6 140.0 Q125.2 144.0 125.2 152.0 L126.6 224.0 Q100.0 228.0 73.4 224.0 L74.8 152.0 Q74.8 142.0 81.8 139.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M86.0 136.0 Q101.4 144.0 114.0 136.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      }
      }
     },
     {
@@ -1382,6 +1529,14 @@
      "type": "svg",
      "views": {
       "side": "<rect x=\"83.0\" y=\"132.0\" width=\"34.0\" height=\"88.0\" rx=\"10.0\" fill=\"{{ink}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100.0 136.0 V216.0\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M88.0 146.0 H113.0 M87.0 158.0 H114.0 M88.0 170.0 H113.0 M90.0 182.0 H111.0\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M88.0 206.0 Q100.0 218.0 112.0 206.0\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     },
+     "fits": {
+      "child": {
+       "side": "<rect x=\"84.7\" y=\"177.6\" width=\"30.6\" height=\"68.6\" rx=\"10.0\" fill=\"{{ink}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100.0 180.7 V243.1\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M89.2 188.5 H111.7 M88.3 197.9 H112.6 M89.2 207.2 H111.7 M91.0 216.6 H109.9\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M89.2 235.3 Q100.0 244.7 110.8 235.3\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      },
+      "stocky": {
+       "side": "<rect x=\"76.2\" y=\"132.0\" width=\"47.6\" height=\"88.0\" rx=\"10.0\" fill=\"{{ink}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M100.0 136.0 V216.0\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M83.2 146.0 H118.2 M81.8 158.0 H119.6 M83.2 170.0 H118.2 M86.0 182.0 H115.4\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M83.2 206.0 Q100.0 218.0 116.8 206.0\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      }
      }
     }
    ]
@@ -1403,6 +1558,14 @@
      "type": "svg",
      "views": {
       "side": "<rect x=\"78.0\" y=\"132.0\" width=\"44.0\" height=\"88.0\" rx=\"8.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"94.0\" y=\"146.0\" width=\"22.0\" height=\"20.0\" rx=\"3.0\" fill=\"{{ink}}\"/><circle cx=\"100.0\" cy=\"156.0\" r=\"3.4\" fill=\"#4cb86a\"/><circle cx=\"110.0\" cy=\"156.0\" r=\"3.4\" fill=\"#ffd23f\"/><path d=\"M92.0 178.0 H114.0 M92.0 188.0 H114.0 M92.0 198.0 H114.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     },
+     "fits": {
+      "child": {
+       "side": "<rect x=\"80.2\" y=\"177.6\" width=\"39.6\" height=\"68.6\" rx=\"8.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"94.6\" y=\"188.5\" width=\"19.8\" height=\"15.6\" rx=\"3.0\" fill=\"{{ink}}\"/><circle cx=\"100.0\" cy=\"196.3\" r=\"3.4\" fill=\"#4cb86a\"/><circle cx=\"109.0\" cy=\"196.3\" r=\"3.4\" fill=\"#ffd23f\"/><path d=\"M92.8 213.5 H112.6 M92.8 221.3 H112.6 M92.8 229.1 H112.6\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      },
+      "stocky": {
+       "side": "<rect x=\"69.2\" y=\"132.0\" width=\"61.6\" height=\"88.0\" rx=\"8.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"91.6\" y=\"146.0\" width=\"30.8\" height=\"20.0\" rx=\"3.0\" fill=\"{{ink}}\"/><circle cx=\"100.0\" cy=\"156.0\" r=\"3.4\" fill=\"#4cb86a\"/><circle cx=\"114.0\" cy=\"156.0\" r=\"3.4\" fill=\"#ffd23f\"/><path d=\"M88.8 178.0 H119.6 M88.8 188.0 H119.6 M88.8 198.0 H119.6\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      }
      }
     }
    ]
@@ -1437,6 +1600,14 @@
      "type": "svg",
      "views": {
       "side": "<rect x=\"62.0\" y=\"136.0\" width=\"22.0\" height=\"62.0\" rx=\"8.0\" fill=\"#9aa0a6\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"79.0\" y=\"130.0\" width=\"42.0\" height=\"92.0\" rx=\"13.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"93.0\" y=\"148.0\" width=\"22.0\" height=\"17.0\" rx=\"3.0\" fill=\"#3f6fa8\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"99.0\" cy=\"156.0\" r=\"2.6\" fill=\"#ffd23f\"/><circle cx=\"108.0\" cy=\"156.0\" r=\"2.6\" fill=\"#e8443a\"/>"
+     },
+     "fits": {
+      "child": {
+       "side": "<rect x=\"65.8\" y=\"180.7\" width=\"19.8\" height=\"48.4\" rx=\"8.0\" fill=\"#9aa0a6\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"81.1\" y=\"176.0\" width=\"37.8\" height=\"71.8\" rx=\"13.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"93.7\" y=\"190.1\" width=\"19.8\" height=\"13.3\" rx=\"3.0\" fill=\"#3f6fa8\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"99.1\" cy=\"196.3\" r=\"2.6\" fill=\"#ffd23f\"/><circle cx=\"107.2\" cy=\"196.3\" r=\"2.6\" fill=\"#e8443a\"/>"
+      },
+      "stocky": {
+       "side": "<rect x=\"46.8\" y=\"136.0\" width=\"30.8\" height=\"62.0\" rx=\"8.0\" fill=\"#9aa0a6\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"70.6\" y=\"130.0\" width=\"58.8\" height=\"92.0\" rx=\"13.0\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"90.2\" y=\"148.0\" width=\"30.8\" height=\"17.0\" rx=\"3.0\" fill=\"#3f6fa8\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"98.6\" cy=\"156.0\" r=\"2.6\" fill=\"#ffd23f\"/><circle cx=\"111.2\" cy=\"156.0\" r=\"2.6\" fill=\"#e8443a\"/>"
+      }
      }
     },
     {
@@ -1467,6 +1638,14 @@
      "type": "svg",
      "views": {
       "side": "<path d=\"M88.0 137.0 Q100.0 150.0 112.0 137.0 L116.0 144.0 L118.0 224.0 Q100.0 228.0 82.0 224.0 L84.0 144.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+     },
+     "fits": {
+      "child": {
+       "side": "<path d=\"M89.2 181.5 Q100.0 191.6 110.8 181.5 L114.4 187.0 L116.2 249.4 Q100.0 252.5 83.8 249.4 L85.6 187.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+      },
+      "stocky": {
+       "side": "<path d=\"M83.2 137.0 Q100.0 150.0 116.8 137.0 L122.4 144.0 L125.2 224.0 Q100.0 228.0 74.8 224.0 L77.6 144.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+      }
      }
     }
    ]
@@ -1492,6 +1671,14 @@
      "type": "svg",
      "views": {
       "side": "<path d=\"M90.0 136.0 Q101.0 142.0 110.0 136.0 L114.0 140.0 Q118.0 144.0 118.0 152.0 L119.0 224.0 Q100.0 228.0 81.0 224.0 L82.0 152.0 Q82.0 142.0 87.0 139.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M90.0 136.0 Q101.0 144.0 110.0 136.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+     },
+     "fits": {
+      "child": {
+       "side": "<path d=\"M91.0 180.7 Q100.9 185.4 109.0 180.7 L112.6 183.8 Q116.2 187.0 116.2 193.2 L117.1 249.4 Q100.0 252.5 82.9 249.4 L83.8 193.2 Q83.8 185.4 88.3 183.1 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M91.0 180.7 Q100.9 187.0 109.0 180.7\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      },
+      "stocky": {
+       "side": "<path d=\"M86.0 136.0 Q101.4 142.0 114.0 136.0 L119.6 140.0 Q125.2 144.0 125.2 152.0 L126.6 224.0 Q100.0 228.0 73.4 224.0 L74.8 152.0 Q74.8 142.0 81.8 139.0 Z\" fill=\"{{color}}\" stroke=\"{{ink}}\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M86.0 136.0 Q101.4 144.0 114.0 136.0\" fill=\"none\" stroke=\"{{ink}}\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+      }
      }
     },
     {

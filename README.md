@@ -123,6 +123,7 @@ Para trocar o herói depois, baixe outro JSON na ferramenta e aponte o `load_cha
 
 ### Dicas
 
+- **Tipo de corpo:** a aba **Corpo** troca entre padrão, criança e robusto. Todas as roupas e animações servem. No jogo, use `sprite.standing_height()` para a altura da colisão.
 - **Itens e ataques:** escolha espada, machado, martelo, taco, varinha ou pistola na aba **Na mão**. No jogo, `sprite.play(sprite.attack_animation())` toca o golpe, o tiro ou o soco, conforme o item. O passo a passo está em `docs/GODOT_INTEGRATION.md`, em "Itens e ataques".
 - **Exportar o jogo:** em **Project → Export**, na aba **Resources**, coloque `*.json` em **Filters to export non-resource files**. Sem isso, o `character.json` fica fora do jogo exportado.
 - **Exemplo completo:** `godot/demo/scenes/player.gd` tem corrida, coyote time, aterrissagem, ataques e troca de personagem. A API completa do addon está em `docs/GODOT_INTEGRATION.md`.

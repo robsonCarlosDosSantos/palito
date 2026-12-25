@@ -212,14 +212,22 @@
         "width": { "type": "number", "exclusiveMinimum": 0 },
         "cuff": { "$ref": "#/$defs/cuff" },
         "waist": { "type": "string", "minLength": 1, "default": "M83 202 H117 V219 H83 Z" },
-        "views": { "type": "object" }
+        "views": { "type": "object" },
+        "fits": {
+          "type": "object",
+          "description": "Só no catálogo: o desenho ajustado a cada corpo, gerado pelo build.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": { "type": "string", "minLength": 1 }
+          }
+        }
       },
       "allOf": [
         {
           "if": { "properties": { "type": { "const": "svg" } }, "required": ["type"] },
           "then": {
             "required": ["views"],
-            "propertyNames": { "enum": ["slot", "type", "hidden_by", "views"] }
+            "propertyNames": { "enum": ["slot", "type", "hidden_by", "views", "fits"] }
           }
         },
         {
@@ -237,7 +245,17 @@
             "required": ["limb", "length", "width"],
             "properties": { "slot": { "const": "bottom" } },
             "propertyNames": {
-              "enum": ["slot", "type", "hidden_by", "limb", "length", "width", "cuff", "waist"]
+              "enum": [
+                "slot",
+                "type",
+                "hidden_by",
+                "limb",
+                "length",
+                "width",
+                "cuff",
+                "waist",
+                "fits"
+              ]
             }
           }
         },
@@ -269,6 +287,7 @@
       "description": "Camada na fonte: views apontam para arquivos .svg na pasta da peça.",
       "$ref": "#/$defs/layer_base",
       "properties": {
+        "fits": false,
         "views": {
           "minProperties": 1,
           "propertyNames": { "$ref": "#/$defs/view" },

@@ -95,7 +95,7 @@ Os slots são desenhados em ordem crescente de `z`. Cada slot vira `<g id="<slot
 | 30 | `leg_far` | **corpo:** `tube(legFar, LEG_W, skin')` | — |
 | 32 | `shoe_far` | camadas (`foot` / `bare_foot`) | — |
 | 34 | `leg_far_garment` | camadas | — |
-| 40 | `torso` | **corpo:** `tube(NECK, 7, skin)` + rect do tronco (`fill=skin`, contorno INK/LW) | — |
+| 40 | `torso` | **corpo:** `tube(NECK, 7, skin)` + rect do tronco (`fill=skin`, contorno INK/LW), com as medidas do corpo (§Corpos) | — |
 | 50 | `leg_near` | **corpo:** `tube(legNear, LEG_W, skin)` | — |
 | 52 | `shoe_near` | camadas | — |
 | 54 | `bottom` | camadas | — |
@@ -111,10 +111,28 @@ Os slots são desenhados em ordem crescente de `z`. Cada slot vira `<g id="<slot
 | 96 | `eyewear` | camadas | cabeça + `FACE_T` |
 | 98 | `hat` | camadas | cabeça |
 
-- Transform da cabeça: `rotate(fmt(tilt) 100 120)`.
-- "cabeça + FACE_T": `rotate(fmt(tilt) 100 120) translate(121 0) scale(.72 1) translate(-100 0)`.
+- Transform da cabeça: `rotate(fmt(tilt) 100 120)`. Se `headY` (§Corpos) não for 0, vem antes `translate(0 fmt(headY)) `.
+- "cabeça + FACE_T": o da cabeça, seguido de ` translate(121 0) scale(.72 1) translate(-100 0)`.
 - Dentro de um slot, as camadas vêm na ordem das categorias: `species`, `hair`, `hat`, `face`, `top`, `bottom`, `shoes`, `item`, `accessory`. Entre acessórios, vale a ordem do array `parts.accessories`. Dentro de uma peça, vale a ordem de `layers`.
 - O rect do tronco é **sempre** desenhado no slot `torso`. A blusa (slot `top`) cobre o tronco por cima.
+
+### Corpos
+
+`catalog.bodies[character.body]` (senão, `default`) dá as medidas. Implementação: `packages/core/src/body.ts` e `PalitoRenderer.body_shape`.
+
+```
+fit(x, y) = (100 + (x - 100) * torso.x, hip + (y - 212) * torso.y)   # do corpo padrão para este
+ombro  = fit(100, 144)            quadril = (100, hip)
+headY  = fit(100, 140).y - 140 + head
+NECK   = (100, 112 + headY) → (100, 140 + headY)
+tronco = rect x num(100 - 11*torso.x)  y num(hip - 78*torso.y)  width num(22*torso.x)  height num(84*torso.y)
+         rx num(min(10, 11*torso.x))
+escala do bob = (leg[0] + leg[1]) / 82
+```
+
+- Padrões: `hip` 212, `torso` [1, 1], `head` 0, `limb_width` [0, 0], `shadow` 1. Com eles, o texto é idêntico ao de antes dos corpos.
+- `limb_width` [braço, perna] soma na largura do membro **e** da roupa dele: `ARM_W`, `LEG_W`, o `width` de `sleeve` e `legwear` e o 8 de `bare_foot`.
+- `svg` e o `waist` de `legwear` usam `layer.fits[character.body]`, quando existe, no lugar de `views` e `waist`. O build gera esses textos (`ASSET_FORMAT.md` §Tipos de corpo); o renderizador não calcula nada.
 
 ### Peças e cores
 
@@ -178,8 +196,8 @@ if cuff: s += tube(cut(L, cuff.from, cuff.to), width + cuff.extra_width, detail)
 
 ```
 renderCharacter(cat, char, pose, view, {ids}):
-  out  = <ellipse cx="100" cy="305" rx="fmt(42*shadow)" ry="fmt(6*shadow)" fill="#000" opacity=".12"/>
-  out += <g transform="rotate(fmt(lean) 100 300) translate(0 fmt(bob))">
+  out  = <ellipse cx="100" cy="305" rx="fmt(42*shadow*corpo.shadow)" ry="fmt(6*shadow)" fill="#000" opacity=".12"/>
+  out += <g transform="rotate(fmt(lean) 100 300) translate(0 fmt(bob*corpo.bob))">
   for slot in SLOTS ordered by z: out += slotGroup(slot)   # omitido se vazio
   out += </g>
 ```
@@ -208,7 +226,7 @@ Sem lista explícita, as animações vêm em ordem alfabética de id. `origin` n
 
 Rasterize com escala `s`. Assim cada célula ocupa exatamente `cw × ch` px, sem acumular desvio. O quadro `i` da linha `row` fica no retângulo `(i*cw, row*ch, cw, ch)`. A origem do personagem (pé) fica em `(110*s, 336*s)` dentro da célula.
 
-Com a opção `snap` (só no pixel art, `PIXEL_ART.md` §2), a pose de cada quadro passa antes por `snapPose(pose, target_height)`. O resto da folha é igual.
+Com a opção `snap` (só no pixel art, `PIXEL_ART.md` §2), a pose de cada quadro passa antes por `snapPose(pose, target_height, corpo.bob)`. O resto da folha é igual.
 
 Se `cols*cw` ou `rows*ch` passar de 16384 px, divida em **uma folha por animação** (páginas). Os metadados registram a página de cada animação.
 

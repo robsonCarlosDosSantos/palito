@@ -138,10 +138,36 @@
     }
   },
   "$defs": {
+    "scale": {
+      "type": "array",
+      "items": { "type": "number", "exclusiveMinimum": 0 },
+      "minItems": 2,
+      "maxItems": 2
+    },
     "body": {
       "type": "object",
       "required": ["bones"],
+      "additionalProperties": false,
       "properties": {
+        "id": { "$ref": "urn:palito:schema:asset#/$defs/id" },
+        "name": { "$ref": "urn:palito:schema:asset#/$defs/localized_name" },
+        "hip": { "type": "number", "description": "Altura (y) do quadril. Padrão: 212." },
+        "torso": {
+          "description": "Escala [x, y] do tronco a partir do quadril. Padrão: [1, 1].",
+          "$ref": "#/$defs/scale"
+        },
+        "head": {
+          "type": "number",
+          "description": "Quanto a cabeça desce além do tronco. Padrão: 0."
+        },
+        "limb_width": {
+          "description": "Engrossamento de [braço, perna], com a roupa. Padrão: [0, 0].",
+          "type": "array",
+          "items": { "type": "number", "minimum": 0 },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "shadow": { "type": "number", "exclusiveMinimum": 0 },
         "bones": {
           "type": "object",
           "description": "Comprimentos [segmento 1, segmento 2] por membro, ex.: arm [34, 32], leg [40, 42].",

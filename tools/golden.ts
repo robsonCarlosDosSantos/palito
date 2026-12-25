@@ -238,6 +238,7 @@ export function pixelCases(cat: Catalog, stages: StageCatalog): PixelCase[] {
     characterCase(cat, "kai", "walk"),
     characterCase(cat, "nina", "land"),
     characterCase(cat, "ozo", "punch"),
+    characterCase(cat, "lia", "run"),
     stageCase(stages, "city", "day", "sky"),
     stageCase(stages, "city", "dusk", "sky"),
     stageCase(stages, "city", "dusk", "near"),

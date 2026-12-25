@@ -5,6 +5,7 @@ import { mountCreatures } from "./creatures.ts";
 import { mountProps } from "./props.ts";
 import { mountStages } from "./stages.ts";
 import {
+  bodyShape,
   characterCredits,
   creditsCsv,
   frameCount,
@@ -27,6 +28,8 @@ import {
   setColor,
   setPart,
   skinPalette,
+  bodiesOf,
+  setBody,
   toCharacterJson,
   toggleAccessory,
   type SingleCategory,
@@ -47,6 +50,7 @@ import type { Store, Tab } from "./store.ts";
 
 const TABS: Tab[] = [
   "species",
+  "body",
   "hair",
   "hat",
   "face",
@@ -60,6 +64,7 @@ const TABS: Tab[] = [
 /** Recorte da miniatura de cada aba (viewBox). */
 const THUMB_VB: Record<Tab, string> = {
   species: "10 -44 180 270",
+  body: "-10 -44 220 360",
   hair: "28 -44 150 180",
   hat: "28 -44 150 180",
   face: "40 20 120 110",
@@ -70,6 +75,9 @@ const THUMB_VB: Record<Tab, string> = {
   accessory: "20 30 160 220",
   skin: "-10 -40 220 356",
 };
+/** O recorte acompanha a parte do corpo: a cabeça ou o quadril. */
+const HEAD_TABS: ReadonlySet<Tab> = new Set(["hair", "hat", "face"]);
+const HIP_TABS: ReadonlySet<Tab> = new Set(["top", "item"]);
 const ANIM_ORDER = [
   "idle",
   "walk",
@@ -383,6 +391,11 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
     }
   };
 
+  const shifted = (vb: string, dy: number): string => {
+    const [x, y, w, h] = vb.split(" ").map(Number);
+    return `${x} ${y! + Math.round(dy)} ${w} ${h}`;
+  };
+
   function drawPanel(): void {
     const { character: ch, tab, accTarget } = store.state;
     $("tabs").innerHTML = TABS.map(
@@ -396,24 +409,37 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
           ? t("panel.accessories")
           : t("panel.model");
 
+    const shape = bodyShape(cat, ch);
+    const hipY = shape.hip[1] - 212;
     let opts = "";
-    if (tab === "accessory") {
+    if (tab === "body") {
+      opts = bodiesOf(cat)
+        .map(
+          (id) =>
+            `<button class="opt" data-body="${id}" aria-pressed="${ch.body === id}">${thumb(setBody(ch, id), THUMB_VB.body)}<span>${esc(localName(cat.bodies[id]!.name, id))}</span></button>`,
+        )
+        .join("");
+    } else if (tab === "accessory") {
       const equipped = new Set((ch.parts.accessories ?? []).map((a) => a.id));
       opts = assetsOf(cat, "accessory")
         .map((id) => {
           const preview = equipped.has(id) ? ch : toggleAccessory(cat, ch, id);
           const a = cat.assets[id]!;
-          return `<button class="opt" data-acc="${id}" aria-pressed="${equipped.has(id)}">${thumb(preview, a.layers.some((l) => l.slot === "body_accessory") ? "30 90 140 140" : "40 20 120 110")}<span>${esc(localName(a.name, id))}</span></button>`;
+          return `<button class="opt" data-acc="${id}" aria-pressed="${equipped.has(id)}">${thumb(preview, a.layers.some((l) => l.slot === "body_accessory") ? shifted("30 90 140 140", hipY) : shifted("40 20 120 110", shape.headY))}<span>${esc(localName(a.name, id))}</span></button>`;
         })
         .join("");
     } else if (tab !== "skin") {
       const cur = ch.parts[tab]?.id ?? null;
+      const vb = shifted(
+        THUMB_VB[tab],
+        HEAD_TABS.has(tab) ? shape.headY : HIP_TABS.has(tab) ? hipY : 0,
+      );
       const ids: (string | null)[] = [...(REQUIRED.has(tab) ? [] : [null]), ...assetsOf(cat, tab)];
       opts = ids
         .map((id) => {
           const preview = setPart(cat, ch, tab, id);
           const label = id === null ? t("panel.none") : localName(cat.assets[id]!.name, id);
-          return `<button class="opt" data-part="${id ?? ""}" aria-pressed="${cur === id}">${thumb(preview, THUMB_VB[tab])}<span>${esc(label)}</span></button>`;
+          return `<button class="opt" data-part="${id ?? ""}" aria-pressed="${cur === id}">${thumb(preview, vb)}<span>${esc(label)}</span></button>`;
         })
         .join("");
     }
@@ -439,6 +465,7 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
     // cores
     let current: string | undefined;
     if (tab === "skin") current = ch.skin;
+    else if (tab === "body") current = undefined;
     else if (tab === "accessory") current = colorableAcc.find((a) => a.id === target)?.color;
     else {
       const p = ch.parts[tab];
@@ -626,12 +653,18 @@ export function mountApp(root: HTMLElement, opts: AppOptions): void {
     const b = (e.target as HTMLElement).closest<HTMLElement>("button");
     if (!b) return;
     const { character: ch, tab } = store.state;
-    if (b.dataset.acc) {
+    if (b.dataset.body) store.edit(setBody(ch, b.dataset.body));
+    else if (b.dataset.acc) {
       const next = toggleAccessory(cat, ch, b.dataset.acc);
       const added = next.parts.accessories?.find((a) => a.id === b.dataset.acc);
       store.edit(next);
       if (added?.color) store.set({ accTarget: added.id });
-    } else if (b.dataset.part !== undefined && tab !== "skin" && tab !== "accessory") {
+    } else if (
+      b.dataset.part !== undefined &&
+      tab !== "skin" &&
+      tab !== "body" &&
+      tab !== "accessory"
+    ) {
       store.edit(setPart(cat, ch, tab, b.dataset.part || null));
     }
   });

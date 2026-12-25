@@ -104,6 +104,7 @@ export function buildCatalog(src: string = SRC): BuildResult {
           where,
           fileLabel: (f) => rel(join(dir, f)),
           folder: { category, id },
+          bodies,
         },
         v.asset,
       );

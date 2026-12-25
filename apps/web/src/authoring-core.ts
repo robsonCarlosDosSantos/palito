@@ -96,6 +96,7 @@ export function checkPart(cat: Catalog, part: PartFolder, validateAsset: Validat
       readFile: (f) => part.files.get(f),
       where: `${prefix}def.json`,
       fileLabel: (f) => prefix + f,
+      bodies: cat.bodies,
       ...(folder ? { folder } : {}),
     },
     validateAsset,

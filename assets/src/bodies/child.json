@@ -1,0 +1,24 @@
+{
+  "id": "child",
+  "name": {
+    "pt-BR": "Criança",
+    "en": "Child"
+  },
+  "bones": {
+    "arm": [
+      26,
+      24
+    ],
+    "leg": [
+      26,
+      28
+    ]
+  },
+  "hip": 240,
+  "torso": [
+    0.9,
+    0.78
+  ],
+  "shadow": 0.85,
+  "head": 8
+}

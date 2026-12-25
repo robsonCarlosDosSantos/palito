@@ -7,10 +7,12 @@ import { renderSvg, sampleFrame, type Catalog, type Character } from "@palito/co
 import { createValidators } from "../../../tools/schemas.ts";
 import { buildCatalog } from "../../../tools/build-catalog.ts";
 import {
+  bodiesOf,
   decodeShare,
   encodeShare,
   kindOf,
   randomCharacter,
+  setBody,
   setColor,
   SINGLE_CATEGORIES,
   setPart,
@@ -60,16 +62,19 @@ describe("exportação do character.json", () => {
     let seed = 1;
     const rnd = (): number => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
     const seen = new Set<string>();
+    const bodies = new Set<string>();
     for (let i = 0; i < 200; i++) {
       const ch = toCharacterJson(randomCharacter(cat, rnd));
       const kinds = SINGLE_CATEGORIES.map((c) => ch.parts[c] && kindOf(cat, ch.parts[c].id));
       const used = new Set(kinds.filter((k) => !!k));
+      bodies.add(ch.body);
       expect(used.size).toBeLessThan(2); // nunca mistura conjuntos
       for (const k of used) seen.add(k!);
       expect(v.character(ch).errors).toEqual([]);
       expect(() => renderSvg(cat, ch, sampleFrame(cat.animations.side!.run!, 3))).not.toThrow();
     }
     expect(seen.size).toBe(8);
+    expect([...bodies].sort()).toEqual(bodiesOf(cat).sort());
   });
 
   it("tipo: entra, muda a cor, sai e não deixa rastro no JSON", () => {
@@ -84,6 +89,14 @@ describe("exportação do character.json", () => {
     expect(skinPalette(cat, leo)).toEqual(cat.palettes.skin);
     ch = setPart(cat, ch, "species", null);
     expect(toCharacterJson(ch)).toEqual(toCharacterJson(leo));
+  });
+
+  it("corpo: troca e volta sem mexer no resto", () => {
+    const leo = load("leo.json");
+    const child = setBody(leo, "child");
+    expect(bodiesOf(cat)[0]).toBe("default");
+    expect(v.character(toCharacterJson(child)).errors).toEqual([]);
+    expect(toCharacterJson(setBody(child, "default"))).toEqual(toCharacterJson(leo));
   });
 
   it("item na mão: entra, muda a cor, sai e não deixa rastro no JSON", () => {

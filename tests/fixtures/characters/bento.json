@@ -1,0 +1,33 @@
+{
+  "format": "palito.character/1",
+  "name": "Bento",
+  "body": "stocky",
+  "skin": "#d9a27a",
+  "parts": {
+    "hair": {
+      "id": "fringe",
+      "color": "#6b4430"
+    },
+    "hat": null,
+    "face": {
+      "id": "happy"
+    },
+    "top": {
+      "id": "tank",
+      "color": "#2f8f9d"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#3b4468"
+    },
+    "shoes": {
+      "id": "boots",
+      "color": "#6b4430"
+    },
+    "item": {
+      "id": "hammer",
+      "color": "#9aa0a6"
+    },
+    "accessories": []
+  }
+}

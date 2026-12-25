@@ -48,11 +48,12 @@ static func stage_pixel_height(target: float, size: int) -> int:
 
 ## Encaixa a pose na grade: o corpo sobe e desce em pixels inteiros e a cabeça inclina em passos de
 ## 1 pixel no topo. Sem isso o rosto muda de desenho a cada quadro.
-static func snap_pose(pose: Dictionary, height: float) -> Dictionary:
+## bob: escala do sobe e desce do corpo (body_shape), que o renderizador aplica depois.
+static func snap_pose(pose: Dictionary, height: float, bob: float = 1.0) -> Dictionary:
 	var u := 356.0 / height
 	var step := u / HEAD_REACH * 180.0 / PI
 	var out := pose.duplicate()
-	out.bob = PalitoMath.round_half_away(float(pose.bob) / u) * u
+	out.bob = PalitoMath.round_half_away(float(pose.bob) * bob / u) * u / bob
 	out.tilt = PalitoMath.round_half_away(float(pose.tilt) / step) * step
 	return out
 

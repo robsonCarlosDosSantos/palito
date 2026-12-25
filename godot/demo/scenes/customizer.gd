@@ -6,7 +6,7 @@ extends Control
 const SAVE_DIR := "user://characters/"
 const PREVIEW_HEIGHT := 420
 const TABS: Array[Array] = [
-	["species", "Tipo"], ["hair", "Cabelo"], ["hat", "Chapéu"], ["face", "Rosto"], ["top", "Blusa"],
+	["species", "Tipo"], ["body", "Corpo"], ["hair", "Cabelo"], ["hat", "Chapéu"], ["face", "Rosto"], ["top", "Blusa"],
 	["bottom", "Calça"], ["shoes", "Sapatos"], ["item", "Na mão"], ["accessory", "Extras"], ["skin", "Pele"],
 ]
 const INK := Color("#1d1d22")
@@ -207,6 +207,10 @@ func _refresh() -> void:
 	if cat == "skin":
 		_color_label.text = "Tom de pele"
 		_add_swatches(data.skin_palette(catalog), PalitoCharacterData.color_hex(data.skin), func(c: String) -> void: data.set_color("skin", c))
+	elif cat == "body":
+		_color_label.text = ""
+		for id in PalitoCharacterData.bodies_of(catalog):
+			_add_option(str(catalog.bodies[id].name["pt-BR"]), data.body == id, func() -> void: data.body = id)
 	elif cat == "accessory":
 		for id in PalitoCharacterData.assets_of(catalog, "accessory"):
 			_add_option(_label_of(id), data.has_accessory(id), func() -> void:

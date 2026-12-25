@@ -5,7 +5,17 @@ import type { Lang } from "./i18n.ts";
 import type { Look } from "./pixels.ts";
 
 export type Tab =
-  "species" | "hair" | "hat" | "face" | "top" | "bottom" | "shoes" | "item" | "accessory" | "skin";
+  | "species"
+  | "body"
+  | "hair"
+  | "hat"
+  | "face"
+  | "top"
+  | "bottom"
+  | "shoes"
+  | "item"
+  | "accessory"
+  | "skin";
 
 export interface SavedCharacter {
   id: string;

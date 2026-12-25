@@ -48,6 +48,16 @@ Conjuntos atuais: `kind_cat`, `kind_rabbit`, `kind_robot`, `kind_alien`, `kind_p
 
 Espada, machado, martelo, taco, varinha e pistola laser. O item acompanha a mão em qualquer animação (`RIG_AND_ANIMATION.md` §Itens na mão). A etiqueta `ranged` marca os que atacam de longe: eles combinam com a animação `shoot`; os outros, com `attack_sword`.
 
+### Tipos de corpo
+
+Desenhe as peças **só para o corpo padrão**. O build gera as versões dos outros corpos em `fits`, mexendo nas coordenadas e não na escala, para o contorno continuar com 4 px (`packages/validate/src/fit.ts`):
+
+- Vale para os slots presos ao tronco: `hood_back`, `bottom`, `top` e `body_accessory`. Mangas e pernas já seguem os ossos, e o que fica na cabeça desce junto com ela.
+- Círculos e cantos arredondados mantêm o raio, então botões continuam redondos.
+- Um desenho com `transform` é esticado inteiro, e o contorno estica junto. Prefira coordenadas diretas nesses slots.
+
+Um corpo novo é um arquivo em `assets/src/bodies/<id>.json`: `bones`, `hip`, `torso`, `head`, `limb_width` e `shadow` (`RIG_AND_ANIMATION.md` §Ossos). Todas as peças passam a servir nele; confira se nada sai da prancheta com `tools/test/bodies.test.ts`.
+
 ## `def.json`
 
 ```json

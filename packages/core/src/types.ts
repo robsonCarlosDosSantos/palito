@@ -45,8 +45,11 @@ interface LayerCommon {
   hidden_by?: string[];
 }
 
+/** Versões de um desenho preso ao tronco, por corpo (o build gera): vista ou "waist" → texto. */
+export type Fits = Record<string, Partial<Record<View | "waist", string>>>;
+
 export type Layer =
-  | (LayerCommon & { type: "svg"; views: Partial<Record<View, string>> })
+  | (LayerCommon & { type: "svg"; views: Partial<Record<View, string>>; fits?: Fits })
   | (LayerCommon & { type: "sleeve"; limb: LimbName; length: number; width: number; cuff?: Cuff })
   | (LayerCommon & {
       type: "legwear";
@@ -55,6 +58,7 @@ export type Layer =
       width: number;
       cuff?: Cuff;
       waist?: string;
+      fits?: Fits;
     })
   | (LayerCommon & { type: "foot"; limb: LimbName; views: Partial<Record<View, string>> })
   | (LayerCommon & { type: "bare_foot"; limb: LimbName })
@@ -73,7 +77,19 @@ export interface CatalogAsset {
 }
 
 export interface Body {
+  id?: string;
+  name?: Record<string, string>;
   bones: { arm: Angles; leg: Angles; [k: string]: Angles };
+  /** Altura (y) do quadril. Padrão: 212. */
+  hip?: number;
+  /** Escala do tronco [x, y] a partir do quadril. Padrão: [1, 1]. */
+  torso?: [number, number];
+  /** Quanto a cabeça desce além do tronco (pescoço mais curto). Padrão: 0. */
+  head?: number;
+  /** Quanto os braços e as pernas (com a roupa) são mais grossos: [braço, perna]. Padrão: [0, 0]. */
+  limb_width?: [number, number];
+  /** Escala da sombra. Padrão: 1. */
+  shadow?: number;
 }
 
 export interface Credit {
