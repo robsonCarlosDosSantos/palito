@@ -1,7 +1,7 @@
 {
  "format": "palito.catalog/1",
  "version": "0.1.0",
- "hash": "sha256-bf2c7a91de36da8aec7cabc17a75c6afc2d36fed2bdd5144af74928cff73664f",
+ "hash": "sha256-fb45306f86d52584216a89dbfe1053cd4bdacf6be13e47cd079cd885bdd8ddde",
  "renderer": 1,
  "bodies": {
   "child": {
@@ -3064,6 +3064,114 @@
      }
     ]
    },
+   "crouch": {
+    "format": "palito.animation/1",
+    "id": "crouch",
+    "view": "side",
+    "name_pt": "Agachado",
+    "loop": true,
+    "duration": 1.6,
+    "frames": 4,
+    "interpolation": "smooth",
+    "sway": {
+     "angle": 16,
+     "swing": 4
+    },
+    "keys": [
+     {
+      "t": 0,
+      "bob": 50,
+      "tilt": -3,
+      "lean": 6,
+      "shadow": 1,
+      "arm_near": [
+       20,
+       44
+      ],
+      "arm_far": [
+       30,
+       40
+      ],
+      "leg_near": [
+       80.5,
+       -133.29
+      ],
+      "leg_far": [
+       47.9,
+       -130.81
+      ]
+     },
+     {
+      "t": 0.25,
+      "bob": 51.2,
+      "tilt": -2,
+      "lean": 6,
+      "shadow": 1,
+      "arm_near": [
+       22,
+       44
+      ],
+      "arm_far": [
+       28,
+       40
+      ],
+      "leg_near": [
+       81.94,
+       -135.08
+      ],
+      "leg_far": [
+       48.15,
+       -132.53
+      ]
+     },
+     {
+      "t": 0.5,
+      "bob": 50,
+      "tilt": -3,
+      "lean": 6,
+      "shadow": 1,
+      "arm_near": [
+       20,
+       44
+      ],
+      "arm_far": [
+       30,
+       40
+      ],
+      "leg_near": [
+       80.5,
+       -133.29
+      ],
+      "leg_far": [
+       47.9,
+       -130.81
+      ]
+     },
+     {
+      "t": 0.75,
+      "bob": 48.8,
+      "tilt": -4,
+      "lean": 6,
+      "shadow": 1,
+      "arm_near": [
+       18,
+       44
+      ],
+      "arm_far": [
+       32,
+       40
+      ],
+      "leg_near": [
+       79.08,
+       -131.49
+      ],
+      "leg_far": [
+       47.6,
+       -129.07
+      ]
+     }
+    ]
+   },
    "idle": {
     "format": "palito.animation/1",
     "id": "idle",
@@ -4219,6 +4327,160 @@
       "leg_far": [
        -18,
        4
+      ]
+     }
+    ]
+   },
+   "sweep": {
+    "format": "palito.animation/1",
+    "id": "sweep",
+    "view": "side",
+    "name_pt": "Rasteira",
+    "loop": false,
+    "duration": 0.4,
+    "frames": 6,
+    "interpolation": "smooth",
+    "sway": {
+     "angle": 22,
+     "swing": 10
+    },
+    "keys": [
+     {
+      "t": 0,
+      "bob": 50,
+      "tilt": -3,
+      "lean": 8,
+      "shadow": 1,
+      "arm_near": [
+       10,
+       50
+      ],
+      "arm_far": [
+       24,
+       46
+      ],
+      "leg_near": [
+       62.32,
+       -138.44
+      ],
+      "leg_far": [
+       46.15,
+       -127.91
+      ]
+     },
+     {
+      "t": 0.16666666666666666,
+      "bob": 52,
+      "tilt": -2,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+       -10,
+       45
+      ],
+      "arm_far": [
+       -20,
+       20
+      ],
+      "leg_near": [
+       113.55,
+       -111.73
+      ],
+      "leg_far": [
+       48.29,
+       -133.67
+      ]
+     },
+     {
+      "t": 0.3333333333333333,
+      "bob": 54,
+      "tilt": 0,
+      "lean": -7,
+      "shadow": 1,
+      "arm_near": [
+       -28,
+       30
+      ],
+      "arm_far": [
+       -46,
+       6
+      ],
+      "leg_near": [
+       69.94,
+       -12.66
+      ],
+      "leg_far": [
+       50.37,
+       -138.91
+      ]
+     },
+     {
+      "t": 0.5,
+      "bob": 54,
+      "tilt": 1,
+      "lean": -8,
+      "shadow": 1,
+      "arm_near": [
+       -30,
+       28
+      ],
+      "arm_far": [
+       -48,
+       4
+      ],
+      "leg_near": [
+       69.12,
+       -12.66
+      ],
+      "leg_far": [
+       50.67,
+       -139.25
+      ]
+     },
+     {
+      "t": 0.6666666666666666,
+      "bob": 52,
+      "tilt": -2,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+       -5,
+       40
+      ],
+      "arm_far": [
+       -10,
+       28
+      ],
+      "leg_near": [
+       111.87,
+       -107.94
+      ],
+      "leg_far": [
+       48.29,
+       -133.67
+      ]
+     },
+     {
+      "t": 0.8333333333333334,
+      "bob": 50,
+      "tilt": -3,
+      "lean": 6,
+      "shadow": 1,
+      "arm_near": [
+       20,
+       44
+      ],
+      "arm_far": [
+       30,
+       40
+      ],
+      "leg_near": [
+       80.15,
+       -134.36
+      ],
+      "leg_far": [
+       46.55,
+       -128.64
       ]
      }
     ]

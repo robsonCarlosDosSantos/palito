@@ -80,7 +80,7 @@ Palito.clear_cache() -> void
 }
 ```
 
-Sem `animations`, o baker usa as animações de jogo que existirem no catálogo: `idle`, `walk`, `run`, `jump_up`, `jump_fall`, `land`, `punch`, `attack_sword`, `shoot`, `wave`, `talk`, `cheer` (as linhas da folha seguem essa ordem). O filtro de textura é do nó (`texture_filter`), não do baking. Um personagem inválido (`validate` com erros) não gera folha: `bake` devolve `null` e registra o erro.
+Sem `animations`, o baker usa as animações de jogo que existirem no catálogo: `idle`, `walk`, `run`, `jump_up`, `jump_fall`, `land`, `crouch`, `sweep`, `punch`, `attack_sword`, `shoot`, `wave`, `talk`, `cheer` (as linhas da folha seguem essa ordem). O filtro de textura é do nó (`texture_filter`), não do baking. Um personagem inválido (`validate` com erros) não gera folha: `bake` devolve `null` e registra o erro.
 
 ```gdscript
 # Uso típico
@@ -112,6 +112,7 @@ func _ready() -> void:
 - `@export var facing := 1`: aplica `scale.x = facing`. **Não use `flip_h`**: com `offset`, a origem do pé sairia do lugar.
 - `@export var pixel_size := 0` e `pixel_colors := 0` (grupo **Pixel art**): visual em pixels, ver `PIXEL_ART.md`. O nó liga o filtro `nearest` sozinho e o devolve ao voltar para vetor.
 - Configura `centered = false` e `offset = -origin_px`, para que a posição do nó seja o pé.
+- `crouching_height() -> float`: como `standing_height()`, com o personagem agachado (`crouch`). Use nas duas alturas da colisão; a demo (`player.gd`, `_update_crouch`) só levanta se couber em pé.
 - `attack_animation() -> StringName`: o ataque que combina com o item na mão: `shoot` (etiqueta `ranged`), `attack_sword` (os outros) ou `punch` (sem item).
 - `hand_transform() -> Transform2D`: a mão no quadro atual, no espaço do nó. Leva um ponto do desenho do item (origem no punho) para a cena; serve para soltar um tiro no cano ou prender um efeito à mão. Vale com `facing = -1`, porque `to_global` já espelha.
 - `signal baked` e `is_baked`. Se `character` mudar durante um baking, só o mais recente é aplicado.
@@ -216,7 +217,7 @@ func _on_frame_changed() -> void:               # sinal frame_changed do sprite
         bolt.global_position = muzzle
 ```
 
-`attack_sword` acerta no quadro 4, `shoot` dispara no 2 e `punch` acerta no 2. O `punch` é um ciclo: termine o ataque no sinal `animation_looped`. A demo tem o exemplo inteiro: `player.gd` (golpe, tiro e soco), `bolt.gd` (o tiro) e `enemy.gd` (`defeat()`).
+`attack_sword` acerta no quadro 4, `shoot` dispara no 2, e `punch` e `sweep` acertam no 2. `sweep` (rasteira) é o ataque agachado, com qualquer item: toque-a no lugar de `attack_animation()` e use uma área de acerto baixa. O `punch` é um ciclo: termine o ataque no sinal `animation_looped`. A demo tem o exemplo inteiro: `player.gd` (golpe, tiro e soco), `bolt.gd` (o tiro) e `enemy.gd` (`defeat()`).
 
 ### Diálogos e cutscenes (vista frontal)
 

@@ -69,6 +69,7 @@ func _setup_input() -> void:
 		"move_right": [KEY_D, KEY_RIGHT],
 		"jump": [KEY_SPACE, KEY_W, KEY_UP],
 		"run": [KEY_SHIFT],
+		"crouch": [KEY_S, KEY_DOWN],
 		"attack": [KEY_F, KEY_J],
 		"switch_character": [KEY_TAB],
 		"customize": [KEY_C],
@@ -81,7 +82,7 @@ func _setup_input() -> void:
 			var ev := InputEventKey.new()
 			ev.physical_keycode = key
 			InputMap.action_add_event(action, ev)
-	var pad := {"jump": JOY_BUTTON_A, "run": JOY_BUTTON_X, "attack": JOY_BUTTON_B, "switch_character": JOY_BUTTON_Y, "customize": JOY_BUTTON_START}
+	var pad := {"jump": JOY_BUTTON_A, "run": JOY_BUTTON_X, "crouch": JOY_BUTTON_DPAD_DOWN, "attack": JOY_BUTTON_B, "switch_character": JOY_BUTTON_Y, "customize": JOY_BUTTON_START}
 	for action: String in pad:
 		var jb := InputEventJoypadButton.new()
 		jb.button_index = pad[action]
@@ -198,7 +199,7 @@ func _on_character_ready(char_name: String, ms: float, cached: bool) -> void:
 		print("PALITO_SELFCHECK %s %s %.0f ms, %d animações, catálogo %s" % ["ok" if ok else "fail", char_name, ms, frames.get_animation_names().size() if frames else 0, str(Palito.catalog.get("hash", "?")).left(19)])
 		get_tree().quit(0 if ok else 1)
 		return
-	_hud.text = "%s  (%s em %.0f ms)\n← → / A D andar · Shift correr · Espaço pular (na cabeça dos inimigos!) · F atacar · Tab ou 1–9 trocar personagem · C personalizar · V visual: %s" % [char_name, "cache" if cached else "gerado", ms, LOOKS[look][0]]
+	_hud.text = "%s  (%s em %.0f ms)\n← → / A D andar · Shift correr · S ou ↓ agachar · Espaço pular (na cabeça dos inimigos!) · F atacar (agachado: rasteira)\nTab ou 1–9 trocar personagem · C personalizar · V visual: %s" % [char_name, "cache" if cached else "gerado", ms, LOOKS[look][0]]
 
 
 func _unhandled_input(event: InputEvent) -> void:

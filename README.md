@@ -14,7 +14,7 @@ Gerador de personagens 2D em estilo palito para jogos de **vista lateral** em **
 | **Capa e cabelo solto** | balançam conforme a animação |
 | **Itens na mão** | espada, machado, martelo, taco, varinha e pistola laser, com golpe e tiro |
 | **Conjuntos de cores** | 10 prontos: floresta, oceano, fogo, gelo, doce, deserto, noite, realeza, time vermelho e time azul |
-| **Animações de lado** | parado, andar, correr, pular, subir, cair, aterrissar, socar, golpear, atirar e acenar |
+| **Animações de lado** | parado, andar, correr, pular, subir, cair, aterrissar, agachar, dar rasteira, socar, golpear, atirar e acenar |
 | **Vista de frente** | parado, falar, acenar e comemorar, para diálogos e cutscenes |
 | **Cenários** | cidade e floresta, de dia, ao entardecer e à noite, com parallax |
 | **Objetos** | 21 tipos (caixote, poste, carro, árvore…), os sólidos já com colisão |
@@ -369,6 +369,73 @@ $CollisionShape2D.shape.height = height
 $CollisionShape2D.position.y = -height / 2.0
 ```
 
+### Agachar
+
+Segurar **↓** abaixa o personagem e diminui a colisão. No `jogador.gd` do tutorial:
+
+1. Acrescente a variável, abaixo de `var gravity`:
+
+   ```gdscript
+   var crouching := false
+   ```
+
+2. Em `_physics_process`, logo **antes** de `move_and_slide()`:
+
+   ```gdscript
+   	_crouch()
+   ```
+
+3. Em `_animate`, logo **antes** de `if visual.animation != anim:`:
+
+   ```gdscript
+   	if crouching:
+   		anim = &"crouch"
+   ```
+
+4. No fim do arquivo:
+
+   <!-- arquivo: agachar.gd -->
+   ```gdscript
+
+
+   func _crouch() -> void:
+   	var down := is_on_floor() and Input.is_action_pressed("ui_down")
+   	if down:
+   		velocity.x = 0.0
+   	elif crouching:
+   		down = test_move(global_transform, Vector2(0, -22))  # sem espaço para levantar
+   	if down != crouching:
+   		crouching = down
+   		var height := 68.0 if crouching else 90.0
+   		$CollisionShape2D.shape.height = height
+   		$CollisionShape2D.position.y = -height / 2.0
+   ```
+
+Para dar uma **rasteira** ao atacar agachado, na versão do `jogador.gd` com ataque:
+
+1. Acrescente `sweep` à lista de quadros de acerto:
+
+   <!-- arquivo: rasteira1.gd -->
+   ```gdscript
+   const HIT_FRAME := {&"attack_sword": 4, &"shoot": 2, &"punch": 2, &"sweep": 2}
+   ```
+
+2. Em `attack()`, troque a última linha por:
+
+   <!-- arquivo: rasteira2.gd -->
+   ```gdscript
+   	visual.play(&"sweep" if crouching else visual.attack_animation())
+   ```
+
+3. Em `_crouch()`, troque a primeira linha por esta, para o golpe terminar agachado:
+
+   <!-- arquivo: rasteira3.gd -->
+   ```gdscript
+   	var down := is_on_floor() and (Input.is_action_pressed("ui_down") or attacking and crouching)
+   ```
+
+Os números servem para **Target Height** 128 e o corpo padrão. Para outros tamanhos, use `visual.standing_height()` e `visual.crouching_height()`.
+
 ### Mudar para pixel art
 
 Os JSON não mudam. No grupo **Pixel art** do Inspector:
@@ -444,7 +511,8 @@ A demo mostra tudo funcionando junto. Na pasta do repositório, depois do `npm c
 | ← → ou A D | andar |
 | Shift | correr |
 | Espaço | pular (na cabeça dos inimigos!) |
-| F ou J | atacar |
+| S ou ↓ | agachar |
+| F ou J | atacar (agachado, dá uma rasteira) |
 | Tab ou 1 a 9 | trocar de personagem |
 | C | personalizar o personagem dentro do jogo |
 | V | trocar entre vetor e pixel art |

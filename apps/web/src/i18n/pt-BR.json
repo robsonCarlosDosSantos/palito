@@ -17,6 +17,8 @@
   "anim.jump_up": "Subindo",
   "anim.jump_fall": "Caindo",
   "anim.land": "Aterrissando",
+  "anim.crouch": "Agachado",
+  "anim.sweep": "Rasteira",
   "view.label": "Vista",
   "view.side": "De lado",
   "view.front": "De frente",

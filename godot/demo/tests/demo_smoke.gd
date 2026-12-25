@@ -101,6 +101,7 @@ func _run() -> void:
 	# ataques: Tom acerta de longe com a pistola; Iara, de perto com a espada
 	var andou := p.position.x - x0
 	var beaten := PackedStringArray()
+	var missed := false
 	# a capa voa: a Cora corre
 	current_scene._select(9)
 	await p.sprite.baked
@@ -110,6 +111,32 @@ func _run() -> void:
 	await _shot(8)
 	Input.action_release("run")
 	Input.action_release("move_right")
+	# agachar: cabe embaixo da plataforma baixa, não levanta lá dentro e sai engatinhando
+	for enemy in get_nodes_in_group("enemies"):
+		enemy.process_mode = Node.PROCESS_MODE_DISABLED  # a gosma patrulha bem ali
+	while p._stun > 0.0:
+		await physics_frame
+	p.position = Vector2(300, 600)
+	p.velocity = Vector2.ZERO
+	await _wait(5)
+	Input.action_press("crouch")
+	await _wait(5)
+	var still := p.position.x
+	Input.action_press("move_right")
+	await _wait(20)
+	var crouched: bool = p.sprite.animation == &"crouch" and absf(p.position.x - still) < 2.0
+	await _shot(9)
+	p.position = Vector2(560, 600)  # embaixo da plataforma de x 420 a 640
+	await _wait(3)
+	Input.action_release("crouch")
+	await _wait(10)
+	crouched = crouched and p.sprite.animation == &"crouch"
+	await _wait(110)
+	crouched = crouched and p.position.x > 660.0 and p.sprite.animation != &"crouch"
+	Input.action_release("move_right")
+	for enemy in get_nodes_in_group("enemies"):
+		enemy.process_mode = Node.PROCESS_MODE_INHERIT
+	print("agachou: ", crouched, " (x ", roundf(p.position.x), ")")
 	# encostar de lado machuca, sem empurrar o inimigo
 	var hurt := false
 	for enemy in get_nodes_in_group("enemies"):
@@ -126,13 +153,24 @@ func _run() -> void:
 		enemy.queue_free()  # libera o trecho para os próximos
 	print("inimigo machuca ao encostar: ", hurt)
 	# (a gosma é a mais baixa: o tiro precisa pegar nela também)
-	for a: Array in [[6, "flyer", 240.0], [6, "slime", 240.0], [5, "monster", 90.0]]:
+	# (a rasteira passa por baixo do voador, que depois cai com um tiro)
+	for a: Array in [[6, "flyer", 240.0], [6, "slime", 240.0], [5, "monster", 90.0], [5, "bot", 65.0]]:
 		current_scene._select(a[0])
 		await p.sprite.baked
 		for enemy in get_nodes_in_group("enemies"):
 			if not is_instance_valid(enemy) or enemy.creature.kind != a[1]:
 				continue
+			if a[1] == "flyer":
+				await _face_off(p, enemy, 65.0)
+				Input.action_press("crouch")
+				await _wait(3)
+				p.attack()
+				await _wait(30)
+				Input.action_release("crouch")
+				missed = p._attack == &"" and not enemy.defeated
 			await _face_off(p, enemy, a[2])
+			if a[1] == "bot":
+				Input.action_press("crouch")  # agachada, a Iara dá uma rasteira mesmo com a espada
 			await _wait(5)
 			Input.action_press("attack")
 			await _wait(1)
@@ -140,16 +178,17 @@ func _run() -> void:
 			await _wait(14)
 			await _shot(a[0])
 			await _wait(25)
+			Input.action_release("crouch")
 			if not is_instance_valid(enemy) or enemy.defeated:
 				beaten.append(a[1])
 			if is_instance_valid(enemy):
 				enemy.queue_free()
-	var need := ["idle", "walk", "run", "jump_up", "jump_fall", "land", "attack_sword", "shoot"]
+	var need := ["idle", "walk", "run", "jump_up", "jump_fall", "land", "crouch", "sweep", "attack_sword", "shoot"]
 	var missing := need.filter(func(a: String) -> bool: return not _seen.has(a))
 	print("conversou de frente: ", talked)
-	print("derrotados: ", beaten)
+	print("derrotados: ", beaten, "; rasteira passou por baixo do voador: ", missed)
 	print("animações vistas: ", _seen.keys())
 	print("andou %.0f px, virou para a esquerda: %s, personagem: %s" % [andou, facing_left, p.sprite.character.name])
-	var ok: bool = missing.is_empty() and andou > 100.0 and facing_left and beaten.size() == 3 and talked and hurt
+	var ok: bool = missing.is_empty() and andou > 100.0 and facing_left and beaten.size() == 4 and talked and hurt and crouched and missed
 	print("PALITO_RESULT " + ("ok" if ok else "fail (faltam %s)" % [missing]))
 	quit(0 if ok else 1)

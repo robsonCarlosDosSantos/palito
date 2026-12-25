@@ -30,6 +30,7 @@ describe("build do catálogo", () => {
     expect(Object.keys(catalog.assets)).toHaveLength(61);
     expect(Object.keys(catalog.animations.side ?? {}).sort()).toEqual([
       "attack_sword",
+      "crouch",
       "idle",
       "jump",
       "jump_fall",
@@ -38,6 +39,7 @@ describe("build do catálogo", () => {
       "punch",
       "run",
       "shoot",
+      "sweep",
       "walk",
       "wave",
     ]);

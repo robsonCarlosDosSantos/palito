@@ -3,7 +3,7 @@ extends RefCounted
 ## Baking: personagem → SVG da folha → Image (numa thread) → cache → SpriteFrames.
 ## Ver docs/GODOT_INTEGRATION.md §Baker.
 
-const DEFAULT_ANIMATIONS: Array[String] = ["idle", "walk", "run", "jump_up", "jump_fall", "land", "punch", "attack_sword", "shoot", "wave", "talk", "cheer"]
+const DEFAULT_ANIMATIONS: Array[String] = ["idle", "walk", "run", "jump_up", "jump_fall", "land", "crouch", "sweep", "punch", "attack_sword", "shoot", "wave", "talk", "cheer"]
 ## pixel_size: 0 = vetor; N = pixel art com cada pixel da arte ocupando N px de tela (docs/PIXEL_ART.md).
 ## pixel_colors: 0 = todas as cores, 16 ou 4.
 const DEFAULTS := {"height": 96, "view": "side", "use_cache": true, "threaded": true, "pixel_size": 0, "pixel_colors": 0}
