@@ -1,7 +1,7 @@
 {
  "format": "palito.catalog/1",
  "version": "0.1.0",
- "hash": "sha256-64ab8bf6ee8c41af8366640b44f923b6c4112f09768bb99626ebea94584bc69f",
+ "hash": "sha256-bf2c7a91de36da8aec7cabc17a75c6afc2d36fed2bdd5144af74928cff73664f",
  "renderer": 1,
  "bodies": {
   "child": {
@@ -3673,7 +3673,7 @@
     "view": "side",
     "name_pt": "Socando",
     "loop": true,
-    "duration": 1.05,
+    "duration": 0.4,
     "frames": 8,
     "interpolation": "smooth",
     "sway": {

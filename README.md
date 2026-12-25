@@ -300,14 +300,10 @@ No fim, você terá um personagem que anda, pula e ataca, com cenário, um caixo
    	if visual.animation == &"shoot":
    		var bolt := Bolt.new()
    		bolt.direction = visual.facing
+   		var muzzle := visual.to_global(visual.hand_transform() * Vector2(28, -8))
+   		bolt.drop = maxf(global_position.y - muzzle.y - 17.0, 0.0)  # acerta também os inimigos baixos
    		get_parent().add_child(bolt)
-   		bolt.global_position = visual.to_global(visual.hand_transform() * Vector2(28, -8))
-   		# Área de acerto até perto do chão, para pegar também os inimigos baixos:
-   		var area := CollisionShape2D.new()
-   		area.shape = RectangleShape2D.new()
-   		area.shape.size = Vector2(14, maxf(global_position.y - bolt.global_position.y - 10.0, 14.0))
-   		area.position.y = area.shape.size.y / 2.0
-   		bolt.add_child(area)
+   		bolt.global_position = muzzle
    		return
    	var reach := 70.0
    	var left := 0.0 if visual.facing > 0 else -reach

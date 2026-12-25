@@ -99,8 +99,10 @@ func _on_frame_changed() -> void:
 		var bolt := Bolt.new()
 		bolt.direction = sprite.facing
 		bolt.color = Color(str(sprite.character.parts.item.get("color", "#ffd23f")))
+		var muzzle := sprite.to_global(sprite.hand_transform() * MUZZLE)
+		bolt.drop = maxf(global_position.y - muzzle.y - 17.0, 0.0)  # até 10 px do chão
 		get_parent().add_child(bolt)
-		bolt.global_position = sprite.to_global(sprite.hand_transform() * MUZZLE)
+		bolt.global_position = muzzle
 		return
 	var size := Vector2(REACH[_attack] * TARGET_HEIGHT, 0.7 * TARGET_HEIGHT)
 	var hit := Rect2(global_position + Vector2(0.0 if sprite.facing > 0 else -size.x, -size.y), size)

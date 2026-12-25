@@ -126,7 +126,7 @@ Os arquivos em `assets/src/animations/side/` foram **amostrados do protótipo** 
 | `walk` | Andando | 0,90 | velocidade baixa |
 | `run` | Correndo | 0,57 | velocidade alta (`lean` 8) |
 | `jump` | Pulando | 0,63 | no ar (ver nota) |
-| `punch` | Socando | 1,05 | ataque |
+| `punch` | Socando | 0,4 | ataque |
 | `attack_sword` | Golpeando | 0,48 | golpe com item de perto (sem loop, 8 quadros; acerta no 4) |
 | `shoot` | Atirando | 0,36 | disparo com item de longe (sem loop, 6 quadros; dispara no 2) |
 | `wave` | Acenando | 0,63 | emote |

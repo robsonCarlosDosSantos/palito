@@ -210,8 +210,10 @@ func attack() -> void:
 func _on_frame_changed() -> void:               # sinal frame_changed do sprite
     if sprite.animation == &"shoot" and sprite.frame == 2:
         var bolt := Bolt.new()
+        var muzzle := sprite.to_global(sprite.hand_transform() * Vector2(28, -8))
+        bolt.drop = maxf(global_position.y - muzzle.y - 17.0, 0.0)  # a área de acerto desce até perto do chão
         get_parent().add_child(bolt)
-        bolt.global_position = sprite.to_global(sprite.hand_transform() * Vector2(28, -8))
+        bolt.global_position = muzzle
 ```
 
 `attack_sword` acerta no quadro 4, `shoot` dispara no 2 e `punch` acerta no 2. O `punch` é um ciclo: termine o ataque no sinal `animation_looped`. A demo tem o exemplo inteiro: `player.gd` (golpe, tiro e soco), `bolt.gd` (o tiro) e `enemy.gd` (`defeat()`).
