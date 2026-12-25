@@ -1,5 +1,5 @@
 // Interpolação e amostragem de animações. Contrato: docs/RIG_AND_ANIMATION.md §Formato de animação.
-import type { Animation, AnimationKey, Interpolation, Pose } from "./types.ts";
+import type { Animation, AnimationKey, Interpolation, Pose, Sway } from "./types.ts";
 
 export const DEFAULT_FRAMES = 8;
 
@@ -127,9 +127,24 @@ export function interpolate(
   }
 }
 
+/** Atraso de um segmento da corrente para o seguinte, em ciclos. */
+const SWAY_DELAY = 0.15;
+
+/** Ângulos dos segmentos: cada um repete o anterior com atraso, um pouco mais forte. */
+export function swayAngles(sway: Sway, t: number): [number, number, number] {
+  const at = (i: number): number =>
+    sway.angle +
+    (sway.curl ?? 0) * i +
+    sway.swing *
+      (0.4 + 0.3 * i) *
+      Math.sin(2 * Math.PI * ((sway.cycles ?? 1) * t - SWAY_DELAY * i));
+  return [at(0), at(1), at(2)];
+}
+
 /** Pose da animação no tempo normalizado t. */
 export function sample(anim: Animation, t: number): Pose {
-  return interpolate(anim.keys, t, anim.interpolation, anim.loop);
+  const pose = interpolate(anim.keys, t, anim.interpolation, anim.loop);
+  return anim.sway ? { ...pose, sway: swayAngles(anim.sway, t) } : pose;
 }
 
 export function frameCount(anim: Animation): number {

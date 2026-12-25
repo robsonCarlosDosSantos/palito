@@ -207,7 +207,7 @@
       "required": ["slot", "type"],
       "properties": {
         "slot": { "$ref": "#/$defs/slot" },
-        "type": { "enum": ["svg", "sleeve", "legwear", "foot", "bare_foot", "held_item"] },
+        "type": { "enum": ["svg", "sleeve", "legwear", "foot", "bare_foot", "held_item", "chain"] },
         "hidden_by": { "$ref": "#/$defs/tag_list" },
         "limb": { "$ref": "#/$defs/limb" },
         "length": { "type": "number", "minimum": 0, "maximum": 2 },
@@ -215,6 +215,18 @@
         "cuff": { "$ref": "#/$defs/cuff" },
         "waist": { "type": "string", "minLength": 1, "default": "M83 202 H117 V219 H83 Z" },
         "views": { "type": "object" },
+        "flex": {
+          "type": "number",
+          "minimum": 0,
+          "default": 1,
+          "description": "Quanto do balanço da animação a camada chain segue."
+        },
+        "shape": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/view" },
+          "additionalProperties": { "$ref": "#/$defs/chain_shape" }
+        },
         "fits": {
           "type": "object",
           "description": "Só no catálogo: o desenho ajustado a cada corpo, gerado pelo build.",
@@ -277,6 +289,14 @@
           }
         },
         {
+          "if": { "properties": { "type": { "const": "chain" } }, "required": ["type"] },
+          "then": {
+            "required": ["shape"],
+            "properties": { "slot": { "enum": ["hair_back", "hood_back"] } },
+            "propertyNames": { "enum": ["slot", "type", "hidden_by", "flex", "shape"] }
+          }
+        },
+        {
           "if": { "properties": { "type": { "const": "bare_foot" } }, "required": ["type"] },
           "then": {
             "required": ["limb"],
@@ -284,6 +304,30 @@
           }
         }
       ]
+    },
+    "chain_shape": {
+      "description": "Pano ou mecha solta: preso em root e caindo para baixo na pose parada.",
+      "type": "object",
+      "required": ["root", "lengths", "widths"],
+      "additionalProperties": false,
+      "properties": {
+        "root": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "lengths": {
+          "type": "array",
+          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "minItems": 2,
+          "maxItems": 3
+        },
+        "widths": {
+          "type": "array",
+          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "minItems": 3,
+          "maxItems": 4
+        }
+      },
+      "if": { "properties": { "lengths": { "minItems": 3 } } },
+      "then": { "properties": { "widths": { "minItems": 4 } } },
+      "else": { "properties": { "widths": { "maxItems": 3 } } }
     },
     "source_layer": {
       "description": "Camada na fonte: views apontam para arquivos .svg na pasta da peça.",

@@ -84,6 +84,15 @@ func _run() -> void:
 	# ataques: Iara acerta de perto com a espada; Tom, de longe com a pistola
 	var andou := p.position.x - x0
 	var beaten := PackedStringArray()
+	# a capa voa: a Cora corre
+	current_scene._select(9)
+	await p.sprite.baked
+	Input.action_press("move_right")
+	Input.action_press("run")
+	await _wait(30)
+	await _shot(8)
+	Input.action_release("run")
+	Input.action_release("move_right")
 	for a: Array in [[5, "slime", 90.0], [6, "flyer", 240.0]]:
 		current_scene._select(a[0])
 		await p.sprite.baked

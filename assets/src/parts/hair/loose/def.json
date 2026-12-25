@@ -1,0 +1,88 @@
+{
+  "id": "loose",
+  "category": "hair",
+  "name": {
+    "pt-BR": "Solto",
+    "en": "Loose"
+  },
+  "colorable": true,
+  "default_color": "#1d1d22",
+  "layers": [
+    {
+      "slot": "hair_back",
+      "type": "chain",
+      "flex": 0.7,
+      "hidden_by": [
+        "covers_head"
+      ],
+      "shape": {
+        "side": {
+          "root": [
+            82,
+            66
+          ],
+          "lengths": [
+            30,
+            30,
+            30
+          ],
+          "widths": [
+            42,
+            44,
+            42,
+            32
+          ]
+        },
+        "front": {
+          "root": [
+            100,
+            70
+          ],
+          "lengths": [
+            30,
+            30,
+            30
+          ],
+          "widths": [
+            80,
+            96,
+            102,
+            94
+          ]
+        }
+      }
+    },
+    {
+      "slot": "hair_front",
+      "type": "svg",
+      "views": {
+        "side": "side.svg",
+        "front": "front.svg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    },
+    {
+      "file": "front.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    }
+  ]
+}

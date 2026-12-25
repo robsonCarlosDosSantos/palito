@@ -2,6 +2,7 @@
 // Mudou a saída? Incremente RENDERER_VERSION, atualize o GDScript e os goldens no mesmo PR.
 import { cut, det, dk, fmt, INK, light, limb, line, LW, num, tube, type Vec } from "./math.ts";
 import { bodyShape, type BodyShape } from "./body.ts";
+import { renderChain } from "./chain.ts";
 import { fps, frameCount, sampleFrame } from "./anim.ts";
 import { snapPose } from "./pixel.ts";
 import type {
@@ -244,6 +245,12 @@ function renderLayer(
           ? [e[0] + (layer.limb === "leg_far" ? -7 : 7), e[1] + 3]
           : [e[0] + 8, e[1] + 2];
       return tube([e, toe], 8 + extra, k.skin);
+    }
+    case "chain": {
+      const c = layer.shape[view] ?? layer.shape.side;
+      if (!c) return "";
+      const torso = layer.slot === "hood_back" ? shape : null;
+      return renderChain(c, pose.sway ?? [0, 0, 0], layer.flex ?? 1, k.color, k.detail, torso);
     }
     case "held_item": {
       const frag = layer.views[artView(layer.views, view)];

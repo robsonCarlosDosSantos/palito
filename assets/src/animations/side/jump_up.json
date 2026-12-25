@@ -1,31 +1,59 @@
 {
- "format": "palito.animation/1",
- "id": "jump_up",
- "view": "side",
- "name_pt": "Subindo",
- "loop": true,
- "duration": 0.4,
- "frames": 4,
- "interpolation": "smooth",
- "keys": [
-  {
-   "t": 0,
-   "bob": 0,
-   "tilt": -3,
-   "lean": 0,
-   "shadow": 0,
-   "arm_near": [90, 30],
-   "arm_far": [63, 27],
-   "leg_near": [37, -55.5],
-   "leg_far": [12.5, -39]
+  "format": "palito.animation/1",
+  "id": "jump_up",
+  "view": "side",
+  "name_pt": "Subindo",
+  "loop": true,
+  "duration": 0.4,
+  "frames": 4,
+  "interpolation": "smooth",
+  "sway": {
+    "angle": 4,
+    "swing": 4
   },
-  {
-   "t": 0.5,
-   "tilt": -3.4,
-   "arm_near": [101.2, 32.4],
-   "arm_far": [72.2, 29],
-   "leg_near": [41.4, -62.9],
-   "leg_far": [14.7, -44.2]
-  }
- ]
+  "keys": [
+    {
+      "t": 0,
+      "bob": 0,
+      "tilt": -3,
+      "lean": 0,
+      "shadow": 0,
+      "arm_near": [
+        90,
+        30
+      ],
+      "arm_far": [
+        63,
+        27
+      ],
+      "leg_near": [
+        37,
+        -55.5
+      ],
+      "leg_far": [
+        12.5,
+        -39
+      ]
+    },
+    {
+      "t": 0.5,
+      "tilt": -3.4,
+      "arm_near": [
+        101.2,
+        32.4
+      ],
+      "arm_far": [
+        72.2,
+        29
+      ],
+      "leg_near": [
+        41.4,
+        -62.9
+      ],
+      "leg_far": [
+        14.7,
+        -44.2
+      ]
+    }
+  ]
 }

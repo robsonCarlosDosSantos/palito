@@ -1,100 +1,200 @@
 {
- "format": "palito.animation/1",
- "id": "wave",
- "view": "side",
- "name_pt": "Acenando",
- "loop": true,
- "duration": 0.63,
- "frames": 8,
- "interpolation": "smooth",
- "keys": [
-  {
-   "t": 0,
-   "bob": 0,
-   "tilt": -3,
-   "lean": 0,
-   "shadow": 1,
-   "arm_near": [112, 48],
-   "arm_far": [-6, 12],
-   "leg_near": [4, -2],
-   "leg_far": [-4, 2]
+  "format": "palito.animation/1",
+  "id": "wave",
+  "view": "side",
+  "name_pt": "Acenando",
+  "loop": true,
+  "duration": 0.63,
+  "frames": 8,
+  "interpolation": "smooth",
+  "sway": {
+    "angle": 8,
+    "swing": 4
   },
-  {
-   "t": 0.125,
-   "bob": 0,
-   "tilt": -3,
-   "lean": 0,
-   "shadow": 1,
-   "arm_near": [112, 66.38],
-   "arm_far": [-6, 12],
-   "leg_near": [4, -2],
-   "leg_far": [-4, 2]
-  },
-  {
-   "t": 0.25,
-   "bob": 0,
-   "tilt": -3,
-   "lean": 0,
-   "shadow": 1,
-   "arm_near": [112, 74],
-   "arm_far": [-6, 12],
-   "leg_near": [4, -2],
-   "leg_far": [-4, 2]
-  },
-  {
-   "t": 0.375,
-   "bob": 0,
-   "tilt": -3,
-   "lean": 0,
-   "shadow": 1,
-   "arm_near": [112, 66.38],
-   "arm_far": [-6, 12],
-   "leg_near": [4, -2],
-   "leg_far": [-4, 2]
-  },
-  {
-   "t": 0.5,
-   "bob": 0,
-   "tilt": -3,
-   "lean": 0,
-   "shadow": 1,
-   "arm_near": [112, 48],
-   "arm_far": [-6, 12],
-   "leg_near": [4, -2],
-   "leg_far": [-4, 2]
-  },
-  {
-   "t": 0.625,
-   "bob": 0,
-   "tilt": -3,
-   "lean": 0,
-   "shadow": 1,
-   "arm_near": [112, 29.62],
-   "arm_far": [-6, 12],
-   "leg_near": [4, -2],
-   "leg_far": [-4, 2]
-  },
-  {
-   "t": 0.75,
-   "bob": 0,
-   "tilt": -3,
-   "lean": 0,
-   "shadow": 1,
-   "arm_near": [112, 22],
-   "arm_far": [-6, 12],
-   "leg_near": [4, -2],
-   "leg_far": [-4, 2]
-  },
-  {
-   "t": 0.875,
-   "bob": 0,
-   "tilt": -3,
-   "lean": 0,
-   "shadow": 1,
-   "arm_near": [112, 29.62],
-   "arm_far": [-6, 12],
-   "leg_near": [4, -2],
-   "leg_far": [-4, 2]
-  }
- ]
+  "keys": [
+    {
+      "t": 0,
+      "bob": 0,
+      "tilt": -3,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+        112,
+        48
+      ],
+      "arm_far": [
+        -6,
+        12
+      ],
+      "leg_near": [
+        4,
+        -2
+      ],
+      "leg_far": [
+        -4,
+        2
+      ]
+    },
+    {
+      "t": 0.125,
+      "bob": 0,
+      "tilt": -3,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+        112,
+        66.38
+      ],
+      "arm_far": [
+        -6,
+        12
+      ],
+      "leg_near": [
+        4,
+        -2
+      ],
+      "leg_far": [
+        -4,
+        2
+      ]
+    },
+    {
+      "t": 0.25,
+      "bob": 0,
+      "tilt": -3,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+        112,
+        74
+      ],
+      "arm_far": [
+        -6,
+        12
+      ],
+      "leg_near": [
+        4,
+        -2
+      ],
+      "leg_far": [
+        -4,
+        2
+      ]
+    },
+    {
+      "t": 0.375,
+      "bob": 0,
+      "tilt": -3,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+        112,
+        66.38
+      ],
+      "arm_far": [
+        -6,
+        12
+      ],
+      "leg_near": [
+        4,
+        -2
+      ],
+      "leg_far": [
+        -4,
+        2
+      ]
+    },
+    {
+      "t": 0.5,
+      "bob": 0,
+      "tilt": -3,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+        112,
+        48
+      ],
+      "arm_far": [
+        -6,
+        12
+      ],
+      "leg_near": [
+        4,
+        -2
+      ],
+      "leg_far": [
+        -4,
+        2
+      ]
+    },
+    {
+      "t": 0.625,
+      "bob": 0,
+      "tilt": -3,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+        112,
+        29.62
+      ],
+      "arm_far": [
+        -6,
+        12
+      ],
+      "leg_near": [
+        4,
+        -2
+      ],
+      "leg_far": [
+        -4,
+        2
+      ]
+    },
+    {
+      "t": 0.75,
+      "bob": 0,
+      "tilt": -3,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+        112,
+        22
+      ],
+      "arm_far": [
+        -6,
+        12
+      ],
+      "leg_near": [
+        4,
+        -2
+      ],
+      "leg_far": [
+        -4,
+        2
+      ]
+    },
+    {
+      "t": 0.875,
+      "bob": 0,
+      "tilt": -3,
+      "lean": 0,
+      "shadow": 1,
+      "arm_near": [
+        112,
+        29.62
+      ],
+      "arm_far": [
+        -6,
+        12
+      ],
+      "leg_near": [
+        4,
+        -2
+      ],
+      "leg_far": [
+        -4,
+        2
+      ]
+    }
+  ]
 }

@@ -1,31 +1,60 @@
 {
- "format": "palito.animation/1",
- "id": "jump_fall",
- "view": "side",
- "name_pt": "Caindo",
- "loop": true,
- "duration": 0.5,
- "frames": 4,
- "interpolation": "smooth",
- "keys": [
-  {
-   "t": 0,
-   "bob": 0,
-   "tilt": 2,
-   "lean": 0,
-   "shadow": 0,
-   "arm_near": [140, 20],
-   "arm_far": [120, 24],
-   "leg_near": [14, -18],
-   "leg_far": [-10, -8]
+  "format": "palito.animation/1",
+  "id": "jump_fall",
+  "view": "side",
+  "name_pt": "Caindo",
+  "loop": true,
+  "duration": 0.5,
+  "frames": 4,
+  "interpolation": "smooth",
+  "sway": {
+    "angle": 30,
+    "swing": 8,
+    "curl": 28
   },
-  {
-   "t": 0.5,
-   "tilt": 2.5,
-   "arm_near": [146, 28],
-   "arm_far": [126, 30],
-   "leg_near": [16, -22],
-   "leg_far": [-8, -12]
-  }
- ]
+  "keys": [
+    {
+      "t": 0,
+      "bob": 0,
+      "tilt": 2,
+      "lean": 0,
+      "shadow": 0,
+      "arm_near": [
+        140,
+        20
+      ],
+      "arm_far": [
+        120,
+        24
+      ],
+      "leg_near": [
+        14,
+        -18
+      ],
+      "leg_far": [
+        -10,
+        -8
+      ]
+    },
+    {
+      "t": 0.5,
+      "tilt": 2.5,
+      "arm_near": [
+        146,
+        28
+      ],
+      "arm_far": [
+        126,
+        30
+      ],
+      "leg_near": [
+        16,
+        -22
+      ],
+      "leg_far": [
+        -8,
+        -12
+      ]
+    }
+  ]
 }
