@@ -161,7 +161,10 @@ func _enemy() -> void:
 ## Fechar o jogo no meio da geração: outro processo tem que sair sozinho, com código 0.
 func _quit() -> void:
 	var args := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", "res://tests/quit_smoke.gd"]
-	var pid := OS.create_process(OS.get_executable_path(), args)
+	# com pipe, a saída dele não se mistura com a nossa: ao fechar no meio, o Godot avisa que restaram recursos
+	# em uso, o que é esperado, e run-godot.ts trataria como erro
+	var process := OS.execute_with_pipe(OS.get_executable_path(), args, false)
+	var pid: int = process.get("pid", -1)
 	var t0 := Time.get_ticks_msec()
 	while OS.is_process_running(pid) and Time.get_ticks_msec() - t0 < 20000:
 		await (Engine.get_main_loop() as SceneTree).process_frame
