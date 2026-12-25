@@ -125,6 +125,12 @@ func attack_animation() -> StringName:
 	return &"shoot" if "ranged" in tags else &"attack_sword"
 
 
+## Altura do pé ao topo da cabeça na escala do nó (sem cabelo nem chapéu), para a caixa de colisão.
+func standing_height() -> float:
+	var head_y: float = PalitoRenderer.body_shape(Palito.catalog, character.to_dict()).head_y if character else 0.0
+	return (264.0 - head_y) * target_height / 356.0
+
+
 ## A mão da frente no quadro atual, no espaço deste nó: leva um ponto do desenho do item (origem no punho,
 ## +x ao longo do antebraço) para cá. A ponta de uma pistola: to_global(hand_transform() * Vector2(30, -10)).
 func hand_transform() -> Transform2D:
@@ -134,7 +140,7 @@ func hand_transform() -> Transform2D:
 	var pose := PalitoAnim.sample_frame(anims[String(animation)], frame)
 	var hand: PackedFloat64Array = PalitoRenderer.pose_limbs(Palito.catalog, character.to_dict(), pose).arm_near[2]
 	var pivot := Vector2(100, 300)
-	var body := Transform2D(deg_to_rad(pose.lean), pivot) * Transform2D(0.0, Vector2(0, pose.bob) - pivot)
+	var body := Transform2D(deg_to_rad(pose.lean), pivot) * Transform2D(0.0, Vector2(0, pose.bob * PalitoRenderer.body_shape(Palito.catalog, character.to_dict()).bob) - pivot)
 	var item := Transform2D(deg_to_rad(90.0 - (pose.arm_near[0] + pose.arm_near[1])), Vector2(hand[0], hand[1]))
 	var units := Transform2D(0.0, Vector2.ONE * (target_height / 356.0), 0.0, Vector2.ZERO)
 	return units * Transform2D(0.0, -Vector2(100, 296)) * body * item

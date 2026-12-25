@@ -125,7 +125,7 @@ func run() -> Dictionary:
 	const PREGEN := "user://palito_pregen_test/"
 	PalitoCache.new(PREGEN).clear()
 	var pre: Dictionary = await PalitoPregen.run("res://tests/data/fixtures", [96] as Array[int], PREGEN, PackedStringArray(["idle", "walk"]))
-	_check(pre.errors.is_empty() and pre.baked == 18, "pré-gera as 18 fixtures: %d, erros %s" % [pre.baked, pre.errors])
+	_check(pre.errors.is_empty() and pre.baked == DirAccess.get_files_at("res://tests/data/fixtures").size(), "pré-gera todas as fixtures: %d, erros %s" % [pre.baked, pre.errors])
 	var before := DirAccess.get_files_at(CACHE_DIR).size()
 	baker.cache.baked_dir = PREGEN
 	var pre_frames := await baker.bake(leo, {"height": 96, "animations": PackedStringArray(["idle", "walk"])})
@@ -183,6 +183,17 @@ func _hand(node: PalitoCharacter, cat: Dictionary) -> void:
 	_check(node.attack_animation() == &"shoot", "varinha, tiro")
 	node.target_height = 356
 	await node.baked
+	_check(absf(node.standing_height() - 264.0) < 0.01, "altura do corpo padrão: %s" % node.standing_height())
+	_check_hand(node)
+	var child: PalitoCharacterData = node.character.duplicate(true)
+	child.body = "child"
+	node.character = child
+	await node.baked
+	_check(node.standing_height() < 230.0, "a criança é mais baixa: %s" % node.standing_height())
+	_check_hand(node)
+
+
+func _check_hand(node: PalitoCharacter) -> void:
 	node.pause()
 	var wrong := PackedStringArray()
 	for anim: StringName in [&"idle", &"run", &"attack_sword", &"shoot"]:
@@ -194,4 +205,4 @@ func _hand(node: PalitoCharacter, cat: Dictionary) -> void:
 			var c := tex.get_image().get_pixelv(Vector2i(at.floor()))
 			if c.to_html(false) != "ffd23f":
 				wrong.append("%s[%d] %s" % [anim, i, c.to_html()])
-	_check(wrong.is_empty(), "hand_transform acompanha a mão: %s" % ", ".join(wrong))
+	_check(wrong.is_empty(), "hand_transform acompanha a mão (%s): %s" % [node.character.body, ", ".join(wrong)])

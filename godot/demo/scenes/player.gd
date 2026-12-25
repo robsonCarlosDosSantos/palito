@@ -22,6 +22,7 @@ const MUZZLE := Vector2(28, -8)
 const Bolt := preload("res://scenes/bolt.gd")
 
 var sprite: PalitoCharacter
+var _collision: CollisionShape2D
 var _coyote := 0.0
 var _buffer := 0.0
 var _was_on_floor := true
@@ -43,16 +44,11 @@ func _ready() -> void:
 	sprite.frame_changed.connect(_on_frame_changed)
 	add_child(sprite)
 
-	# Cápsula fixa com a base no pé: o personagem ocupa de y 32 a 296 na prancheta (264 de 356).
-	var s := TARGET_HEIGHT / 356.0
-	var body_h := 264.0 * s * 0.92
-	var shape := CapsuleShape2D.new()
-	shape.radius = 0.12 * TARGET_HEIGHT
-	shape.height = body_h
-	var col := CollisionShape2D.new()
-	col.shape = shape
-	col.position = Vector2(0, -body_h / 2.0)
-	add_child(col)
+	# Cápsula com a base no pé; a altura vem do corpo do personagem (set_character).
+	_collision = CollisionShape2D.new()
+	_collision.shape = CapsuleShape2D.new()
+	_collision.shape.radius = 0.12 * TARGET_HEIGHT
+	add_child(_collision)
 
 	var cam := Camera2D.new()
 	cam.position_smoothing_enabled = true
@@ -66,6 +62,9 @@ func _ready() -> void:
 func set_character(data: PalitoCharacterData) -> void:
 	_bake_started = Time.get_ticks_usec()
 	sprite.character = data
+	var height := sprite.standing_height() * 0.92
+	_collision.shape.height = height
+	_collision.position = Vector2(0, -height / 2.0)
 
 
 ## 0 = vetor; N = pixel art com pixels de N × N na tela. A altura do personagem não muda.

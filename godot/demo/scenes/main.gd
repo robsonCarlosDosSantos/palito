@@ -3,7 +3,8 @@ extends Node2D
 ## mais os montados na tela de personalização (C), salvos em user://characters/. V troca o visual.
 
 const CHARACTERS: Array[String] = ["res://characters/leo.json", "res://characters/nina.json", "res://characters/kai.json",
-	"res://characters/robo.json", "res://characters/gata.json", "res://characters/iara.json", "res://characters/tom.json"]
+	"res://characters/robo.json", "res://characters/gata.json", "res://characters/iara.json", "res://characters/tom.json",
+	"res://characters/lia.json", "res://characters/bento.json"]
 const USER_CHARACTERS := "user://characters/"
 ## Visuais da tecla V: nome, pixel_size e pixel_colors (docs/PIXEL_ART.md).
 const LOOKS: Array[Array] = [["vetor", 0, 0], ["pixel art", 2, 0], ["pixel art, 16 cores", 2, 16], ["pixel art, 4 tons", 2, 4]]

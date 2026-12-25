@@ -183,7 +183,7 @@ O export de macOS pede `textures/vram_compression/import_etc2_astc=true` no proj
 
 ## Física e jogabilidade
 
-- Colisão: uma `CapsuleShape2D` fixa (raio ≈ 0,12·altura, altura ≈ 0,68·altura, que é o corpo de y 32 a 296 da prancheta), com a base no pé. Não acompanhe os membros.
+- Colisão: uma `CapsuleShape2D` com raio ≈ 0,12·altura e altura `sprite.standing_height() * 0.92` (do pé ao topo da cabeça; a criança é mais baixa), com a base no pé. Não acompanhe os membros.
 - Pulo: use as animações `jump_up` (subindo), `jump_fall` (caindo) e `land` (1–2 quadros, `loop: false`). Elas devem ter `bob ≈ 0`, porque o deslocamento é da física.
 - Máquina de estados simples na demo:
 

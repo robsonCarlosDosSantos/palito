@@ -83,29 +83,32 @@ static func _fill_tokens(fragment: String, k: Dictionary) -> String:
 	return fragment.replace("{{color}}", k.color).replace("{{detail}}", k.detail).replace("{{light}}", k.light).replace("{{skin}}", k.skin).replace("{{ink}}", PalitoMath.INK)
 
 
-static func _render_layer(layer: Dictionary, view: String, k: Dictionary, limbs: Dictionary, pose: Dictionary) -> String:
+static func _render_layer(layer: Dictionary, view: String, k: Dictionary, limbs: Dictionary, pose: Dictionary, body: String, shape: Dictionary) -> String:
+	# o membro e a roupa dele engrossam juntos
+	var extra: float = shape.limb_width[0 if String(layer.limb).begins_with("arm") else 1] if layer.has("limb") else 0.0
+	var fit: Dictionary = layer.get("fits", {}).get(body, {})
 	match String(layer.type):
 		"svg":
-			var frag: String = layer.views.get(view, "")
+			var frag: String = fit.get(view, layer.views.get(view, ""))
 			return _fill_tokens(frag, k) if frag != "" else ""
 		"sleeve":
 			var L: Array[PackedFloat64Array] = limbs[layer.limb]
-			var s := PalitoMath.tube(PalitoMath.cut(L, 0.0, layer.length), layer.width, k.color)
+			var s := PalitoMath.tube(PalitoMath.cut(L, 0.0, layer.length), layer.width + extra, k.color)
 			if layer.has("cuff"):
 				var cf: Dictionary = layer.cuff
-				s += PalitoMath.tube(PalitoMath.cut(L, cf.from, cf.to), layer.width + cf.extra_width, k.detail)
+				s += PalitoMath.tube(PalitoMath.cut(L, cf.from, cf.to), layer.width + extra + cf.extra_width, k.detail)
 			return s
 		"legwear":
 			var L: Array[PackedFloat64Array] = limbs[layer.limb]
 			var p := PalitoMath.cut(L, 0.0, layer.length)
-			var waist: String = layer.get("waist", DEFAULT_WAIST)
+			var waist: String = fit.get("waist", layer.get("waist", DEFAULT_WAIST))
 			var s := '<path d="%s" fill="%s" stroke="%s" stroke-width="%s" stroke-linejoin="round"/>' % [waist, PalitoMath.INK, PalitoMath.INK, PalitoMath.num(2.0 * PalitoMath.LW)]
-			s += PalitoMath.line(p, layer.width + 2.0 * PalitoMath.LW, PalitoMath.INK)
+			s += PalitoMath.line(p, layer.width + extra + 2.0 * PalitoMath.LW, PalitoMath.INK)
 			s += '<path d="%s" fill="%s"/>' % [waist, k.color]
-			s += PalitoMath.line(p, layer.width, k.color)
+			s += PalitoMath.line(p, layer.width + extra, k.color)
 			if layer.has("cuff"):
 				var cf: Dictionary = layer.cuff
-				s += PalitoMath.tube(PalitoMath.cut(L, cf.from, cf.to), layer.width + cf.extra_width, k.detail)
+				s += PalitoMath.tube(PalitoMath.cut(L, cf.from, cf.to), layer.width + extra + cf.extra_width, k.detail)
 			return s
 		"foot":
 			var frag: String = layer.views.get(view, "")
@@ -116,7 +119,7 @@ static func _render_layer(layer: Dictionary, view: String, k: Dictionary, limbs:
 		"bare_foot":
 			var e: PackedFloat64Array = limbs[layer.limb][2]
 			var pts: Array[PackedFloat64Array] = [e, PalitoMath.pt(e[0] + 8.0, e[1] + 2.0)]
-			return PalitoMath.tube(pts, 8.0, k.skin)
+			return PalitoMath.tube(pts, 8.0 + extra, k.skin)
 		"held_item":
 			var frag: String = layer.views.get(view, "")
 			if frag == "":
@@ -127,13 +130,30 @@ static func _render_layer(layer: Dictionary, view: String, k: Dictionary, limbs:
 	return ""
 
 
-static func pose_limbs(cat: Dictionary, ch: Dictionary, pose: Dictionary) -> Dictionary:
+## Medidas do corpo do personagem. Port de packages/core/src/body.ts.
+static func body_shape(cat: Dictionary, ch: Dictionary) -> Dictionary:
 	var bodies: Dictionary = cat.bodies
 	var body: Dictionary = bodies.get(ch.get("body", "default"), bodies.get("default", {}))
-	var arm: Array = body.bones.arm
-	var leg: Array = body.bones.leg
-	var shoulder := PalitoMath.pt(100.0, 144.0)
-	var hip := PalitoMath.pt(100.0, 212.0)
+	var torso: Array = body.get("torso", [1.0, 1.0])
+	var hip: float = body.get("hip", 212.0)
+	return {
+		"bones": body.bones,
+		"shoulder": PalitoMath.pt(100.0, hip + (144.0 - 212.0) * torso[1]),
+		"hip": PalitoMath.pt(100.0, hip),
+		"torso": torso,
+		"head_y": hip + (140.0 - 212.0) * torso[1] - 140.0 + body.get("head", 0.0),
+		"limb_width": body.get("limb_width", [0.0, 0.0]),
+		"shadow": body.get("shadow", 1.0),
+		"bob": (body.bones.leg[0] + body.bones.leg[1]) / 82.0,
+	}
+
+
+static func pose_limbs(cat: Dictionary, ch: Dictionary, pose: Dictionary) -> Dictionary:
+	var shape := body_shape(cat, ch)
+	var arm: Array = shape.bones.arm
+	var leg: Array = shape.bones.leg
+	var shoulder: PackedFloat64Array = shape.shoulder
+	var hip: PackedFloat64Array = shape.hip
 	return {
 		"arm_near": PalitoMath.limb(shoulder, pose.arm_near[0], pose.arm_near[1], arm[0], arm[1]),
 		"arm_far": PalitoMath.limb(shoulder, pose.arm_far[0], pose.arm_far[1], arm[0], arm[1]),
@@ -152,6 +172,11 @@ static func _hidden(list: Array, tags: Dictionary) -> bool:
 ## Conteúdo de cada slot (sem o <g>).
 static func render_slots(cat: Dictionary, ch: Dictionary, pose: Dictionary, view: String = "side") -> Dictionary:
 	var limbs := pose_limbs(cat, ch, pose)
+	var shape := body_shape(cat, ch)
+	var sx: float = shape.torso[0]
+	var sy: float = shape.torso[1]
+	var arm_w: float = ARM_W + shape.limb_width[0]
+	var leg_w: float = LEG_W + shape.limb_width[1]
 	var parts := equipped_parts(cat, ch)
 	var tags := {}
 	for p in parts:
@@ -161,12 +186,12 @@ static func render_slots(cat: Dictionary, ch: Dictionary, pose: Dictionary, view
 	var skin_far := PalitoMath.dk(skin)
 	var out := {}
 
-	_add(out, "arm_far", PalitoMath.tube(limbs.arm_far, ARM_W, skin_far))
-	_add(out, "leg_far", PalitoMath.tube(limbs.leg_far, LEG_W, skin_far))
-	var neck: Array[PackedFloat64Array] = [PalitoMath.pt(100.0, 112.0), PalitoMath.pt(100.0, 140.0)]
-	_add(out, "torso", PalitoMath.tube(neck, 7.0, skin) + '<rect x="89" y="134" width="22" height="84" rx="10" fill="%s" stroke="%s" stroke-width="%s"/>' % [skin, PalitoMath.INK, PalitoMath.num(PalitoMath.LW)])
-	_add(out, "leg_near", PalitoMath.tube(limbs.leg_near, LEG_W, skin))
-	_add(out, "arm_near", PalitoMath.tube(limbs.arm_near, ARM_W, skin))
+	_add(out, "arm_far", PalitoMath.tube(limbs.arm_far, arm_w, skin_far))
+	_add(out, "leg_far", PalitoMath.tube(limbs.leg_far, leg_w, skin_far))
+	var neck: Array[PackedFloat64Array] = [PalitoMath.pt(100.0, 112.0 + shape.head_y), PalitoMath.pt(100.0, 140.0 + shape.head_y)]
+	_add(out, "torso", PalitoMath.tube(neck, 7.0, skin) + '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s" stroke="%s" stroke-width="%s"/>' % [PalitoMath.num(100.0 - 11.0 * sx), PalitoMath.num(shape.hip[1] - 78.0 * sy), PalitoMath.num(22.0 * sx), PalitoMath.num(84.0 * sy), PalitoMath.num(minf(10.0, 11.0 * sx)), skin, PalitoMath.INK, PalitoMath.num(PalitoMath.LW)])
+	_add(out, "leg_near", PalitoMath.tube(limbs.leg_near, leg_w, skin))
+	_add(out, "arm_near", PalitoMath.tube(limbs.arm_near, arm_w, skin))
 	_add(out, "head", '<circle cx="100" cy="76" r="44" fill="%s" stroke="%s" stroke-width="%s"/>' % [skin, PalitoMath.INK, PalitoMath.num(PalitoMath.LW)])
 
 	for p in parts:
@@ -177,7 +202,7 @@ static func render_slots(cat: Dictionary, ch: Dictionary, pose: Dictionary, view
 			if _hidden(layer.get("hidden_by", []), tags):
 				continue
 			var k := _slot_colors(layer.slot, layer.type, p.color, skin)
-			_add(out, layer.slot, _render_layer(layer, view, k, limbs, pose))
+			_add(out, layer.slot, _render_layer(layer, view, k, limbs, pose, ch.get("body", "default"), shape))
 	return out
 
 
@@ -189,9 +214,12 @@ static func _add(out: Dictionary, slot: String, s: String) -> void:
 ## Personagem numa pose: sombra + grupo do corpo, sem o <svg> externo.
 static func render_character(cat: Dictionary, ch: Dictionary, pose: Dictionary, view: String = "side", ids: bool = false) -> String:
 	var slots := render_slots(cat, ch, pose, view)
+	var shape := body_shape(cat, ch)
 	var head := "rotate(%s 100 120)" % PalitoMath.fmt(pose.tilt)
-	var out := '<ellipse cx="100" cy="305" rx="%s" ry="%s" fill="#000" opacity=".12"/>' % [PalitoMath.fmt(42.0 * pose.shadow), PalitoMath.fmt(6.0 * pose.shadow)]
-	out += '<g transform="rotate(%s 100 300) translate(0 %s)">' % [PalitoMath.fmt(pose.lean), PalitoMath.fmt(pose.bob)]
+	if shape.head_y != 0.0:
+		head = "translate(0 %s) %s" % [PalitoMath.fmt(shape.head_y), head]
+	var out := '<ellipse cx="100" cy="305" rx="%s" ry="%s" fill="#000" opacity=".12"/>' % [PalitoMath.fmt(42.0 * pose.shadow * shape.shadow), PalitoMath.fmt(6.0 * pose.shadow)]
+	out += '<g transform="rotate(%s 100 300) translate(0 %s)">' % [PalitoMath.fmt(pose.lean), PalitoMath.fmt(pose.bob * shape.bob)]
 	for entry: Array in SLOTS:
 		var slot: String = entry[0]
 		if not slots.has(slot):
@@ -211,6 +239,7 @@ static func render_svg(cat: Dictionary, ch: Dictionary, pose: Dictionary, view: 
 
 
 static func _sheet_page(cat: Dictionary, ch: Dictionary, anims: Array, s: float, view: String, ids: bool, snap: bool) -> Dictionary:
+	var bob: float = body_shape(cat, ch).bob
 	var cw := ceili(220.0 * s)
 	var chh := ceili(356.0 * s)
 	var cols := 0
@@ -227,7 +256,7 @@ static func _sheet_page(cat: Dictionary, ch: Dictionary, anims: Array, s: float,
 		for i in PalitoAnim.frame_count(anim):
 			parts.append('<g transform="translate(%s %s)">' % [PalitoMath.fmt(i * ux), PalitoMath.fmt(row * uy)])
 			var pose := PalitoAnim.sample_frame(anim, i)
-			parts.append(render_character(cat, ch, PalitoPixel.snap_pose(pose, 356.0 * s) if snap else pose, view, ids))
+			parts.append(render_character(cat, ch, PalitoPixel.snap_pose(pose, 356.0 * s, bob) if snap else pose, view, ids))
 			parts.append("</g>")
 	parts.append("</svg>")
 	return {"svg": "".join(parts), "size": [cols * cw, anims.size() * chh]}

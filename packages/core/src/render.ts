@@ -1,6 +1,7 @@
 // Renderizador: (catálogo, personagem, pose, vista) → SVG. Contrato: docs/RENDERING_SPEC.md §5–9.
 // Mudou a saída? Incremente RENDERER_VERSION, atualize o GDScript e os goldens no mesmo PR.
-import { cut, det, dk, fmt, INK, light, limb, line, LW, tube, type Vec } from "./math.ts";
+import { cut, det, dk, fmt, INK, light, limb, line, LW, num, tube, type Vec } from "./math.ts";
+import { bodyShape, type BodyShape } from "./body.ts";
 import { fps, frameCount, sampleFrame } from "./anim.ts";
 import { snapPose } from "./pixel.ts";
 import type {
@@ -20,16 +21,11 @@ export const RENDERER_VERSION = 1;
 
 export const VIEWBOX: readonly [number, number, number, number] = [-10, -40, 220, 356];
 export const ORIGIN: Vec = [100, 296];
-const SHOULDER: Vec = [100, 144];
-const HIP: Vec = [100, 212];
-const NECK: Vec[] = [
-  [100, 112],
-  [100, 140],
-];
 const ARM_W = 7;
 const LEG_W = 8;
 const FACE_T = "translate(121 0) scale(.72 1) translate(-100 0)";
-const DEFAULT_WAIST = "M83 202 H117 V219 H83 Z";
+/** Cós das calças sem `waist` próprio. */
+export const DEFAULT_WAIST = "M83 202 H117 V219 H83 Z";
 
 type SlotTransform = "head" | "face" | null;
 
@@ -147,19 +143,29 @@ function fillTokens(fragment: string, k: SlotColors): string {
 
 type Limbs = Record<LimbName, [Vec, Vec, Vec]>;
 
-function renderLayer(layer: Layer, view: View, k: SlotColors, limbs: Limbs, pose: Pose): string {
+function renderLayer(
+  layer: Layer,
+  view: View,
+  k: SlotColors,
+  limbs: Limbs,
+  pose: Pose,
+  body: string,
+  shape: BodyShape,
+): string {
+  // o membro e a roupa dele engrossam juntos
+  const extra = "limb" in layer ? shape.limbWidth[layer.limb.startsWith("arm") ? 0 : 1] : 0;
   switch (layer.type) {
     case "svg": {
-      const frag = layer.views[view];
+      const frag = layer.fits?.[body]?.[view] ?? layer.views[view];
       return frag ? fillTokens(frag, k) : "";
     }
     case "sleeve": {
       const L = limbs[layer.limb];
-      let s = tube(cut(L, 0, layer.length), layer.width, k.color);
+      let s = tube(cut(L, 0, layer.length), layer.width + extra, k.color);
       if (layer.cuff)
         s += tube(
           cut(L, layer.cuff.from, layer.cuff.to),
-          layer.width + layer.cuff.extra_width,
+          layer.width + extra + layer.cuff.extra_width,
           k.detail,
         );
       return s;
@@ -167,15 +173,15 @@ function renderLayer(layer: Layer, view: View, k: SlotColors, limbs: Limbs, pose
     case "legwear": {
       const L = limbs[layer.limb];
       const p = cut(L, 0, layer.length);
-      const waist = layer.waist ?? DEFAULT_WAIST;
+      const waist = layer.fits?.[body]?.waist ?? layer.waist ?? DEFAULT_WAIST;
       let s = `<path d="${waist}" fill="${INK}" stroke="${INK}" stroke-width="${2 * LW}" stroke-linejoin="round"/>`;
-      s += line(p, layer.width + 2 * LW, INK);
+      s += line(p, layer.width + extra + 2 * LW, INK);
       s += `<path d="${waist}" fill="${k.color}"/>`;
-      s += line(p, layer.width, k.color);
+      s += line(p, layer.width + extra, k.color);
       if (layer.cuff)
         s += tube(
           cut(L, layer.cuff.from, layer.cuff.to),
-          layer.width + layer.cuff.extra_width,
+          layer.width + extra + layer.cuff.extra_width,
           k.detail,
         );
       return s;
@@ -188,7 +194,7 @@ function renderLayer(layer: Layer, view: View, k: SlotColors, limbs: Limbs, pose
     }
     case "bare_foot": {
       const e = limbs[layer.limb][2];
-      return tube([e, [e[0] + 8, e[1] + 2]], 8, k.skin);
+      return tube([e, [e[0] + 8, e[1] + 2]], 8 + extra, k.skin);
     }
     case "held_item": {
       const frag = layer.views[view];
@@ -202,15 +208,14 @@ function renderLayer(layer: Layer, view: View, k: SlotColors, limbs: Limbs, pose
 
 /** Calcula os quatro membros para a pose. */
 export function poseLimbs(cat: Catalog, ch: Character, pose: Pose): Limbs {
-  const body = cat.bodies[ch.body] ?? cat.bodies.default;
-  if (!body) throw new Error(`corpo desconhecido: "${ch.body}"`);
-  const [a1, a2] = body.bones.arm;
-  const [l1, l2] = body.bones.leg;
+  const { bones, shoulder, hip } = bodyShape(cat, ch);
+  const [a1, a2] = bones.arm;
+  const [l1, l2] = bones.leg;
   return {
-    arm_near: limb(SHOULDER, pose.arm_near[0], pose.arm_near[1], a1, a2),
-    arm_far: limb(SHOULDER, pose.arm_far[0], pose.arm_far[1], a1, a2),
-    leg_near: limb(HIP, pose.leg_near[0], pose.leg_near[1], l1, l2),
-    leg_far: limb(HIP, pose.leg_far[0], pose.leg_far[1], l1, l2),
+    arm_near: limb(shoulder, pose.arm_near[0], pose.arm_near[1], a1, a2),
+    arm_far: limb(shoulder, pose.arm_far[0], pose.arm_far[1], a1, a2),
+    leg_near: limb(hip, pose.leg_near[0], pose.leg_near[1], l1, l2),
+    leg_far: limb(hip, pose.leg_far[0], pose.leg_far[1], l1, l2),
   };
 }
 
@@ -222,6 +227,10 @@ export function renderSlots(
   view: View = "side",
 ): Map<string, string> {
   const limbs = poseLimbs(cat, ch, pose);
+  const shape = bodyShape(cat, ch);
+  const [sx, sy] = shape.torso;
+  const armW = ARM_W + shape.limbWidth[0];
+  const legW = LEG_W + shape.limbWidth[1];
   const parts = equippedParts(cat, ch);
   const tags = new Set(parts.flatMap((p) => p.asset.tags ?? []));
   const hidden = (list: readonly string[] | undefined): boolean => !!list?.some((t) => tags.has(t));
@@ -234,15 +243,22 @@ export function renderSlots(
   };
 
   // Corpo
-  add("arm_far", tube(limbs.arm_far, ARM_W, skinFar));
-  add("leg_far", tube(limbs.leg_far, LEG_W, skinFar));
+  add("arm_far", tube(limbs.arm_far, armW, skinFar));
+  add("leg_far", tube(limbs.leg_far, legW, skinFar));
   add(
     "torso",
-    tube(NECK, 7, skin) +
-      `<rect x="89" y="134" width="22" height="84" rx="10" fill="${skin}" stroke="${INK}" stroke-width="${LW}"/>`,
+    tube(
+      [
+        [100, 112 + shape.headY],
+        [100, 140 + shape.headY],
+      ],
+      7,
+      skin,
+    ) +
+      `<rect x="${num(100 - 11 * sx)}" y="${num(shape.hip[1] - 78 * sy)}" width="${num(22 * sx)}" height="${num(84 * sy)}" rx="${num(Math.min(10, 11 * sx))}" fill="${skin}" stroke="${INK}" stroke-width="${LW}"/>`,
   );
-  add("leg_near", tube(limbs.leg_near, LEG_W, skin));
-  add("arm_near", tube(limbs.arm_near, ARM_W, skin));
+  add("leg_near", tube(limbs.leg_near, legW, skin));
+  add("arm_near", tube(limbs.arm_near, armW, skin));
   add(
     "head",
     `<circle cx="100" cy="76" r="44" fill="${skin}" stroke="${INK}" stroke-width="${LW}"/>`,
@@ -255,7 +271,15 @@ export function renderSlots(
       if (hidden(layer.hidden_by)) continue;
       add(
         layer.slot,
-        renderLayer(layer, view, slotColors(layer.slot, layer.type, p.color, skin), limbs, pose),
+        renderLayer(
+          layer,
+          view,
+          slotColors(layer.slot, layer.type, p.color, skin),
+          limbs,
+          pose,
+          ch.body,
+          shape,
+        ),
       );
     }
   }
@@ -271,9 +295,11 @@ export function renderCharacter(
   opts: RenderOptions = {},
 ): string {
   const slots = renderSlots(cat, ch, pose, view);
-  const head = `rotate(${fmt(pose.tilt)} 100 120)`;
-  let out = `<ellipse cx="100" cy="305" rx="${fmt(42 * pose.shadow)}" ry="${fmt(6 * pose.shadow)}" fill="#000" opacity=".12"/>`;
-  out += `<g transform="rotate(${fmt(pose.lean)} 100 300) translate(0 ${fmt(pose.bob)})">`;
+  const shape = bodyShape(cat, ch);
+  const head =
+    (shape.headY ? `translate(0 ${fmt(shape.headY)}) ` : "") + `rotate(${fmt(pose.tilt)} 100 120)`;
+  let out = `<ellipse cx="100" cy="305" rx="${fmt(42 * pose.shadow * shape.shadow)}" ry="${fmt(6 * pose.shadow)}" fill="#000" opacity=".12"/>`;
+  out += `<g transform="rotate(${fmt(pose.lean)} 100 300) translate(0 ${fmt(pose.bob * shape.bob)})">`;
   for (const { slot, transform } of SLOTS) {
     const content = slots.get(slot);
     if (!content) continue;
@@ -352,6 +378,7 @@ function sheetSvg(
   opts: RenderOptions,
   snap: boolean,
 ): SheetPage {
+  const bob = bodyShape(cat, ch).bob;
   const cw = Math.ceil(220 * s);
   const chh = Math.ceil(356 * s);
   const cols = Math.max(...anims.map(frameCount));
@@ -363,7 +390,7 @@ function sheetSvg(
   anims.forEach((anim, row) => {
     for (let i = 0; i < frameCount(anim); i++) {
       const pose = sampleFrame(anim, i);
-      const body = renderCharacter(cat, ch, snap ? snapPose(pose, 356 * s) : pose, view, opts);
+      const body = renderCharacter(cat, ch, snap ? snapPose(pose, 356 * s, bob) : pose, view, opts);
       out += `<g transform="translate(${fmt(i * ux)} ${fmt(row * uy)})">${body}</g>`;
     }
   });

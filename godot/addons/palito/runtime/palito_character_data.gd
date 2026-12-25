@@ -126,6 +126,15 @@ func _check_part(catalog: Dictionary, p: Variant, category: String, hex: RegEx, 
 
 # --- Edição (mesmas regras de apps/web/src/character.ts) ---
 
+## Corpos do catálogo, com o padrão primeiro.
+static func bodies_of(catalog: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray(["default"])
+	for id: String in catalog.get("bodies", {}):
+		if id != "default":
+			out.append(id)
+	return out
+
+
 ## Ids das peças de uma categoria, na ordem do catálogo.
 static func assets_of(catalog: Dictionary, category: String) -> PackedStringArray:
 	var out := PackedStringArray()
@@ -261,6 +270,8 @@ static func random(catalog: Dictionary, rng: RandomNumberGenerator) -> PalitoCha
 	d.set_all_accessory_colors(acc_color)
 	if rng.randf() < 0.2:
 		d.parts["item"] = part.call("item")
+	if rng.randf() < 0.3:
+		d.body = pick.call(Array(bodies_of(catalog).slice(1)))
 	return d
 
 

@@ -68,13 +68,14 @@ const HEAD_REACH = 88;
 /**
  * Encaixa a pose na grade: o corpo sobe e desce em pixels inteiros e a cabeça inclina em passos de
  * 1 pixel no topo. Sem isso o rosto muda de desenho a cada quadro.
+ * `bob` é a escala do sobe e desce do corpo (`bodyShape`), que o renderizador aplica depois.
  */
-export function snapPose(pose: Pose, height: number): Pose {
+export function snapPose(pose: Pose, height: number, bob = 1): Pose {
   const u = 356 / height;
   const step = ((u / HEAD_REACH) * 180) / Math.PI;
   return {
     ...pose,
-    bob: roundHalfAway(pose.bob / u) * u,
+    bob: (roundHalfAway((pose.bob * bob) / u) * u) / bob,
     tilt: roundHalfAway(pose.tilt / step) * step,
   };
 }

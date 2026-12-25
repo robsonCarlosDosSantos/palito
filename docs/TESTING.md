@@ -79,6 +79,8 @@ O teste prova que a conversão para dados não mudou o visual. Depois da Fase 1,
 
 Também mede o tempo e imprime os números para acompanhar o orçamento de `GODOT_INTEGRATION.md`.
 
+- `tools/test/items.test.ts` e `bodies.test.ts` desenham itens e roupas largas nos três corpos, em todas as animações, e falham se algo sair da prancheta. `packages/validate/test/fit.test.ts` cobre o ajuste das roupas.
+
 ## Templates e modo de autoria
 
 - `tools/test/templates.test.ts`: os templates em `tools/templates/` estão atualizados com `npm run templates`, e cada um, copiado como peça, passa no build e renderiza.

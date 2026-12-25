@@ -77,6 +77,18 @@ test("tipo de personagem: elenco pronto e montagem livre", async ({ page }) => {
   expect(JSON.parse(await page.locator("#out").inputValue()).parts).not.toHaveProperty("species");
 });
 
+test("tipo de corpo: trocar e exportar", async ({ page }) => {
+  await page.getByRole("tab", { name: "Corpo" }).click();
+  await page.locator(".opt", { hasText: "Robusto" }).click();
+  await expect(page.locator(".opt", { hasText: "Robusto" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.locator(".opt", { hasText: "Criança" }).click();
+  await page.getByRole("button", { name: "Copiar character.json" }).click();
+  expect(JSON.parse(await page.locator("#out").inputValue()).body).toBe("child");
+});
+
 test("item na mão: escolher, golpear e tirar", async ({ page }) => {
   await page.getByRole("tab", { name: "Na mão" }).click();
   await page.locator(".opt", { hasText: "Espada" }).click();

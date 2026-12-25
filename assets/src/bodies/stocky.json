@@ -1,0 +1,27 @@
+{
+  "id": "stocky",
+  "name": {
+    "pt-BR": "Robusto",
+    "en": "Stocky"
+  },
+  "bones": {
+    "arm": [
+      34,
+      32
+    ],
+    "leg": [
+      40,
+      42
+    ]
+  },
+  "torso": [
+    1.4,
+    1
+  ],
+  "limb_width": [
+    4,
+    4
+  ],
+  "shadow": 1.25,
+  "head": 5
+}

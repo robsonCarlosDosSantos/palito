@@ -19,7 +19,13 @@
 | `neck` | (100, 112) → (100, 140) | — | — | tubo fixo |
 | `torso` | retângulo x 89, y 134, 22 × 84, rx 10 | — | — | fixo |
 
-Os comprimentos ficam em `catalog.bodies.default.bones`, para que outros tipos de corpo (Fase 5) mudem só os números.
+Os outros corpos (`child`, `stocky`) mudam só estes números, em `assets/src/bodies/*.json`; os ângulos das animações são os mesmos, e o `bob` acompanha o tamanho da perna. As contas estão em `RENDERING_SPEC.md` §Corpos.
+
+| Corpo | Braço | Perna | Quadril (y) | Tronco | Cabeça desce |
+|---|---|---|---|---|---|
+| `default` | 34 + 32 | 40 + 42 | 212 | 1 × 1 | 0 |
+| `child` | 26 + 24 | 26 + 28 | 240 | 0,9 × 0,78 | 52 |
+| `stocky` | 34 + 32 (mais grosso) | 40 + 42 (mais grossa) | 212 | 1,4 × 1 | 5 |
 
 ### Ângulos
 

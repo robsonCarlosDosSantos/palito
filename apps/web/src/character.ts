@@ -46,6 +46,15 @@ export function clone<T>(v: T): T {
   return JSON.parse(JSON.stringify(v)) as T;
 }
 
+/** Corpos do catálogo, com o padrão primeiro. */
+export function bodiesOf(cat: Catalog): string[] {
+  return ["default", ...Object.keys(cat.bodies).filter((id) => id !== "default")];
+}
+
+export function setBody(ch: Character, body: string): Character {
+  return { ...clone(ch), body };
+}
+
 /** Equipa (ou remove, com id null) a peça de uma categoria, mantendo a cor atual se houver. */
 export function setPart(
   cat: Catalog,
@@ -159,6 +168,7 @@ export function randomCharacter(cat: Catalog, rnd: () => number = Math.random): 
   const accColor = pick(cols);
   for (const a of next.parts.accessories ?? []) if (a.color) a.color = accColor;
   if (rnd() < 0.2) next.parts.item = part("item", plain("item"));
+  if (rnd() < 0.3) next.body = pick(bodiesOf(cat).slice(1));
   return next;
 }
 

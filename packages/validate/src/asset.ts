@@ -1,6 +1,14 @@
 // Monta uma peça do catálogo a partir do def.json e dos arquivos da pasta, sem fs: quem chama
 // fornece os arquivos. Usado pelo build (tools/build-catalog.ts) e pelo modo de autoria da web.
-import type { CatalogAsset, Credit, Layer } from "@palito/core";
+import {
+  DEFAULT_WAIST,
+  type Body,
+  type CatalogAsset,
+  type Credit,
+  type Fits,
+  type Layer,
+} from "@palito/core";
+import { fitFragment, fitPath } from "./fit.ts";
 import { ARTBOARD_VIEWBOX, FOOT_VIEWBOX, ITEM_VIEWBOX, sanitizeSvg } from "./sanitize-svg.ts";
 import type { Validator } from "./schemas.ts";
 
@@ -13,6 +21,23 @@ export const ACCEPTED_LICENSES: readonly string[] = [
 
 type AssetDef = CatalogAsset & { id: string; credits: Omit<Credit, "asset">[]; layers: Layer[] };
 
+/** Slots presos ao tronco: o desenho muda com o corpo. */
+const TORSO_SLOTS = new Set(["hood_back", "bottom", "top", "body_accessory"]);
+
+function fits(layer: Layer, bodies: Record<string, Body>): Fits | undefined {
+  if (!TORSO_SLOTS.has(layer.slot)) return undefined;
+  const out: Fits = {};
+  for (const [id, body] of Object.entries(bodies)) {
+    if (!body.torso && body.hip === undefined) continue;
+    if (layer.type === "legwear") out[id] = { waist: fitPath(layer.waist ?? DEFAULT_WAIST, body) };
+    else if (layer.type === "svg")
+      out[id] = Object.fromEntries(
+        Object.entries(layer.views).map(([view, art]) => [view, fitFragment(art, body)]),
+      );
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 export interface AssetInput {
   /** def.json já lido (JSON.parse). */
   def: unknown;
@@ -22,6 +47,8 @@ export interface AssetInput {
   where: string;
   /** Prefixo das mensagens sobre um arquivo SVG (ex.: o caminho relativo). */
   fileLabel: (name: string) => string;
+  /** Corpos do catálogo: as roupas ganham uma versão para cada um. */
+  bodies?: Record<string, Body>;
   /** Pasta esperada: o build exige id e categoria iguais aos nomes das pastas. */
   folder?: { category: string; id: string };
 }
@@ -84,10 +111,15 @@ export function buildAsset(input: AssetInput, validateAsset: Validator): AssetRe
     return { ...layer, views };
   }) as Layer[];
 
+  const fitted = layers.map((layer) => {
+    const f = problems.length ? undefined : fits(layer, input.bodies ?? {});
+    return f ? { ...layer, fits: f } : layer;
+  }) as Layer[];
+
   const { id, credits, ...rest } = def;
   return {
     id,
-    asset: { ...rest, layers },
+    asset: { ...rest, layers: fitted },
     credits: credits.map((c) => ({ asset: id, ...c })),
     problems,
   };
