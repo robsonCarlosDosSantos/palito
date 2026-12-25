@@ -34,6 +34,9 @@ const ENEMIES: Array[Array] = [
 	["slime", 7, Vector2(720, GROUND_Y)], ["monster", 5, Vector2(1420, GROUND_Y)], ["beast", 3, Vector2(1880, GROUND_Y)],
 	["flyer", 4, Vector2(980, GROUND_Y)], ["crawler", 2, Vector2(2380, GROUND_Y)], ["bot", 6, Vector2(1500, 420)],
 ]
+## Quem conversa, de frente: personagem e x.
+const VILLAGER: Array = ["res://characters/nina.json", -60]
+const Villager := preload("res://scenes/villager.gd")
 const Enemy := preload("res://scenes/enemy.gd")
 
 @onready var player: CharacterBody2D = $Player
@@ -42,6 +45,7 @@ var _index := 0
 var _hud: Label
 var _props: Array[PalitoProp] = []
 var _enemies: Array[Enemy] = []
+var _villager: Villager
 
 
 func _ready() -> void:
@@ -113,6 +117,13 @@ func _build_level() -> void:
 		move_child(prop, player.get_index())  # atrás do jogador
 		_props.append(prop)
 
+	_villager = Villager.new()
+	_villager.name = "Villager"
+	_villager.setup(VILLAGER[0], player.TARGET_HEIGHT)
+	_villager.position = Vector2(VILLAGER[1], GROUND_Y)
+	add_child(_villager)
+	move_child(_villager, player.get_index())
+
 	for e in ENEMIES:
 		var enemy := Enemy.new()
 		enemy.setup(e[0], e[1], player.TARGET_HEIGHT)
@@ -123,9 +134,11 @@ func _build_level() -> void:
 		enemy.tree_exited.connect(_enemies.erase.bind(enemy))  # derrotado: some da lista
 
 
-## O mesmo visual no jogador, nos objetos e nos inimigos.
+## O mesmo visual no jogador, na moradora, nos objetos e nos inimigos.
 func _set_look() -> void:
 	player.set_look(LOOKS[look][1], LOOKS[look][2])
+	_villager.pixel_size = LOOKS[look][1]
+	_villager.pixel_colors = LOOKS[look][2]
 	for prop in _props:
 		prop.pixel_size = LOOKS[look][1]
 		prop.pixel_colors = LOOKS[look][2]

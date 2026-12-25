@@ -196,12 +196,20 @@ func _hand(node: PalitoCharacter, cat: Dictionary) -> void:
 	await node.baked
 	_check(node.standing_height() < 230.0, "a criança é mais baixa: %s" % node.standing_height())
 	_check_hand(node)
+	node.view = "front"
+	await node.baked
+	_check(node.sprite_frames.has_animation(&"talk") and not node.sprite_frames.has_animation(&"walk"), "de frente, só as animações da vista")
+	_check(node.animation == &"idle", "trocar de vista volta para idle: %s" % node.animation)
+	_check_hand(node, [&"idle", &"talk", &"wave", &"cheer"])
+	node.view = "side"
+	await node.baked
+	_check(node.sprite_frames.has_animation(&"walk"), "volta para a vista lateral")
 
 
-func _check_hand(node: PalitoCharacter) -> void:
+func _check_hand(node: PalitoCharacter, anims: Array[StringName] = [&"idle", &"run", &"attack_sword", &"shoot"]) -> void:
 	node.pause()
 	var wrong := PackedStringArray()
-	for anim: StringName in [&"idle", &"run", &"attack_sword", &"shoot"]:
+	for anim in anims:
 		for i in node.sprite_frames.get_frame_count(anim):
 			node.animation = anim
 			node.frame = i

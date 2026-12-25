@@ -124,6 +124,7 @@ Para trocar o herói depois, baixe outro JSON na ferramenta e aponte o `load_cha
 ### Dicas
 
 - **Tipo de corpo:** a aba **Corpo** troca entre padrão, criança e robusto. Todas as roupas e animações servem. No jogo, use `sprite.standing_height()` para a altura da colisão.
+- **De frente:** o botão **De frente** mostra o personagem como ele aparece em diálogos e cutscenes. No jogo, use `sprite.view = "front"` e as animações `idle`, `talk`, `wave` e `cheer`; `"side"` volta para a vista de jogo.
 - **Cores prontas:** a aba **Cores** pinta todas as roupas com um conjunto (floresta, oceano, time azul…). No jogo, isso serve para diferenciar jogadores e times com o mesmo personagem:
 
   ```gdscript

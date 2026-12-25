@@ -11,13 +11,25 @@
       "slot": "eyewear",
       "type": "svg",
       "views": {
-        "side": "side.svg"
+        "side": "side.svg",
+        "front": "front.svg"
       }
     }
   ],
   "credits": [
     {
       "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    },
+    {
+      "file": "front.svg",
       "authors": [
         "Projeto Palito"
       ],

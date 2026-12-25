@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -40 220 356" width="220" height="356">
+  <g id="art">
+    <path d="M89 139 L90 186" fill="none" stroke="{{ink}}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M89 139 L90 186" fill="none" stroke="{{detail}}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M111 139 L110 186" fill="none" stroke="{{ink}}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M111 139 L110 186" fill="none" stroke="{{detail}}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

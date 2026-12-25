@@ -62,9 +62,10 @@ func run() -> Dictionary:
 			var sep := base.rfind("_")
 			var anim_id := base.left(sep)
 			var frame := base.substr(sep + 1).to_int()
-			var anim: Dictionary = cat.animations.side[anim_id]
+			var view := "front" if anim_id.begins_with("front-") else "side"
+			var anim: Dictionary = cat.animations[view][anim_id.trim_prefix("front-")]
 			var expected := FileAccess.get_file_as_string(GOLDEN + name + "/" + g).strip_edges(false, true)
-			var got := PalitoRenderer.render_svg(cat, ch, PalitoAnim.sample_frame(anim, frame), "side", true)
+			var got := PalitoRenderer.render_svg(cat, ch, PalitoAnim.sample_frame(anim, frame), view, true)
 			total += 1
 			var diff := compare(expected, got)
 			if diff != "":

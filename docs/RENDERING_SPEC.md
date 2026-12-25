@@ -116,6 +116,23 @@ Os slots são desenhados em ordem crescente de `z`. Cada slot vira `<g id="<slot
 - Dentro de um slot, as camadas vêm na ordem das categorias: `species`, `hair`, `hat`, `face`, `top`, `bottom`, `shoes`, `item`, `accessory`. Entre acessórios, vale a ordem do array `parts.accessories`. Dentro de uma peça, vale a ordem de `layers`.
 - O rect do tronco é **sempre** desenhado no slot `torso`. A blusa (slot `top`) cobre o tronco por cima.
 
+### Vista `front`
+
+Para diálogos e cutscenes. Mesmos slots, em outra ordem (`FRONT_SLOTS`), do fundo para a frente:
+
+`hair_back`, `hood_back`, `leg_far`, `leg_near`, `shoe_far`, `shoe_near`, `torso`, `leg_far_garment`, `bottom`, `arm_far`, `arm_far_garment`, `held_item`, `arm_near`, `arm_near_garment`, `top`, `body_accessory`, `head`, `face`, `face_overlay`, `hair_front`, `eyewear`, `hat`.
+
+`*_far` é o lado esquerdo de quem olha; `*_near`, o direito, onde fica o item. O que muda em relação à lateral:
+
+- **Raiz dos membros:** ombro em x = 100 ± 17·torso.x e quadril em x = 100 ± 10·torso.x (− para `far`, + para `near`).
+- **Cores:** não há tom de trás; `*_far` usa as cores normais.
+- **Transform:** `face`, `face_overlay` e `eyewear` recebem só o da cabeça, sem `FACE_T`.
+- **Tronco nu:** meia largura 14·torso.x no lugar de 11, e raio do canto `min(12, 14*torso.x)`.
+- **`legwear`:** as linhas e os `cuff` são desenhados nas duas pernas, primeiro `leg_far`, depois o `limb` da camada, dentro do mesmo contorno (as duas linhas `INK`, o cós, as duas linhas de cor, os dois `cuff`). A camada `sleeve` da perna de trás também é desenhada, por baixo.
+- **`foot`:** em `leg_far`, o transform termina com ` scale(-1 1)`: os pés apontam cada um para um lado.
+- **`bare_foot`:** a ponta fica em `(e.x ± 7, e.y + 3)`.
+- **`held_item`:** giro fixo de 20°, qualquer que seja a pose do braço.
+
 ### Corpos
 
 `catalog.bodies[character.body]` (senão, `default`) dá as medidas. Implementação: `packages/core/src/body.ts` e `PalitoRenderer.body_shape`.
@@ -138,7 +155,7 @@ escala do bob = (leg[0] + leg[1]) / 82
 
 - A peça é achada por `id` ou por um de seus `aliases`. Id desconhecido é **erro** (`peça desconhecida: "<id>"`); valide o personagem antes de renderizar.
 - Cor da peça: `part.color`, senão `default_color`, senão `INK`.
-- Camada `svg`/`foot`/`held_item` sem fragmento para a vista pedida não desenha nada.
+- Camada `svg`/`foot`/`held_item` sem fragmento `front` usa o `side` na vista frontal. Sem fragmento nenhum que sirva, não desenha nada.
 
 ### Visibilidade
 
@@ -198,7 +215,7 @@ if cuff: s += tube(cut(L, cuff.from, cuff.to), width + cuff.extra_width, detail)
 renderCharacter(cat, char, pose, view, {ids}):
   out  = <ellipse cx="100" cy="305" rx="fmt(42*shadow*corpo.shadow)" ry="fmt(6*shadow)" fill="#000" opacity=".12"/>
   out += <g transform="rotate(fmt(lean) 100 300) translate(0 fmt(bob*corpo.bob))">
-  for slot in SLOTS ordered by z: out += slotGroup(slot)   # omitido se vazio
+  for slot in (FRONT_SLOTS se view = front, senão SLOTS por z): out += slotGroup(slot)   # omitido se vazio
   out += </g>
 ```
 

@@ -22,6 +22,7 @@ Ela **não** gera os PNGs finais do jogo, porque o Godot faz o próprio baking. 
 ### Criador (padrão)
 
 - Palco grande com o personagem animado (`requestAnimationFrame`, ~30 fps). O SVG é gerado por `core.renderCharacter` a cada quadro.
+- **Vista** (**De lado** ou **De frente**): vale para o palco, as miniaturas, o SVG e a folha PNG (`<nome>_front_sheet.png`), e fica no `localStorage`. O elenco continua de lado.
 - Seletor de animação (todas as do catálogo para a vista) e controles **pausar**, **quadro anterior/próximo**, **velocidade 0,25×–2×** e **fantasma** (onion skin: quadros vizinhos a 25%).
 - **Visual** (`src/pixels.ts`): **Vetor**, **Pixel art**, **16 cores** ou **4 tons** (`PIXEL_ART.md`). Vale também para a prévia de Cenários e fica no `localStorage`. Em pixel art, os quadros da animação são convertidos de uma vez a 89 px e ampliados por um número inteiro; uma linha diz quais valores usar no Godot. Miniaturas e elenco continuam em vetor.
 - Painel com abas por categoria, a primeira é **Tipo** (`species`). A aba Pele soma aos tons de gente os do conjunto em uso (`ASSET_FORMAT.md` §Tipos de personagem). A aba **Corpo** troca o tipo de corpo (`body`). A aba **Cores** aplica um conjunto pronto (`color_sets`) a todas as roupas. A aba **Na mão** (`item`) tem os itens que o personagem segura; o Sortear põe um em cada cinco personagens. Cada opção mostra uma miniatura renderizada com o personagem atual. Para cores, a paleta do catálogo mais um seletor livre.

@@ -32,7 +32,7 @@ Cada peça pertence a **uma categoria** e desenha uma ou mais **camadas**. Cada 
 | `bottom` | 0–1 | `leg_far_garment`, `bottom` |
 | `shoes` | 1 (`barefoot` conta como peça) | `shoe_far`, `shoe_near` |
 | `item` ("Na mão") | 0–1 | `held_item` |
-| `accessory` | 0–n | `body_accessory`, `eyewear`, `face_overlay` |
+| `accessory` | 0–n | `hood_back` (o que vai nas costas, na vista frontal), `body_accessory`, `eyewear`, `face_overlay` |
 
 ### Tipos de personagem (`species`) e conjuntos
 
@@ -131,7 +131,16 @@ Camadas em slots `*_far*` usam automaticamente o **tom de trás** (cor escurecid
 | `face`, `face_overlay`, `eyewear` | da cabeça + do rosto: `rotate(tilt 100 120) translate(121 0) scale(.72 1) translate(-100 0)` |
 | demais | nenhuma extra (só a do corpo: `lean` e `bob`) |
 
-Isso significa que **rostos, bochechas e óculos são desenhados de frente**, centrados em x = 100, e o renderizador os comprime para o 3/4 de perfil. Assim o mesmo arquivo serve também para a futura vista frontal.
+Isso significa que **rostos, bochechas e óculos são desenhados de frente**, centrados em x = 100, e o renderizador os comprime para o 3/4 de perfil. Assim o mesmo arquivo serve também para a vista frontal.
+
+### Vista frontal (`views.front`)
+
+Usada em diálogos e cutscenes (`RENDERING_SPEC.md` §Vista `front`). Sem `views.front`, a camada usa o desenho lateral, e isso basta para o que é simétrico: rostos, itens, sapatos e quase todos os chapéus. Desenhe o arquivo frontal quando a peça tem lado: cabelo, blusa, saia, mochila, cachecol.
+
+- Nome sugerido: `front.svg` (`front_back.svg` para o que fica atrás da cabeça), com crédito próprio em `def.json`.
+- Uma camada pode ter só `front`, sem `side`: ela aparece apenas de frente (é o caso do corpo da mochila, em `hood_back`).
+- Mangas, calças e pés são procedurais: não precisam de nada.
+- O build ajusta a arte frontal aos tipos de corpo, como na lateral (`fits`).
 
 ## Fragmentos SVG
 

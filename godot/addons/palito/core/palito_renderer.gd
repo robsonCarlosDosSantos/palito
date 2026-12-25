@@ -36,6 +36,33 @@ const SLOTS: Array = [
 	["eyewear", "face"],
 	["hat", "head"],
 ]
+## Vista frontal: braços e pernas saem dos lados, os braços atrás da blusa. O rosto não é comprimido.
+const FRONT_SLOTS: Array = [
+	["hair_back", "head"],
+	["hood_back", ""],
+	["leg_far", ""],
+	["leg_near", ""],
+	["shoe_far", ""],
+	["shoe_near", ""],
+	["torso", ""],
+	["leg_far_garment", ""],
+	["bottom", ""],
+	["arm_far", ""],
+	["arm_far_garment", ""],
+	["held_item", ""],
+	["arm_near", ""],
+	["arm_near_garment", ""],
+	["top", ""],
+	["body_accessory", ""],
+	["head", "head"],
+	["face", "head"],
+	["face_overlay", "head"],
+	["hair_front", "head"],
+	["eyewear", "head"],
+	["hat", "head"],
+]
+## Inclinação fixa do item na vista frontal, qualquer que seja a pose do braço.
+const FRONT_ITEM_ANGLE := 20.0
 const FAR_SLOTS: Array[String] = ["arm_far", "arm_far_garment", "leg_far", "shoe_far", "leg_far_garment"]
 
 
@@ -71,8 +98,8 @@ static func equipped_parts(cat: Dictionary, ch: Dictionary) -> Array[Dictionary]
 	return out
 
 
-static func _slot_colors(slot: String, layer_type: String, color: String, skin: String) -> Dictionary:
-	if not slot in FAR_SLOTS:
+static func _slot_colors(slot: String, layer_type: String, color: String, skin: String, view: String) -> Dictionary:
+	if view == "front" or not slot in FAR_SLOTS:
 		return {"color": color, "detail": PalitoMath.det(color), "skin": skin, "light": PalitoMath.light(color)}
 	var c := PalitoMath.dk(color)
 	var detail := PalitoMath.dk(PalitoMath.det(color)) if layer_type == "sleeve" or layer_type == "legwear" else PalitoMath.det(c)
@@ -83,13 +110,19 @@ static func _fill_tokens(fragment: String, k: Dictionary) -> String:
 	return fragment.replace("{{color}}", k.color).replace("{{detail}}", k.detail).replace("{{light}}", k.light).replace("{{skin}}", k.skin).replace("{{ink}}", PalitoMath.INK)
 
 
+## Desenho da vista. Sem arte de frente, vale a lateral (rostos, itens e quase todos os chapéus).
+static func _art_view(views: Dictionary, view: String) -> String:
+	return "side" if view == "front" and not views.has(view) else view
+
+
 static func _render_layer(layer: Dictionary, view: String, k: Dictionary, limbs: Dictionary, pose: Dictionary, body: String, shape: Dictionary) -> String:
 	# o membro e a roupa dele engrossam juntos
 	var extra: float = shape.limb_width[0 if String(layer.limb).begins_with("arm") else 1] if layer.has("limb") else 0.0
 	var fit: Dictionary = layer.get("fits", {}).get(body, {})
 	match String(layer.type):
 		"svg":
-			var frag: String = fit.get(view, layer.views.get(view, ""))
+			var v := _art_view(layer.views, view)
+			var frag: String = fit.get(v, layer.views.get(v, ""))
 			return _fill_tokens(frag, k) if frag != "" else ""
 		"sleeve":
 			var L: Array[PackedFloat64Array] = limbs[layer.limb]
@@ -100,34 +133,47 @@ static func _render_layer(layer: Dictionary, view: String, k: Dictionary, limbs:
 			return s
 		"legwear":
 			var L: Array[PackedFloat64Array] = limbs[layer.limb]
-			var p := PalitoMath.cut(L, 0.0, layer.length)
+			# de frente, um contorno só para o cós e as duas pernas
+			var legs: Array = [limbs.leg_far, L] if view == "front" else [L]
 			var waist: String = fit.get("waist", layer.get("waist", DEFAULT_WAIST))
 			var s := '<path d="%s" fill="%s" stroke="%s" stroke-width="%s" stroke-linejoin="round"/>' % [waist, PalitoMath.INK, PalitoMath.INK, PalitoMath.num(2.0 * PalitoMath.LW)]
-			s += PalitoMath.line(p, layer.width + extra + 2.0 * PalitoMath.LW, PalitoMath.INK)
+			for leg: Array[PackedFloat64Array] in legs:
+				s += PalitoMath.line(PalitoMath.cut(leg, 0.0, layer.length), layer.width + extra + 2.0 * PalitoMath.LW, PalitoMath.INK)
 			s += '<path d="%s" fill="%s"/>' % [waist, k.color]
-			s += PalitoMath.line(p, layer.width + extra, k.color)
+			for leg: Array[PackedFloat64Array] in legs:
+				s += PalitoMath.line(PalitoMath.cut(leg, 0.0, layer.length), layer.width + extra, k.color)
 			if layer.has("cuff"):
 				var cf: Dictionary = layer.cuff
-				s += PalitoMath.tube(PalitoMath.cut(L, cf.from, cf.to), layer.width + extra + cf.extra_width, k.detail)
+				for leg: Array[PackedFloat64Array] in legs:
+					s += PalitoMath.tube(PalitoMath.cut(leg, cf.from, cf.to), layer.width + extra + cf.extra_width, k.detail)
 			return s
 		"foot":
-			var frag: String = layer.views.get(view, "")
+			var frag: String = layer.views.get(_art_view(layer.views, view), "")
 			if frag == "":
 				return ""
 			var e: PackedFloat64Array = limbs[layer.limb][2]
-			return '<g transform="translate(%s %s)">%s</g>' % [PalitoMath.fmt(e[0]), PalitoMath.fmt(e[1]), _fill_tokens(frag, k)]
+			# de frente, os pés apontam cada um para um lado
+			var mirror := " scale(-1 1)" if view == "front" and layer.limb == "leg_far" else ""
+			return '<g transform="translate(%s %s)%s">%s</g>' % [PalitoMath.fmt(e[0]), PalitoMath.fmt(e[1]), mirror, _fill_tokens(frag, k)]
 		"bare_foot":
 			var e: PackedFloat64Array = limbs[layer.limb][2]
 			var pts: Array[PackedFloat64Array] = [e, PalitoMath.pt(e[0] + 8.0, e[1] + 2.0)]
+			if view == "front":
+				pts[1] = PalitoMath.pt(e[0] + (-7.0 if layer.limb == "leg_far" else 7.0), e[1] + 3.0)
 			return PalitoMath.tube(pts, 8.0 + extra, k.skin)
 		"held_item":
-			var frag: String = layer.views.get(view, "")
+			var frag: String = layer.views.get(_art_view(layer.views, view), "")
 			if frag == "":
 				return ""
 			var e: PackedFloat64Array = limbs[layer.limb][2]
-			var a: Array = pose[layer.limb]
-			return '<g transform="translate(%s %s) rotate(%s)">%s</g>' % [PalitoMath.fmt(e[0]), PalitoMath.fmt(e[1]), PalitoMath.fmt(90.0 - (a[0] + a[1])), _fill_tokens(frag, k)]
+			var angle := item_angle(pose, layer.limb, view)
+			return '<g transform="translate(%s %s) rotate(%s)">%s</g>' % [PalitoMath.fmt(e[0]), PalitoMath.fmt(e[1]), PalitoMath.fmt(angle), _fill_tokens(frag, k)]
 	return ""
+
+
+## Giro do item na mão, em graus.
+static func item_angle(pose: Dictionary, limb: String, view: String) -> float:
+	return FRONT_ITEM_ANGLE if view == "front" else 90.0 - (pose[limb][0] + pose[limb][1])
 
 
 ## Medidas do corpo do personagem. Port de packages/core/src/body.ts.
@@ -140,6 +186,7 @@ static func body_shape(cat: Dictionary, ch: Dictionary) -> Dictionary:
 		"bones": body.bones,
 		"shoulder": PalitoMath.pt(100.0, hip + (144.0 - 212.0) * torso[1]),
 		"hip": PalitoMath.pt(100.0, hip),
+		"spread": [17.0 * torso[0], 10.0 * torso[0]],  # na vista frontal, do centro ao ombro e ao quadril
 		"torso": torso,
 		"head_y": hip + (140.0 - 212.0) * torso[1] - 140.0 + body.get("head", 0.0),
 		"limb_width": body.get("limb_width", [0.0, 0.0]),
@@ -148,17 +195,19 @@ static func body_shape(cat: Dictionary, ch: Dictionary) -> Dictionary:
 	}
 
 
-static func pose_limbs(cat: Dictionary, ch: Dictionary, pose: Dictionary) -> Dictionary:
+static func pose_limbs(cat: Dictionary, ch: Dictionary, pose: Dictionary, view: String = "side") -> Dictionary:
 	var shape := body_shape(cat, ch)
 	var arm: Array = shape.bones.arm
 	var leg: Array = shape.bones.leg
 	var shoulder: PackedFloat64Array = shape.shoulder
 	var hip: PackedFloat64Array = shape.hip
+	var ds: float = shape.spread[0] if view == "front" else 0.0
+	var dh: float = shape.spread[1] if view == "front" else 0.0
 	return {
-		"arm_near": PalitoMath.limb(shoulder, pose.arm_near[0], pose.arm_near[1], arm[0], arm[1]),
-		"arm_far": PalitoMath.limb(shoulder, pose.arm_far[0], pose.arm_far[1], arm[0], arm[1]),
-		"leg_near": PalitoMath.limb(hip, pose.leg_near[0], pose.leg_near[1], leg[0], leg[1]),
-		"leg_far": PalitoMath.limb(hip, pose.leg_far[0], pose.leg_far[1], leg[0], leg[1]),
+		"arm_near": PalitoMath.limb(PalitoMath.pt(shoulder[0] + ds, shoulder[1]), pose.arm_near[0], pose.arm_near[1], arm[0], arm[1]),
+		"arm_far": PalitoMath.limb(PalitoMath.pt(shoulder[0] - ds, shoulder[1]), pose.arm_far[0], pose.arm_far[1], arm[0], arm[1]),
+		"leg_near": PalitoMath.limb(PalitoMath.pt(hip[0] + dh, hip[1]), pose.leg_near[0], pose.leg_near[1], leg[0], leg[1]),
+		"leg_far": PalitoMath.limb(PalitoMath.pt(hip[0] - dh, hip[1]), pose.leg_far[0], pose.leg_far[1], leg[0], leg[1]),
 	}
 
 
@@ -171,7 +220,7 @@ static func _hidden(list: Array, tags: Dictionary) -> bool:
 
 ## Conteúdo de cada slot (sem o <g>).
 static func render_slots(cat: Dictionary, ch: Dictionary, pose: Dictionary, view: String = "side") -> Dictionary:
-	var limbs := pose_limbs(cat, ch, pose)
+	var limbs := pose_limbs(cat, ch, pose, view)
 	var shape := body_shape(cat, ch)
 	var sx: float = shape.torso[0]
 	var sy: float = shape.torso[1]
@@ -183,13 +232,15 @@ static func render_slots(cat: Dictionary, ch: Dictionary, pose: Dictionary, view
 		for t in p.asset.get("tags", []):
 			tags[t] = true
 	var skin: String = ch.skin
-	var skin_far := PalitoMath.dk(skin)
+	var front := view == "front"
+	var skin_far := skin if front else PalitoMath.dk(skin)
+	var half: float = (14.0 if front else 11.0) * sx  # meia largura do tronco nu
 	var out := {}
 
 	_add(out, "arm_far", PalitoMath.tube(limbs.arm_far, arm_w, skin_far))
 	_add(out, "leg_far", PalitoMath.tube(limbs.leg_far, leg_w, skin_far))
 	var neck: Array[PackedFloat64Array] = [PalitoMath.pt(100.0, 112.0 + shape.head_y), PalitoMath.pt(100.0, 140.0 + shape.head_y)]
-	_add(out, "torso", PalitoMath.tube(neck, 7.0, skin) + '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s" stroke="%s" stroke-width="%s"/>' % [PalitoMath.num(100.0 - 11.0 * sx), PalitoMath.num(shape.hip[1] - 78.0 * sy), PalitoMath.num(22.0 * sx), PalitoMath.num(84.0 * sy), PalitoMath.num(minf(10.0, 11.0 * sx)), skin, PalitoMath.INK, PalitoMath.num(PalitoMath.LW)])
+	_add(out, "torso", PalitoMath.tube(neck, 7.0, skin) + '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s" stroke="%s" stroke-width="%s"/>' % [PalitoMath.num(100.0 - half), PalitoMath.num(shape.hip[1] - 78.0 * sy), PalitoMath.num(2.0 * half), PalitoMath.num(84.0 * sy), PalitoMath.num(minf(12.0 if front else 10.0, half)), skin, PalitoMath.INK, PalitoMath.num(PalitoMath.LW)])
 	_add(out, "leg_near", PalitoMath.tube(limbs.leg_near, leg_w, skin))
 	_add(out, "arm_near", PalitoMath.tube(limbs.arm_near, arm_w, skin))
 	_add(out, "head", '<circle cx="100" cy="76" r="44" fill="%s" stroke="%s" stroke-width="%s"/>' % [skin, PalitoMath.INK, PalitoMath.num(PalitoMath.LW)])
@@ -201,7 +252,7 @@ static func render_slots(cat: Dictionary, ch: Dictionary, pose: Dictionary, view
 		for layer: Dictionary in asset.layers:
 			if _hidden(layer.get("hidden_by", []), tags):
 				continue
-			var k := _slot_colors(layer.slot, layer.type, p.color, skin)
+			var k := _slot_colors(layer.slot, layer.type, p.color, skin, view)
 			_add(out, layer.slot, _render_layer(layer, view, k, limbs, pose, ch.get("body", "default"), shape))
 	return out
 
@@ -220,7 +271,7 @@ static func render_character(cat: Dictionary, ch: Dictionary, pose: Dictionary, 
 		head = "translate(0 %s) %s" % [PalitoMath.fmt(shape.head_y), head]
 	var out := '<ellipse cx="100" cy="305" rx="%s" ry="%s" fill="#000" opacity=".12"/>' % [PalitoMath.fmt(42.0 * pose.shadow * shape.shadow), PalitoMath.fmt(6.0 * pose.shadow)]
 	out += '<g transform="rotate(%s 100 300) translate(0 %s)">' % [PalitoMath.fmt(pose.lean), PalitoMath.fmt(pose.bob * shape.bob)]
-	for entry: Array in SLOTS:
+	for entry: Array in (FRONT_SLOTS if view == "front" else SLOTS):
 		var slot: String = entry[0]
 		if not slots.has(slot):
 			continue

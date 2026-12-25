@@ -17,14 +17,16 @@
       "slot": "hair_back",
       "type": "svg",
       "views": {
-        "side": "side_back.svg"
+        "side": "side_back.svg",
+        "front": "front_back.svg"
       }
     },
     {
       "slot": "hat",
       "type": "svg",
       "views": {
-        "side": "side.svg"
+        "side": "side.svg",
+        "front": "front.svg"
       }
     }
   ],
@@ -42,6 +44,28 @@
     },
     {
       "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    },
+    {
+      "file": "front_back.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Desenho original do projeto."
+    },
+    {
+      "file": "front.svg",
       "authors": [
         "Projeto Palito"
       ],

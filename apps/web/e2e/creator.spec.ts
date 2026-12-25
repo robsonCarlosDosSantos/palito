@@ -204,3 +204,27 @@ test("pixel art: muda a prévia e a folha PNG, não o personagem", async ({ page
   await expect(page.locator("#stage ellipse").first()).toBeVisible();
   await expect(pixels).toBeHidden();
 });
+
+test("vista de frente: animações próprias, folha PNG e volta para a lateral", async ({ page }) => {
+  await page.getByRole("button", { name: "De frente" }).click();
+  await expect(page.getByRole("button", { name: "Parado" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator("#anims button")).toHaveCount(4);
+  await expect(page.locator("#viewtip")).toContainText('view = "front"');
+  await page.getByRole("button", { name: "Falando" }).click();
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: /PNG/ }).click();
+  expect((await download).suggestedFilename()).toMatch(/_front_sheet\.png$/);
+  await expect(page.locator("#out")).toHaveValue(/"talk"/);
+
+  await page.reload();
+  await expect(page.getByRole("button", { name: "De frente" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("button", { name: "De lado" }).click();
+  await expect(page.getByRole("button", { name: "Correndo" })).toBeVisible();
+});

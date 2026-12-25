@@ -1,5 +1,5 @@
 // Store único: objeto observável simples + persistência em localStorage (palito.web.v1).
-import type { Character } from "@palito/core";
+import type { Character, View } from "@palito/core";
 import { clone } from "./character.ts";
 import type { Lang } from "./i18n.ts";
 import type { Look } from "./pixels.ts";
@@ -38,6 +38,8 @@ export interface State {
   lang: Lang;
   /** Visual das prévias e da folha PNG: vetor ou pixel art. Não entra no character.json. */
   look: Look;
+  /** Vista das prévias, do SVG e da folha PNG. Não entra no character.json. */
+  view: View;
 }
 
 const KEY = "palito.web.v1";
@@ -101,10 +103,10 @@ export class Store {
 
   private persist(): void {
     try {
-      const { character, cast, lang, anim, speed, onion, look } = this.state;
+      const { character, cast, lang, anim, speed, onion, look, view } = this.state;
       localStorage.setItem(
         KEY,
-        JSON.stringify({ character, cast, lang, anim, speed, onion, look }),
+        JSON.stringify({ character, cast, lang, anim, speed, onion, look, view }),
       );
     } catch {
       /* armazenamento indisponível: segue sem salvar */
@@ -113,7 +115,7 @@ export class Store {
 }
 
 export function loadPersisted(): Partial<
-  Pick<State, "character" | "cast" | "lang" | "anim" | "speed" | "onion" | "look">
+  Pick<State, "character" | "cast" | "lang" | "anim" | "speed" | "onion" | "look" | "view">
 > {
   try {
     return JSON.parse(localStorage.getItem(KEY) ?? "{}") as ReturnType<typeof loadPersisted>;

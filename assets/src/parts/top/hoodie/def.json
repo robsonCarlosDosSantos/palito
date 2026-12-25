@@ -15,7 +15,8 @@
       "slot": "hood_back",
       "type": "svg",
       "views": {
-        "side": "side_hood.svg"
+        "side": "side_hood.svg",
+        "front": "front_hood.svg"
       }
     },
     {
@@ -34,7 +35,8 @@
       "slot": "top",
       "type": "svg",
       "views": {
-        "side": "side.svg"
+        "side": "side.svg",
+        "front": "front.svg"
       }
     },
     {
@@ -64,6 +66,28 @@
     },
     {
       "file": "side.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    },
+    {
+      "file": "front_hood.svg",
+      "authors": [
+        "Projeto Palito"
+      ],
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "urls": [],
+      "notes": "Migrado do protótipo (prototype/index.html). Autoria e licença a confirmar com o dono do projeto."
+    },
+    {
+      "file": "front.svg",
       "authors": [
         "Projeto Palito"
       ],

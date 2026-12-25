@@ -41,6 +41,16 @@ func _run() -> void:
 		return
 	await _wait(40)
 	await _shot(0)
+	var start := p.position
+	var villager: AnimatedSprite2D = current_scene.get_node("Villager")  # sem citar PalitoCharacter: este script compila antes do autoload
+	while not villager.is_baked and t.time_left > 0.0:
+		await process_frame
+	p.position = villager.position + Vector2(100, 0)
+	await _wait(60)
+	await _shot(7)
+	var talked: bool = villager.view == "front" and villager.animation == &"talk"
+	p.position = start
+	await _wait(10)
 	var x0 := p.position.x
 	Input.action_press("move_right")
 	await _wait(30)
@@ -95,9 +105,10 @@ func _run() -> void:
 				beaten.append(a[1])
 	var need := ["idle", "walk", "run", "jump_up", "jump_fall", "land", "attack_sword", "shoot"]
 	var missing := need.filter(func(a: String) -> bool: return not _seen.has(a))
+	print("conversou de frente: ", talked)
 	print("derrotados: ", beaten)
 	print("animações vistas: ", _seen.keys())
 	print("andou %.0f px, virou para a esquerda: %s, personagem: %s" % [andou, facing_left, p.sprite.character.name])
-	var ok: bool = missing.is_empty() and andou > 100.0 and facing_left and beaten.size() == 2
+	var ok: bool = missing.is_empty() and andou > 100.0 and facing_left and beaten.size() == 2 and talked
 	print("PALITO_RESULT " + ("ok" if ok else "fail (faltam %s)" % [missing]))
 	quit(0 if ok else 1)

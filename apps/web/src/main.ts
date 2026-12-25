@@ -29,7 +29,8 @@ if (location.hash.startsWith("#c=")) {
   }
 }
 
-const anims = Object.keys(catalog.animations.side ?? {});
+const view = persisted.view === "front" ? "front" : "side";
+const anims = Object.keys(catalog.animations[view] ?? {});
 const store = new Store({
   character,
   tab: "hair",
@@ -39,7 +40,7 @@ const store = new Store({
       ? persisted.anim
       : anims.includes("walk")
         ? "walk"
-        : anims[0]!,
+        : "idle",
   playing: !reducedMotion,
   frame: 0,
   speed: persisted.speed ?? 1,
@@ -47,6 +48,7 @@ const store = new Store({
   cast: persisted.cast ?? [],
   lang,
   look: LOOKS.find((l) => l === persisted.look) ?? "vector",
+  view,
 });
 
 mountApp(document.getElementById("app")!, { catalog, examples, store, reducedMotion });
