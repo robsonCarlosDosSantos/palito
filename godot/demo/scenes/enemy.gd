@@ -41,6 +41,13 @@ func _ready() -> void:
 	add_child(_touch)
 	_ray.target_position = Vector2(0, 24)
 	add_child(_ray)
+	_ignore_player.call_deferred()  # depois que a cena inteira entrou nos grupos
+
+
+## Sem isto os corpos se empurram e _touch nunca alcança o jogador.
+func _ignore_player() -> void:
+	for player: PhysicsBody2D in get_tree().get_nodes_in_group("player"):
+		add_collision_exception_with(player)
 
 
 ## Colisão com o cenário: mesma largura do corpo, mas sempre até o chão (o voador também patrulha).

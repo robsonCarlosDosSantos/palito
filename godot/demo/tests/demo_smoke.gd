@@ -81,7 +81,7 @@ func _run() -> void:
 		await process_frame
 	await _wait(20)
 	await _shot(4)
-	# ataques: Iara acerta de perto com a espada; Tom, de longe com a pistola
+	# ataques: Tom acerta de longe com a pistola; Iara, de perto com a espada
 	var andou := p.position.x - x0
 	var beaten := PackedStringArray()
 	# a capa voa: a Cora corre
@@ -93,13 +93,17 @@ func _run() -> void:
 	await _shot(8)
 	Input.action_release("run")
 	Input.action_release("move_right")
-	for a: Array in [[5, "slime", 90.0], [6, "flyer", 240.0]]:
+	# (o voador primeiro: ele patrulha por cima da gosma e machucaria o jogador no meio do golpe)
+	for a: Array in [[6, "flyer", 240.0], [5, "slime", 90.0]]:
 		current_scene._select(a[0])
 		await p.sprite.baked
 		for enemy in get_nodes_in_group("enemies"):
-			if enemy.creature.kind != a[1]:
+			if not is_instance_valid(enemy) or enemy.creature.kind != a[1]:
 				continue
 			enemy.speed = 0.0
+			await _wait(5)
+			while p._stun > 0.0:  # um inimigo encostou no caminho: espera o controle voltar
+				await process_frame
 			p.position = enemy.position - Vector2(a[2], 0)
 			p.velocity = Vector2.ZERO
 			p.sprite.facing = 1
@@ -112,12 +116,28 @@ func _run() -> void:
 			await _wait(25)
 			if not is_instance_valid(enemy) or enemy.defeated:
 				beaten.append(a[1])
+	# encostar de lado machuca, sem empurrar o inimigo
+	var hurt := false
+	for enemy in get_nodes_in_group("enemies"):
+		if not is_instance_valid(enemy) or enemy.creature.kind != "crawler":
+			continue
+		enemy.speed = 0.0
+		p.position = enemy.position - Vector2(110, 0)
+		p.velocity = Vector2.ZERO
+		var foe_x: float = enemy.position.x
+		Input.action_press("move_right")
+		for i in 90:
+			await physics_frame
+			hurt = hurt or p._stun > 0.0
+		hurt = hurt and absf(enemy.position.x - foe_x) < 5.0
+		Input.action_release("move_right")
+	print("inimigo machuca ao encostar: ", hurt)
 	var need := ["idle", "walk", "run", "jump_up", "jump_fall", "land", "attack_sword", "shoot"]
 	var missing := need.filter(func(a: String) -> bool: return not _seen.has(a))
 	print("conversou de frente: ", talked)
 	print("derrotados: ", beaten)
 	print("animações vistas: ", _seen.keys())
 	print("andou %.0f px, virou para a esquerda: %s, personagem: %s" % [andou, facing_left, p.sprite.character.name])
-	var ok: bool = missing.is_empty() and andou > 100.0 and facing_left and beaten.size() == 2 and talked
+	var ok: bool = missing.is_empty() and andou > 100.0 and facing_left and beaten.size() == 2 and talked and hurt
 	print("PALITO_RESULT " + ("ok" if ok else "fail (faltam %s)" % [missing]))
 	quit(0 if ok else 1)
